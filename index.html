@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>أرياش</title>
+<meta name="claude:search" content="تطبيق أرياش لإدارة مشروع حمام من عشرين حظيرة A1 إلى A20. يسجل المستخدم الأزواج والبيض والفقس والنفوق والبيع والمصاريف والتطعيمات، ويتابع الفقس القادم والتطعيمات المستحقة والمالية الشهرية. واجهة تطبيق بشريط تنقل سفلي وقائمة حظائر مرتبة وثيمات ألوان متعددة. يشبه تطبيقات إدارة المزارع والدواجن.">
+<meta name="theme-color" content="#00924a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="أرياش">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: تطبيق إدارة مزرعة، هادئ ودقيق
+   IDEA: دفتر الحظائر كتطبيق جوال أصلي
+   PICTURE: قائمة الحظائر نفسها، صفوف مرتبة بأرقام كبيرة
+   COLOUR/TYPE: أخضر وذهبي أرياش، ثيمات بديلة؛ IBM Plex Sans Arabic و Reem Kufi للشعار
+   LAYOUT: شريط علوي، محتوى، تنقل سفلي في الجوال وجانبي في الشاشات الكبيرة */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f1,#0d1410);--card:light-dark(#fff,#152019);--card2:light-dark(#f7f9f5,#1a271f);--ink:light-dark(#14201a,#e7efe9);--mute:light-dark(#5a6a60,#94a89b);--line:light-dark(#e2e8e1,#24332a);--pri:light-dark(#00924a,#2fbf72);--pri-ink:#fff;--acc:light-dark(#b78100,#f2b51c);--bar:#00924a;--bar-ink:#fff;--bad:light-dark(#c0283c,#f27b8b);--warn:light-dark(#b45309,#f3a35b);--vio:light-dark(#6d4fb0,#b79cf0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-skin=night]{color-scheme:dark;--bg:#0b120e;--card:#131d17;--card2:#18251d;--ink:#e7efe9;--mute:#93a79a;--line:#223128;--pri:#2fbf72;--acc:#f2b51c;--bar:#0f1a14;--bar-ink:#f2b51c;--bad:#f27b8b;--warn:#f3a35b;--vio:#b79cf0}
+body[data-skin=sand]{color-scheme:light;--bg:#f6f0e4;--card:#fffaf0;--card2:#f9f2e3;--ink:#2a2116;--mute:#76674f;--line:#e8dcc4;--pri:#8a5a1f;--acc:#00824a;--bar:#8a5a1f;--bar-ink:#fff;--bad:#b42335;--warn:#a85a0a;--vio:#6a4c9c}
+body[data-skin=sky]{color-scheme:light;--bg:#eef3f8;--card:#fff;--card2:#f5f8fb;--ink:#132033;--mute:#566479;--line:#dbe3ec;--pri:#1f5fa8;--acc:#d08a00;--bar:#173f6e;--bar-ink:#fff;--bad:#b42335;--warn:#b45309;--vio:#6d4fb0}
+body[data-skin=slate]{color-scheme:dark;--bg:#101318;--card:#181d24;--card2:#1e242c;--ink:#e6ebf1;--mute:#97a3b1;--line:#29313b;--pri:#4fb3a0;--acc:#e7b54a;--bar:#181d24;--bar-ink:#e6ebf1;--bad:#f07a88;--warn:#f0a067;--vio:#b49ae6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-skin="ariash">
+
+<style>
+.app{display:grid;grid-template-columns:1fr;min-height:100%}
+.top{position:sticky;top:0;z-index:5;background:var(--bar);color:var(--bar-ink);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:12px}
+.top img{width:40px;height:40px;border-radius:12px;background:#fff;padding:5px 4px;flex:none}
+.top .nm{font-family:"Reem Kufi",sans-serif;font-size:24px;line-height:1;color:var(--acc)}
+body[data-skin=ariash] .top .nm,body[data-skin=sand] .top .nm,body[data-skin=sky] .top .nm{color:#f6c445}
+.top .sub{font-size:12px;opacity:.8}
+.top .sp{flex:1}
+.ib{width:40px;height:40px;border-radius:12px;border:0;background:#ffffff1f;color:inherit;display:grid;place-items:center;cursor:pointer}
+.ib svg,.nav svg,.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+main{padding:16px 16px calc(96px + env(safe-area-inset-bottom));max-width:1100px;width:100%;margin:0 auto}
+.nav{position:fixed;bottom:0;inset-inline:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;color:var(--mute);text-decoration:none;font-size:11.5px;font-weight:600;min-height:56px}
+.nav a.on{color:var(--pri)}
+.nav a.on svg{stroke-width:2.2}
+@media(min-width:900px){
+ .app{grid-template-columns:220px 1fr}
+ .top{grid-column:1/-1}
+ .nav{position:sticky;top:60px;height:calc(100vh - 60px);display:flex;flex-direction:column;gap:4px;padding:16px 10px;border-top:0;border-inline-end:1px solid var(--line);bottom:auto}
+ .nav a{flex-direction:row;gap:12px;font-size:15px;padding:10px 14px;border-radius:12px;min-height:44px}
+ .nav a.on{background:color-mix(in srgb,var(--pri) 12%,transparent)}
+ main{padding:24px 28px 40px}
+ .fab{bottom:28px!important}
+}
+.fab{position:fixed;inset-inline-start:18px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:7;height:54px;padding:0 20px 0 22px;border-radius:18px;border:0;background:var(--pri);color:var(--pri-ink);font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 10px 24px color-mix(in srgb,var(--pri) 40%,transparent);cursor:pointer}
+.fab svg{width:22px;height:22px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round}
+</style>
+<div class="app">
+<header class="top">
+  <img src="logo.png" alt="">
+  <div><div class="nm">أرياش</div><div class="sub" id="today"></div></div>
+  <div class="sp"></div>
+  <button class="ib" id="themeBtn" aria-label="الثيم"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-1.2-1-2-2.2-2H16a2 2 0 0 1-2-2V5.2C14 4 13.2 3 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/></svg></button>
+</header>
+
+<nav class="nav" id="nav">
+  <a href="#home" data-v="home"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>الرئيسية</a>
+  <a href="#pens" data-v="pens"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>الحظائر</a>
+  <a href="#log" data-v="log"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".8"/><circle cx="4" cy="12" r=".8"/><circle cx="4" cy="18" r=".8"/></svg>السجل</a>
+  <a href="#money" data-v="money"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/></svg>المالية</a>
+  <a href="#settings" data-v="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14.1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1A2 2 0 1 1 7 4.3l.1.1A1.7 1.7 0 0 0 10 3.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>الإعدادات</a>
+</nav>
+
+<style>
+h2{font-size:20px;margin:0 0 12px;line-height:1.2}
+h3{font-size:15px;margin:0;font-weight:700}
+.sec{margin-bottom:22px}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.sh a,.link{color:var(--pri);font-weight:600;font-size:14px;text-decoration:none;background:none;border:0;cursor:pointer;padding:6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:640px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1000px){.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.kpi{padding:14px}
+.kpi .l{font-size:12.5px;color:var(--mute);font-weight:600}
+.kpi .v{font-size:26px;font-weight:700;line-height:1.15;margin-top:4px}
+.kpi .d{font-size:12px;color:var(--mute)}
+.kpi.hero{background:var(--pri);color:var(--pri-ink);border-color:transparent}
+.kpi.hero .l,.kpi.hero .d{color:inherit;opacity:.85}
+.rows>*+*{border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.row .grow{flex:1}
+.row .t{font-weight:600}
+.row .s{font-size:13px;color:var(--mute)}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:28px;padding:0 9px;border-radius:9px;font-weight:700;font-size:14px;direction:ltr;background:color-mix(in srgb,var(--pri) 13%,transparent);color:var(--pri)}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap;background:var(--card2);color:var(--mute);border:1px solid var(--line)}
+.chip.egg{color:var(--vio);border-color:color-mix(in srgb,var(--vio) 35%,transparent);background:color-mix(in srgb,var(--vio) 9%,transparent)}
+.chip.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent);background:color-mix(in srgb,var(--warn) 9%,transparent)}
+.chip.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent);background:color-mix(in srgb,var(--bad) 9%,transparent)}
+.empty{padding:22px 14px;text-align:center;color:var(--mute);font-size:14px}
+.two{display:grid;gap:16px}
+@media(min-width:900px){.two{grid-template-columns:1fr 1fr}}
+.load{padding:10px 14px;border-radius:12px;background:var(--card2);color:var(--mute);font-size:13px;margin-bottom:14px}
+.load:empty{display:none}
+</style>
+<main>
+<div class="load" id="status">جاري التحميل…</div>
+<section id="v-home"></section>
+<section id="v-pens" hidden></section>
+<section id="v-log" hidden></section>
+<section id="v-money" hidden></section>
+<section id="v-settings" hidden></section>
+</main>
+</div>
+
+<button class="fab" id="fab"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>تسجيل</button>
+
+<style>
+.tools{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.search{flex:1 1 180px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.sel{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:15px}
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px;height:44px}
+.seg button{border:0;background:none;border-radius:9px;padding:0 12px;cursor:pointer;color:var(--mute);font-weight:600;font-size:14px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.pens-head,.pen-row{display:grid;grid-template-columns:64px repeat(3,minmax(0,1fr)) minmax(0,1.6fr) 20px;align-items:center;gap:8px;padding:0 14px}
+.pens-head{font-size:12px;color:var(--mute);font-weight:600;padding-block:8px}
+.pen-row{min-height:62px;width:100%;border:0;background:none;text-align:start;cursor:pointer;color:inherit;padding-block:10px}
+.pen-row:hover{background:var(--card2)}
+.pen-row .n{font-size:17px;font-weight:700}
+.pen-row .n small{display:block;font-size:11px;color:var(--mute);font-weight:500}
+.pen-row .tags{display:flex;gap:4px;flex-wrap:wrap}
+.chev{color:var(--mute);width:18px;height:18px}
+@media(max-width:600px){.pens-head,.pen-row{grid-template-columns:56px repeat(3,minmax(0,1fr)) 16px}.pen-row .tags{grid-column:2/5;grid-row:2}.pens-head .tg{display:none}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px;text-align:start;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:118px}
+.tile .tt{display:flex;justify-content:space-between;align-items:center}
+.tile .big{font-size:24px;font-weight:700;line-height:1}
+.tile .meter{height:6px;border-radius:4px;background:var(--card2);overflow:hidden}
+.tile .meter i{display:block;height:100%;background:var(--pri);border-radius:4px}
+.sum{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:0 4px 10px}
+.sum b{color:var(--ink)}
+</style>
+
+<style>
+.sheet-bg{position:fixed;inset:0;z-index:20;background:#0007;display:none;align-items:flex-end;justify-content:center}
+.sheet-bg.on{display:flex;animation:fade .15s}
+.sheet{background:var(--bg);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom));animation:up .22s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:22px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fade{from{opacity:0}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 12px}
+.shd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.shd h2{margin:0}
+.x{width:40px;height:40px;border-radius:12px;border:0;background:var(--card2);cursor:pointer;display:grid;place-items:center;color:var(--mute)}
+.f{display:grid;gap:6px;margin-bottom:12px}
+.f>label{font-size:13px;color:var(--mute);font-weight:600}
+.f input,.f select{height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);font-size:16px;width:100%}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.types button{height:56px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute)}
+.types button.on{border-color:var(--pri);color:var(--pri);background:color-mix(in srgb,var(--pri) 9%,var(--card));box-shadow:inset 0 0 0 1px var(--pri)}
+.types .ico{width:20px;height:20px}
+.btn{height:50px;border-radius:14px;border:0;background:var(--pri);color:var(--pri-ink);font-weight:700;font-size:16px;cursor:pointer;width:100%}
+.btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin-bottom:6px}
+.qa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.qa button{height:64px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600}
+.qa .ico{color:var(--pri)}
+.del{border:0;background:none;color:var(--mute);cursor:pointer;width:36px;height:36px;border-radius:10px;display:grid;place-items:center}
+.del:hover{color:var(--bad);background:var(--card2)}
+.del svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.day{font-size:12.5px;color:var(--mute);font-weight:700;margin:14px 4px 6px}
+.toast{position:fixed;inset-inline:16px;bottom:calc(140px + env(safe-area-inset-bottom));z-index:30;margin:auto;max-width:420px;background:#14201a;color:#fff;border-radius:14px;padding:12px 16px;display:none;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 10px 30px #0004}
+.toast.on{display:flex;animation:up .2s}
+.toast button{background:none;border:0;color:#f6c445;font-weight:700;cursor:pointer;min-height:36px}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.sw{border:2px solid var(--line);border-radius:16px;padding:10px;background:var(--card);cursor:pointer;text-align:start;display:flex;flex-direction:column;gap:8px}
+.sw.on{border-color:var(--pri)}
+.sw .pv{height:54px;border-radius:10px;display:flex;align-items:flex-end;padding:6px;gap:5px}
+.sw .pv i{width:18px;height:18px;border-radius:6px}
+.sw b{font-size:14px}
+.bars .br{display:grid;grid-template-columns:90px 1fr auto;gap:10px;align-items:center;padding:7px 14px;font-size:14px}
+.bars .tr{height:10px;border-radius:6px;background:var(--card2);overflow:hidden}
+.bars .tr i{display:block;height:100%;border-radius:6px;background:var(--pri)}
+.months{display:flex;align-items:flex-end;gap:10px;height:170px;padding:14px 14px 0}
+.months .m{flex:1;font-size:10.5px!important;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:11px;color:var(--mute)}
+.months .pair{display:flex;gap:3px;align-items:flex-end;height:120px;width:100%;justify-content:center}
+.months .pair i{width:min(16px,40%);border-radius:5px 5px 2px 2px;min-height:2px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mute);padding:10px 14px 14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+</style>
+<style>
+.login{position:fixed;inset:0;z-index:50;background:var(--bar);display:none;align-items:center;justify-content:center;padding:24px}
+.login.on{display:flex}
+.login form{width:min(380px,100%);background:var(--card);border-radius:24px;padding:28px 22px;box-shadow:0 20px 50px #0004}
+.login img{width:84px;height:84px;border-radius:22px;background:#fff;padding:10px 8px;display:block;margin:0 auto 8px;box-shadow:0 6px 18px #0002}
+.login h1{font-family:"Reem Kufi",sans-serif;text-align:center;color:var(--acc);margin:0 0 18px;font-size:34px}
+</style>
+<div class="login" id="login"><form id="loginForm" novalidate>
+<img src="logo.png" alt=""><h1>أرياش</h1>
+<div class="f"><label for="lEmail">البريد الإلكتروني</label><input id="lEmail" type="email" autocomplete="username" dir="ltr"></div>
+<div class="f"><label for="lPass">كلمة المرور</label><input id="lPass" type="password" autocomplete="current-password" dir="ltr"></div>
+<div class="err" id="lErr"></div><button class="btn" type="submit" id="lBtn">دخول</button>
+</form></div>
+<div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"><span id="toastT"></span><button id="toastB">تراجع</button></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ===== ضع إعدادات مشروع Firebase هنا ===== */
+const FIREBASE_CONFIG={
+  apiKey:"",
+  authDomain:"",
+  projectId:"",
+  storageBucket:"",
+  messagingSenderId:"",
+  appId:""
+};
+</script>
+<script>
+{
+const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
+const PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
+const I={
+ pair:'<path d="M8 13a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm8 0a4 4 0 1 1 0-8 4 4 0 0 1 0 8ZM3 20c.8-3 2.7-4.5 5-4.5s4.2 1.5 5 4.5m-2-4.3c.9-.5 1.9-.7 3-.7 2.3 0 4.2 1.5 5 4.5"/>',
+ egg:'<path d="M12 3c3.5 0 6.5 5.4 6.5 10.2A6.5 6.5 0 0 1 5.5 13.2C5.5 8.4 8.5 3 12 3Z"/>',
+ hatch:'<path d="M5.5 13.2C5.5 8.4 8.5 3 12 3s6.5 5.4 6.5 10.2"/><path d="M5.6 12.5 8 14.5l2-2.5 2 2.5 2-2.5 2 2.5 2.4-2"/><path d="M5.8 15a6.5 6.5 0 0 0 12.4 0"/>',
+ add:'<path d="M12 5v14M5 12h14"/>',
+ death:'<path d="M12 4v16M8 8h8"/>',
+ sale:'<path d="M4 12.5 12 4.5h7.5V12l-8 8z"/><circle cx="15.5" cy="8.5" r="1.2"/>',
+ vaccine:'<path d="m14 4 6 6M17 7l-9 9-3 1 1-3 9-9M11 9l4 4M4 20l2-2"/>',
+ expense:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/>'
+};
+const ico=k=>`<svg class="ico" viewBox="0 0 24 24">${I[k]}</svg>`;
+const T={
+ pair:{n:'أزواج',f:[['count','عدد الأزواج','number'],['male','حلقة الذكر','text'],['female','حلقة الأنثى','text']]},
+ egg:{n:'بيض',f:[['count','عدد البيض','number']]},
+ hatch:{n:'فقس',f:[['count','عدد الفروخ','number']]},
+ add:{n:'إضافة',f:[['count','عدد الطيور','number'],['amount','سعر الشراء (ر.س)','number']]},
+ death:{n:'نفوق',f:[['count','العدد','number'],['reason','السبب','text']]},
+ sale:{n:'بيع',f:[['count','العدد','number'],['amount','المبلغ (ر.س)','number']]},
+ vaccine:{n:'تطعيم',f:[['med','الدواء / التطعيم','text'],['next','الموعد القادم','date']]},
+ expense:{n:'مصروف',f:[['cat','البند','select',['علف','علاج','معدات','عمالة','أخرى']],['amount','المبلغ (ر.س)','number']]}
+};
+const SKINS=[['ariash','أرياش','#00924a','#f6c445','#f3f5f1'],['night','ليلي','#0f1a14','#f2b51c','#2fbf72'],['sand','رملي','#8a5a1f','#00824a','#f6f0e4'],['sky','أزرق','#173f6e','#d08a00','#eef3f8'],['slate','رمادي داكن','#181d24','#4fb3a0','#e7b54a']];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>iso(new Date());
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const daysTo=s=>Math.round((parse(s)-parse(today()))/864e5);
+const fmt=n=>'\u2066'+Number(n||0).toLocaleString('en-US')+'\u2069';
+const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const fd=s=>{if(!s)return '—';const d=parse(s);return d.getDate()+' '+MN[d.getMonth()]};
+const rel=s=>{const n=daysTo(s);return n===0?'اليوم':n===1?'بكرة':n===-1?'أمس':n>0?'بعد '+n+' يوم':'قبل '+(-n)+' يوم'};
+const store={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
+
+let userEmail='',recs=[],db=null,cfg={hatchDays:18},view='home',penSort=store.get('ar.sort')||'code',penMode=store.get('ar.mode')||'list',penQ='',logType='',logPen='',moneyMonth=today().slice(0,7);
+
+function penInfo(p){
+ const r=recs.filter(x=>x.pen===p);let birds=0,pairs=0,vac=null,dead=0;
+ for(const x of r){const c=+x.count||0;
+  if(x.type==='pair'){const k=c||1;pairs+=k;birds+=2*k}
+  if(x.type==='add'||x.type==='hatch')birds+=c;
+  if(x.type==='death'){birds-=c;dead+=c}
+  if(x.type==='sale')birds-=c;
+  if(x.type==='vaccine'&&x.next&&(!vac||x.next>vac))vac=x.next}
+ const hatches=r.filter(x=>x.type==='hatch').map(x=>x.date);
+ const eggs=[];
+ for(const x of r.filter(x=>x.type==='egg')){const due=addDays(x.date,cfg.hatchDays);
+  if(!hatches.some(h=>h>=x.date)&&daysTo(due)>=-5)eggs.push({pen:p,due,count:+x.count||0})}
+ eggs.sort((a,b)=>a.due<b.due?-1:1);
+ return {p,birds,pairs,eggs,vac,dead,r,eggN:eggs.reduce((a,e)=>a+e.count,0)}
+}
+const all=()=>PENS.map(penInfo);
+function penTags(i){const t=[];
+ if(i.eggs.length)t.push(`<span class="chip egg">فقس ${esc(fd(i.eggs[0].due))}</span>`);
+ if(i.vac){const n=daysTo(i.vac);if(n<0)t.push('<span class="chip bad">تطعيم متأخر</span>');else if(n<=7)t.push(`<span class="chip warn">تطعيم ${esc(rel(i.vac))}</span>`)}
+ return t.join('')}
+function money(month){
+ let sales=0,cost=0;const cats={};
+ for(const x of recs){if(month&&!(x.date||'').startsWith(month))continue;const a=+x.amount||0;
+  if(x.type==='sale')sales+=a;
+  if(x.type==='add'&&a){cost+=a;cats['شراء طيور']=(cats['شراء طيور']||0)+a}
+  if(x.type==='expense'){cost+=a;const c=x.cat||'أخرى';cats[c]=(cats[c]||0)+a}}
+ return {sales,cost,cats}
+}
+function desc(x){const p=[];
+ if(x.count)p.push(fmt(x.count)+' '+({egg:'بيضة',hatch:'فرخ',pair:'زوج'}[x.type]||'طير'));
+ if(x.male||x.female)p.push((x.male||'—')+' × '+(x.female||'—'));
+ if(x.med)p.push(x.med);if(x.next)p.push('القادم '+fd(x.next));if(x.cat)p.push(x.cat);if(x.reason)p.push(x.reason);
+ if(x.type==='egg')p.push('فقس متوقع '+fd(addDays(x.date,cfg.hatchDays)));
+ if(x.note)p.push(x.note);return p.join(' · ')}
+function recRow(x,showPen){
+ return `<div class="row"><span class="pill" style="min-width:40px;background:var(--card2);color:var(--pri)">${ico(x.type)}</span>
+ <div class="grow"><div class="t">${esc(T[x.type]?.n||x.type)}${showPen?` <span class="chip" dir="ltr">${esc(x.pen)}</span>`:''}</div><div class="s">${esc(desc(x))}</div></div>
+ ${x.amount?`<div class="num" style="font-weight:700;color:${x.type==='sale'?'var(--pri)':'var(--ink)'}">${x.type==='sale'?'+':'−'}${esc(fmt(x.amount))}</div>`:''}
+ <button class="del" data-del="${esc(x.id)}" aria-label="حذف"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></div>`}
+const sorted=rs=>[...rs].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0));
+function grouped(rs,showPen){
+ if(!rs.length)return '<div class="card empty">لا توجد سجلات</div>';
+ let out='',cur='';
+ for(const x of sorted(rs)){if(x.date!==cur){if(cur)out+='</div>';cur=x.date;out+=`<div class="day">${esc(rel(x.date)==='اليوم'||rel(x.date)==='أمس'?rel(x.date)+' · '+fd(x.date):fd(x.date)+' '+parse(x.date).getFullYear())}</div><div class="card rows">`}out+=recRow(x,showPen)}
+ return out+'</div>'}
+
+function vHome(){
+ const A=all(),mo=today().slice(0,7),m=money(mo);
+ const pairs=A.reduce((s,i)=>s+i.pairs,0),birds=A.reduce((s,i)=>s+i.birds,0),eggs=A.reduce((s,i)=>s+i.eggN,0);
+ const sumType=(t)=>recs.filter(x=>x.type===t&&(x.date||'').startsWith(mo)).reduce((s,x)=>s+(+x.count||0),0);
+ const up=A.flatMap(i=>i.eggs).filter(e=>daysTo(e.due)<=14).sort((a,b)=>a.due<b.due?-1:1);
+ const vac=A.filter(i=>i.vac&&daysTo(i.vac)<=7).sort((a,b)=>a.vac<b.vac?-1:1);
+ $('#v-home').innerHTML=`
+ <div class="sec kpis">
+  <div class="card kpi hero"><div class="l">الأزواج</div><div class="v num">${fmt(pairs)}</div><div class="d">في ${fmt(A.filter(i=>i.pairs).length)} حظيرة</div></div>
+  <div class="card kpi"><div class="l">الطيور</div><div class="v num">${fmt(birds)}</div><div class="d">إجمالي القطيع</div></div>
+  <div class="card kpi"><div class="l">بيض في الحضانة</div><div class="v num" style="color:var(--vio)">${fmt(eggs)}</div><div class="d">${up.length?'أقرب فقس '+esc(rel(up[0].due)):'لا يوجد'}</div></div>
+  <div class="card kpi"><div class="l">فقس ${MN[new Date().getMonth()]}</div><div class="v num">${fmt(sumType('hatch'))}</div><div class="d">فرخ</div></div>
+  <div class="card kpi"><div class="l">نفوق ${MN[new Date().getMonth()]}</div><div class="v num" style="color:var(--bad)">${fmt(sumType('death'))}</div><div class="d">طير</div></div>
+  <div class="card kpi"><div class="l">صافي الشهر</div><div class="v num" style="color:${m.sales-m.cost<0?'var(--bad)':'var(--pri)'}">${fmt(m.sales-m.cost)}</div><div class="d">ريال</div></div>
+ </div>
+ <div class="two">
+  <div class="sec"><div class="sh"><h2>الفقس القادم</h2><span class="chip">١٤ يوم</span></div><div class="card rows">${up.length?up.slice(0,8).map(e=>`<button class="row pen-go" data-p="${esc(e.pen)}" style="width:100%;border:0;background:none;text-align:start;cursor:pointer"><span class="pill">${esc(e.pen)}</span><div class="grow"><div class="t">${fmt(e.count)} بيضة</div><div class="s">${esc(fd(e.due))}</div></div><span class="chip egg">${esc(rel(e.due))}</span></button>`).join(''):'<div class="empty">ما فيه بيض مسجّل في الحضانة</div>'}</div></div>
+  <div class="sec"><div class="sh"><h2>تطعيمات مستحقة</h2></div><div class="card rows">${vac.length?vac.map(i=>`<button class="row pen-go" data-p="${i.p}" style="width:100%;border:0;background:none;text-align:start;cursor:pointer"><span class="pill">${i.p}</span><div class="grow"><div class="t">${esc(fd(i.vac))}</div></div><span class="chip ${daysTo(i.vac)<0?'bad':'warn'}">${esc(rel(i.vac))}</span></button>`).join(''):'<div class="empty">لا توجد تطعيمات خلال أسبوع</div>'}</div></div>
+ </div>
+ <div class="sec"><div class="sh"><h2>آخر النشاط</h2><a href="#log">عرض الكل</a></div>${recs.length?'<div class="card rows">'+sorted(recs).slice(0,6).map(x=>recRow(x,true)).join('')+'</div>':'<div class="card empty">ابدأ بالتسجيل من زر «تسجيل»</div>'}</div>`;
+}
+function vPens(){
+ let A=all();const q=penQ.trim().toUpperCase();
+ if(q)A=A.filter(i=>i.p.includes(q));
+ const S={code:(a,b)=>+a.p.slice(1)- +b.p.slice(1),pairs:(a,b)=>b.pairs-a.pairs,birds:(a,b)=>b.birds-a.birds,hatch:(a,b)=>(a.eggs[0]?.due||'9')<(b.eggs[0]?.due||'9')?-1:1};
+ A.sort(S[penSort]);
+ const tp=A.reduce((s,i)=>s+i.pairs,0),tb=A.reduce((s,i)=>s+i.birds,0),mx=Math.max(1,...A.map(i=>i.pairs));
+ const chev='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 6-6 6 6 6"/></svg>';
+ $('#v-pens').innerHTML=`<div class="sh"><h2>الحظائر</h2></div>
+ <div class="tools"><input class="search" id="penQ" placeholder="ابحث برمز الحظيرة… A12" value="${esc(penQ)}" inputmode="search">
+ <select class="sel" id="penSort" aria-label="ترتيب"><option value="code">الترتيب: الرمز</option><option value="pairs">الأكثر أزواجاً</option><option value="birds">الأكثر طيوراً</option><option value="hatch">الفقس الأقرب</option></select>
+ <div class="seg" role="group" aria-label="العرض"><button data-mode="list" class="${penMode==='list'?'on':''}">قائمة</button><button data-mode="tiles" class="${penMode==='tiles'?'on':''}">مربعات</button></div></div>
+ <div class="sum"><span><b class="num">${fmt(A.length)}</b> حظيرة</span><span><b class="num">${fmt(tp)}</b> زوج</span><span><b class="num">${fmt(tb)}</b> طير</span></div>
+ ${penMode==='list'?`<div class="card"><div class="pens-head"><span>الحظيرة</span><span>أزواج</span><span>طيور</span><span>بيض</span><span class="tg">تنبيهات</span><span></span></div><div class="rows" style="border-top:1px solid var(--line)">
+ ${A.map(i=>`<button class="pen-row pen-go" data-p="${i.p}"><span class="pill">${i.p}</span><span class="n num">${fmt(i.pairs)}</span><span class="n num">${fmt(i.birds)}</span><span class="n num" style="color:${i.eggN?'var(--vio)':'var(--mute)'}">${i.eggN?fmt(i.eggN):'—'}</span><span class="tags">${penTags(i)}</span>${chev}</button>`).join('')}</div></div>`
+ :`<div class="tiles">${A.map(i=>`<button class="tile pen-go" data-p="${i.p}"><div class="tt"><span class="pill">${i.p}</span><span class="s" style="font-size:12px;color:var(--mute)">${fmt(i.birds)} طير</span></div><div><span class="big num">${fmt(i.pairs)}</span> <span style="font-size:12px;color:var(--mute)">زوج</span></div><div class="meter"><i style="width:${i.pairs/mx*100}%"></i></div><div class="tags" style="display:flex;gap:4px;flex-wrap:wrap">${penTags(i)}</div></button>`).join('')}</div>`}`;
+ $('#penSort').value=penSort;
+}
+function vLog(){
+ const rs=recs.filter(x=>(!logType||x.type===logType)&&(!logPen||x.pen===logPen));
+ $('#v-log').innerHTML=`<div class="sh"><h2>السجل</h2><button class="link" id="csv">نسخ CSV</button></div>
+ <div class="tools"><select class="sel" id="logPen" aria-label="الحظيرة"><option value="">كل الحظائر</option>${PENS.map(p=>`<option>${p}</option>`).join('')}<option>عام</option></select>
+ <select class="sel" id="logType" aria-label="النوع"><option value="">كل الأنواع</option>${Object.entries(T).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('')}</select></div>
+ <div class="sum"><span><b class="num">${fmt(rs.length)}</b> سجل</span></div>${grouped(rs,true)}`;
+ $('#logPen').value=logPen;$('#logType').value=logType;
+}
+function vMoney(){
+ const m=money(moneyMonth),tot=money('');
+ const months=[];{const d=new Date();d.setDate(1);for(let k=5;k>=0;k--){const x=new Date(d.getFullYear(),d.getMonth()-k,1);months.push(x.getFullYear()+'-'+pad(x.getMonth()+1))}}
+ const ms=months.map(k=>({k,...money(k)})),mx=Math.max(1,...ms.flatMap(x=>[x.sales,x.cost]));
+ const cm=Math.max(1,...Object.values(m.cats));
+ const opts=[...new Set([today().slice(0,7),...recs.map(x=>(x.date||'').slice(0,7)).filter(Boolean)])].sort().reverse();
+ $('#v-money').innerHTML=`<div class="sh"><h2>المالية</h2><select class="sel" id="mm" aria-label="الشهر"><option value="">كل الفترات</option>${opts.map(k=>`<option value="${k}">${MN[+k.slice(5)-1]} ${k.slice(0,4)}</option>`).join('')}</select></div>
+ <div class="sec kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+ <div class="card kpi"><div class="l">المبيعات</div><div class="v num" style="color:var(--pri)">${fmt(m.sales)}</div><div class="d">ريال</div></div>
+ <div class="card kpi"><div class="l">المصاريف</div><div class="v num">${fmt(m.cost)}</div><div class="d">ريال</div></div>
+ <div class="card kpi hero"><div class="l">الصافي</div><div class="v num">${fmt(m.sales-m.cost)}</div><div class="d">ريال</div></div></div>
+ <div class="two">
+ <div class="sec"><div class="sh"><h2>آخر ٦ أشهر</h2></div><div class="card"><div class="months">${ms.map(x=>`<div class="m"><div class="pair"><i style="height:${x.sales/mx*100}%;background:var(--pri)" title="مبيعات ${fmt(x.sales)}"></i><i style="height:${x.cost/mx*100}%;background:var(--acc)" title="مصاريف ${fmt(x.cost)}"></i></div>${MN[+x.k.slice(5)-1]}</div>`).join('')}</div><div class="legend"><span><i style="background:var(--pri)"></i>مبيعات</span><span><i style="background:var(--acc)"></i>مصاريف</span><span style="margin-inline-start:auto">الإجمالي: <b class="num">${fmt(tot.sales-tot.cost)}</b> ر.س</span></div></div></div>
+ <div class="sec"><div class="sh"><h2>المصاريف حسب البند</h2></div><div class="card bars" style="padding-block:8px">${Object.keys(m.cats).length?Object.entries(m.cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="br"><span>${esc(k)}</span><div class="tr"><i style="width:${v/cm*100}%"></i></div><b class="num">${fmt(v)}</b></div>`).join(''):'<div class="empty">لا مصاريف في هذه الفترة</div>'}</div></div></div>
+ <div class="sec"><div class="sh"><h2>الحركات</h2></div>${grouped(recs.filter(x=>(x.type==='sale'||x.type==='expense'||(x.type==='add'&&x.amount))&&(!moneyMonth||(x.date||'').startsWith(moneyMonth))),true)}</div>`;
+ $('#mm').value=moneyMonth;
+}
+function vSettings(){
+ const cur=document.body.dataset.skin;
+ $('#v-settings').innerHTML=`<div class="sec"><h2>الثيم</h2><div class="swatches">${SKINS.map(([k,n,a,b,c])=>`<button class="sw${cur===k?' on':''}" data-skin="${k}"><div class="pv" style="background:${c}"><i style="background:${a}"></i><i style="background:${b}"></i></div><b>${n}</b></button>`).join('')}</div></div>
+ <div class="sec"><h2>الإعدادات</h2><div class="card rows">
+ <div class="row"><div class="grow"><div class="t">مدة الحضانة</div><div class="s">الأيام من وضع البيض إلى الفقس</div></div><input id="hd" type="number" inputmode="numeric" min="10" max="30" value="${cfg.hatchDays}" style="width:80px;height:44px;border:1px solid var(--line);border-radius:12px;text-align:center;background:var(--card2);font-size:16px"></div>
+ <div class="row"><div class="grow"><div class="t">تصدير البيانات</div><div class="s">نسخ كل السجلات بصيغة CSV للصقها في إكسل</div></div><button class="link" id="csv2">نسخ</button></div>
+ <div class="row"><div class="grow"><div class="t">عدد السجلات</div></div><b class="num">${fmt(recs.length)}</b></div>
+ ${recs.length?'':'<div class="row"><div class="grow"><div class="t">الأعداد الأولية</div><div class="s">إضافة أزواج الحظائر A1–A20 (664 زوج)</div></div><button class="link" id="seed">إضافة</button></div>'}
+ <div class="row"><div class="grow"><div class="t">الحساب</div><div class="s" dir="ltr" style="text-align:right">${esc(userEmail)}</div></div><button class="link" id="logout" style="color:var(--bad)">خروج</button></div></div></div>`;
+}
+const V={home:vHome,pens:vPens,log:vLog,money:vMoney,settings:vSettings};
+function render(){V[view]();if(sheetPen)penSheet(sheetPen,true)}
+function go(v){if(!V[v])v='home';view=v;
+ for(const k in V)$('#v-'+k).hidden=k!==v;
+ document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+ V[v]();window.scrollTo(0,0)}
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+
+/* sheets */
+const bg=$('#sheetBg'),sh=$('#sheet');let sheetPen=null,formType='egg',lastFocus=null;
+const X='<button class="x" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+function openSheet(html){if(!bg.classList.contains('on'))lastFocus=document.activeElement;sh.innerHTML='<div class="grab"></div>'+html;bg.classList.add('on');document.body.style.overflow='hidden'}
+function closeSheet(){bg.classList.remove('on');sheetPen=null;document.body.style.overflow='';lastFocus&&lastFocus.focus&&lastFocus.focus()}
+function penSheet(p,keep){sheetPen=p;const i=penInfo(p);
+ const html=`<div class="shd"><h2>حظيرة <span dir="ltr">${p}</span></h2>${X}</div>
+ <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px">
+ <div class="card kpi hero"><div class="l">الأزواج</div><div class="v num">${fmt(i.pairs)}</div></div>
+ <div class="card kpi"><div class="l">الطيور</div><div class="v num">${fmt(i.birds)}</div></div>
+ <div class="card kpi"><div class="l">الفقس القادم</div><div class="v" style="font-size:18px">${i.eggs[0]?esc(fd(i.eggs[0].due)):'—'}</div><div class="d">${i.eggs[0]?fmt(i.eggN)+' بيضة':''}</div></div>
+ <div class="card kpi"><div class="l">التطعيم القادم</div><div class="v" style="font-size:18px">${i.vac?esc(fd(i.vac)):'—'}</div><div class="d">${i.vac?esc(rel(i.vac)):''}</div></div></div>
+ <div class="qa">${['egg','hatch','death','sale','vaccine','pair'].map(t=>`<button data-quick="${t}">${ico(t)}${T[t].n}</button>`).join('')}</div>
+ <h3 style="margin:0 4px 4px">السجل</h3>${grouped(i.r,false)}`;
+ if(keep&&bg.classList.contains('on')&&sh.querySelector('.qa')){const st=sh.scrollTop;sh.innerHTML='<div class="grab"></div>'+html;sh.scrollTop=st}else openSheet(html)}
+function formSheet(pen,type){sheetPen=null;formType=type||formType;
+ openSheet(`<div class="shd"><h2>تسجيل جديد</h2>${X}</div><form id="form" novalidate>
+ <div class="f"><label>النوع</label><div class="types">${Object.entries(T).map(([k,v])=>`<button type="button" data-type="${k}" class="${k===formType?'on':''}">${ico(k)}${v.n}</button>`).join('')}</div></div>
+ <div class="g2"><div class="f"><label for="fPen">الحظيرة</label><select id="fPen">${PENS.map(p=>`<option>${p}</option>`).join('')}<option value="عام">عام</option></select></div>
+ <div class="f"><label for="fDate">التاريخ</label><input id="fDate" type="date" value="${today()}"></div></div>
+ <div id="fields"></div>
+ <div class="f"><label for="fNote">ملاحظة</label><input id="fNote" placeholder="اختياري"></div>
+ <div class="err" id="err"></div><button class="btn" type="submit">حفظ</button></form>`);
+ $('#fPen').value=pen||(formType==='expense'?'عام':'A1');drawFields();
+}
+function drawFields(){const f=T[formType].f;let h='',row=[];
+ for(const [k,l,t,o] of f){const inp=t==='select'?`<select id="x_${k}">${o.map(v=>`<option>${v}</option>`).join('')}</select>`:`<input id="x_${k}" type="${t==='number'?'text':t}" ${t==='number'?'inputmode="decimal"':''}>`;row.push(`<div class="f"><label for="x_${k}">${l}</label>${inp}</div>`)}
+ for(let j=0;j<row.length;j+=2)h+=row[j+1]?`<div class="g2">${row[j]}${row[j+1]}</div>`:row[j];
+ $('#fields').innerHTML=h;const first=$('#fields input');first&&setTimeout(()=>first.focus(),60)}
+async function save(e){e.preventDefault();
+ const r={pen:$('#fPen').value,type:formType,date:$('#fDate').value||today(),ts:Date.now()};const note=$('#fNote').value.trim();if(note)r.note=note;
+ for(const [k,,t] of T[formType].f){const v=$('#x_'+k).value.trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));if(v==='')continue;
+  if(t==='number'){const n=Number(v);if(!isFinite(n)||n<0){$('#err').textContent='رقم غير صحيح';return}r[k]=n}else r[k]=v}
+ if(['egg','hatch','add','death','sale'].includes(formType)&&!r.count){$('#err').textContent='اكتب العدد';return}
+ if((formType==='sale'||formType==='expense')&&!r.amount){$('#err').textContent='اكتب المبلغ';return}
+ const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ if(db){try{await db.doc('records/'+id).set(r)}catch(_){$('#err').textContent='تعذّر الحفظ، حاول مرة ثانية';return}}else{recs.push({id,...r});render()}
+ const back=r.pen!=='عام'&&view==='pens'?r.pen:null;closeSheet();toast("تم الحفظ");if(back)penSheet(back)}
+let undo=null,tt=0;
+function toast(t,u){$('#toastT').textContent=t;undo=u||null;$('#toastB').style.display=u?'':'none';$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),u?5000:1800)}
+$('#toastB').onclick=async()=>{if(undo){const u=undo;undo=null;await u()}$('#toast').classList.remove('on')};
+async function del(id){const x=recs.find(r=>r.id===id);if(!x)return;const {id:_,...data}=x;
+ if(db){try{await db.doc('records/'+id).delete()}catch(_){toast('تعذّر الحذف');return}}else{recs=recs.filter(r=>r.id!==id);render()}
+ toast('تم حذف السجل',async()=>{if(db)await db.doc('records/'+id).set(data);else{recs.push(x);render()}})}
+function csv(btn){const rows=[['التاريخ','الحظيرة','النوع','العدد','المبلغ','التفاصيل']].concat(sorted(recs).map(x=>[x.date,x.pen,T[x.type]?.n||x.type,x.count||'',x.amount||'',desc(x)]));
+ const s=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+ navigator.clipboard.writeText(s).then(()=>toast('تم نسخ '+fmt(recs.length)+' سجل'),()=>toast('تعذّر النسخ'))}
+function setSkin(k){document.body.dataset.skin=k;store.set('ar.skin',k);if(view==='settings')vSettings()}
+
+document.addEventListener('click',e=>{
+ const t=e.target;
+ if(t.closest('[data-close]')||t===bg){closeSheet();return}
+ const pg=t.closest('.pen-go');if(pg){penSheet(pg.dataset.p);return}
+ const q=t.closest('[data-quick]');if(q){formSheet(sheetPen,q.dataset.quick);return}
+ const ty=t.closest('[data-type]');if(ty){formType=ty.dataset.type;sh.querySelectorAll('[data-type]').forEach(b=>b.classList.toggle('on',b===ty));if(formType==='expense')$('#fPen').value='عام';drawFields();return}
+ const d=t.closest('[data-del]');if(d){del(d.dataset.del);return}
+ const md=t.closest('[data-mode]');if(md){penMode=md.dataset.mode;store.set('ar.mode',penMode);vPens();return}
+ const sk=t.closest('.sw');if(sk){setSkin(sk.dataset.skin);return}
+ if(t.closest('#csv')||t.closest('#csv2')){csv();return}
+ if(t.closest('#logout')){firebase.auth().signOut();return}
+ if(t.closest('#seed')){seed();return}
+});
+document.addEventListener('submit',e=>{if(e.target.id==='form')save(e)});
+document.addEventListener('input',e=>{if(e.target.id==='penQ'){penQ=e.target.value;const pos=e.target.selectionStart;vPens();const n=$('#penQ');n.focus();n.setSelectionRange(pos,pos)}});
+document.addEventListener('change',async e=>{const id=e.target.id;
+ if(id==='penSort'){penSort=e.target.value;store.set('ar.sort',penSort);vPens()}
+ if(id==='logPen'){logPen=e.target.value;vLog()}if(id==='logType'){logType=e.target.value;vLog()}
+ if(id==='mm'){moneyMonth=e.target.value;vMoney()}
+ if(id==='hd'){const n=Math.round(+e.target.value);if(n>=10&&n<=30){cfg.hatchDays=n;if(db){try{await db.doc('settings/main').set({hatchDays:n})}catch(_){}}toast('تم الحفظ')}}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bg.classList.contains("on"))closeSheet()});
+$('#fab').onclick=()=>formSheet(sheetPen||null);
+$('#themeBtn').onclick=()=>{const i=SKINS.findIndex(s=>s[0]===document.body.dataset.skin);setSkin(SKINS[(i+1)%SKINS.length][0]);toast('الثيم: '+SKINS[(i+1)%SKINS.length][1])};
+
+{const d=new Date();$('#today').textContent=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][d.getDay()]+' '+d.getDate()+' '+MN[d.getMonth()]}
+const sk=store.get('ar.skin');if(sk&&SKINS.some(s=>s[0]===sk))document.body.dataset.skin=sk;
+go(location.hash.slice(1)||'home');
+const st=$('#status');const timer=setTimeout(()=>{if(st.textContent==='جاري التحميل…')st.textContent='التحميل يأخذ وقت… تأكد من الاتصال'},10000);
+async function seed(){if(recs.length||!db)return;const b=db.batch();
+ SEED.forEach((c,k)=>b.set(db.doc('records/init-A'+(k+1)),{pen:'A'+(k+1),type:'pair',count:c,date:today(),note:'العدد الأولي',ts:1}));
+ try{await b.commit();toast('تمت إضافة الأعداد')}catch(_){toast('تعذّرت الإضافة')}}
+let unsub=[];
+if(!FIREBASE_CONFIG.projectId){clearTimeout(timer);st.textContent='أضف إعدادات Firebase في أعلى ملف index.html';}
+else{
+ firebase.initializeApp(FIREBASE_CONFIG);
+ const fs=firebase.firestore();
+ fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+ $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#lErr').textContent='';$('#lBtn').disabled=true;
+  try{await firebase.auth().signInWithEmailAndPassword($('#lEmail').value.trim(),$('#lPass').value)}
+  catch(err){$('#lErr').textContent=/wrong-password|invalid-credential|user-not-found|invalid-email/.test(err.code||'')?'البريد أو كلمة المرور غير صحيحة':'تعذّر الدخول، تأكد من الاتصال'}
+  $('#lBtn').disabled=false});
+ firebase.auth().onAuthStateChanged(u=>{
+  unsub.forEach(f=>f());unsub=[];
+  if(!u){db=null;recs=[];$('#login').classList.add('on');clearTimeout(timer);st.textContent='';render();return}
+  $('#login').classList.remove('on');userEmail=u.email||'';db=fs;st.textContent='جاري التحميل…';
+  unsub.push(fs.doc('settings/main').onSnapshot(s=>{if(s.exists){const h=+s.data().hatchDays;if(h>=10&&h<=30&&h!==cfg.hatchDays){cfg.hatchDays=h;render()}}},()=>{}));
+  unsub.push(fs.collection('records').onSnapshot(snap=>{clearTimeout(timer);recs=snap.docs.map(d=>({id:d.id,...d.data()}));
+   st.textContent=recs.length||snap.metadata.fromCache?'':'ما فيه بيانات بعد — من الإعدادات اضغط «الأعداد الأولية» لإضافة أزواج الحظائر';render()},
+   err=>{clearTimeout(timer);st.textContent=err.code==='permission-denied'?'حسابك ما له صلاحية — كلّم صاحب المشروع':'تعذّر تحميل البيانات'}));
+ });
+}
+}
+</script>
+</body>
+</html>
