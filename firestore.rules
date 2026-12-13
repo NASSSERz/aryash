@@ -1,15 +1,45 @@
 rules_version = '2';
+// قواعد حماية بيانات أرياش
+// ١) غيّر الإيميلات تحت للإيميلات الحقيقية (بحروف صغيرة).
+// ٢) أنشئ حسابات العمال بنفسك من Firebase > Authentication قبل ما تعطيهم الرابط،
+//    عشان ما أحد غيرهم يقدر يسجل بنفس الإيميل.
+// ٣) انسخ هذا الملف كامل والصقه في Firebase > Firestore Database > Rules ثم اضغط Publish.
 service cloud.firestore {
   match /databases/{database}/documents {
-    // اكتب هنا إيميلات الأشخاص المسموح لهم
-    function allowed() {
-      return request.auth != null && request.auth.token.email in [
-        'your-email@example.com',
-        'worker-email@example.com'
-      ];
+
+    // أصحاب المشروع: صلاحية كاملة (مالية، حذف، إعدادات)
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email.lower() in [
+          'owner-email@example.com'
+        ];
     }
-    match /{document=**} {
-      allow read, write: if allowed();
+
+    // العمال: يشوفون السجلات ويضيفون تسجيلات الحظائر فقط
+    function isWorker() {
+      return request.auth != null
+        && request.auth.token.email.lower() in [
+          'worker1@example.com',
+          'worker2@example.com'
+        ];
+    }
+
+    // أنواع التسجيل المسموحة للعمال (بدون بيع/مصروف/شراء)
+    function workerRecord(d) {
+      return d.type in ['pair', 'egg', 'hatch', 'pull', 'death', 'vaccine']
+        && !('amount' in d);
+    }
+
+    match /records/{id} {
+      allow read: if isOwner() || isWorker();
+      allow create: if isOwner()
+        || (isWorker() && workerRecord(request.resource.data));
+      allow update, delete: if isOwner();
+    }
+
+    match /settings/{id} {
+      allow read: if isOwner() || isWorker();
+      allow write: if isOwner();
     }
   }
 }
