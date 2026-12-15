@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>أرياش</title>
-<meta name="claude:search" content="تطبيق أرياش لإدارة مشروع حمام من عشرين حظيرة A1 إلى A20. يسجل المستخدم الأزواج والبيض والفقس والنفوق والبيع والمصاريف والتطعيمات، ويتابع الفقس القادم والتطعيمات المستحقة والمالية الشهرية. واجهة تطبيق بشريط تنقل سفلي وقائمة حظائر مرتبة وثيمات ألوان متعددة. يشبه تطبيقات إدارة المزارع والدواجن.">
+<meta name="claude:search" content="تطبيق أرياش لإدارة مشروع حمام مقسم إلى حظائر مرقمة مثل A1 وB1. يسجل المستخدم الأزواج والبيض والفقس والنفوق والبيع والمصاريف والتطعيمات، ويتابع الفقس القادم والتطعيمات المستحقة والمالية الشهرية. واجهة تطبيق بشريط تنقل سفلي وقائمة حظائر مرتبة وثيمات ألوان متعددة. يشبه تطبيقات إدارة المزارع والدواجن.">
 <meta name="theme-color" content="#00924a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -130,7 +130,7 @@ h3{font-size:15px;margin:0;font-weight:700}
 .search{flex:1 1 180px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
 .sel{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:15px}
 .seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px;height:44px}
-.seg button{border:0;background:none;border-radius:9px;padding:0 12px;cursor:pointer;color:var(--mute);font-weight:600;font-size:14px}
+.seg button{flex-shrink:0;white-space:nowrap;border:0;background:none;border-radius:9px;padding:0 12px;cursor:pointer;color:var(--mute);font-weight:600;font-size:14px}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
 .pens-head,.pen-row{display:grid;grid-template-columns:64px repeat(3,minmax(0,1fr)) minmax(0,1.6fr) 20px;align-items:center;gap:8px;padding:0 14px}
 .pens-head{font-size:12px;color:var(--mute);font-weight:600;padding-block:8px}
@@ -263,7 +263,12 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
+const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
+let PENS=DEF_PENS.slice();
+const penKey=p=>{const m=/^([A-Z]+)(\d+)$/.exec(p);return m?[m[1],+m[2]]:[p,0]};
+const penCmp=(a,b)=>{const x=penKey(a),y=penKey(b);return x[0]<y[0]?-1:x[0]>y[0]?1:x[1]-y[1]};
+const penGroup=p=>penKey(p)[0];
+function groupsOf(list){const g={};for(const p of list){const k=penGroup(p);(g[k]=g[k]||[]).push(p)}return Object.keys(g).sort().map(k=>({k,pens:g[k].sort(penCmp)}))}
 const I={
  pull:'<path d="M12 14V3.5M8 7.5l4-4 4 4"/><path d="M3.5 13.5c0 3.6 3.8 6.5 8.5 6.5s8.5-2.9 8.5-6.5"/>',
  pair:'<path d="M8 13a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm8 0a4 4 0 1 1 0-8 4 4 0 0 1 0 8ZM3 20c.8-3 2.7-4.5 5-4.5s4.2 1.5 5 4.5m-2-4.3c.9-.5 1.9-.7 3-.7 2.3 0 4.2 1.5 5 4.5"/>',
@@ -305,7 +310,7 @@ const toNum=v=>{const t=digits(v).trim().replace(/٫/g,'.').replace(/[,،٬\s]/g
 const why=e=>e&&e.code==='permission-denied'?'ما انحفظ: حسابك ما له صلاحية لهذا':'تعذّر الحفظ، حاول مرة ثانية';
 const store={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
 
-let userEmail='',recs=[],db=null,cfg={hatchDays:18,pullAge:25,pullDays:[1,4]},view='home',penSort=store.get('ar.sort')||'code',penMode=store.get('ar.mode')||'list',penQ='',logType='',logPen='',moneyMonth=today().slice(0,7);
+let pensDoc=false,recsLoaded=false,userEmail='',recs=[],db=null,cfg={hatchDays:18,pullAge:25,pullDays:[1,4]},view='home',penSort=store.get('ar.sort')||'code',penMode=store.get('ar.mode')||'list',penQ='',penGrp='',logType='',logPen='',moneyMonth=today().slice(0,7);
 
 function penInfo(p){
  const r=recs.filter(x=>x.pen===p);let birds=0,pairs=0,vac=null,dead=0;
@@ -398,8 +403,10 @@ function vHome(){
 }
 function vPens(){
  let A=all();const q=penQ.trim().toUpperCase();
+ const GR=groupsOf(PENS);if(penGrp&&!GR.some(g=>g.k===penGrp))penGrp='';
+ if(penGrp)A=A.filter(i=>penGroup(i.p)===penGrp);
  if(q)A=A.filter(i=>i.p.includes(q));
- const S={code:(a,b)=>+a.p.slice(1)- +b.p.slice(1),pairs:(a,b)=>b.pairs-a.pairs,birds:(a,b)=>b.birds-a.birds,hatch:(a,b)=>(a.eggs[0]?.due||'9')<(b.eggs[0]?.due||'9')?-1:1,ready:(a,b)=>b.ready-a.ready};
+ const S={code:(a,b)=>penCmp(a.p,b.p),pairs:(a,b)=>b.pairs-a.pairs,birds:(a,b)=>b.birds-a.birds,hatch:(a,b)=>(a.eggs[0]?.due||'9')<(b.eggs[0]?.due||'9')?-1:1,ready:(a,b)=>b.ready-a.ready};
  A.sort(S[penSort]);
  const tp=A.reduce((s,i)=>s+i.pairs,0),tb=A.reduce((s,i)=>s+i.birds,0),mx=Math.max(1,...A.map(i=>i.pairs));
  const chev='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 6-6 6 6 6"/></svg>';
@@ -407,6 +414,7 @@ function vPens(){
  <div class="tools"><input class="search" id="penQ" placeholder="ابحث برمز الحظيرة… A12" value="${esc(penQ)}" inputmode="search">
  <select class="sel" id="penSort" aria-label="ترتيب"><option value="code">الترتيب: الرمز</option><option value="pairs">الأكثر أزواجاً</option><option value="birds">الأكثر طيوراً</option><option value="hatch">الفقس الأقرب</option><option value="ready">الجاهز للسحب</option></select>
  <div class="seg" role="group" aria-label="العرض"><button data-mode="list" class="${penMode==='list'?'on':''}">قائمة</button><button data-mode="tiles" class="${penMode==='tiles'?'on':''}">مربعات</button></div></div>
+  ${GR.length>1?`<div class="seg" role="group" aria-label="المجموعة" style="margin-bottom:12px;width:max-content;max-width:100%;overflow-x:auto"><button data-grp="" class="${penGrp?'':'on'}">الكل</button>${GR.map(g=>`<button data-grp="${g.k}" class="${penGrp===g.k?'on':''}" dir="ltr">${g.k} · ${g.pens.length}</button>`).join('')}</div>`:''}
  <div class="sum"><span><b class="num">${fmt(A.length)}</b> حظيرة</span><span><b class="num">${fmt(tp)}</b> زوج</span><span><b class="num">${fmt(tb)}</b> طير</span></div>
  ${penMode==='list'?`<div class="card"><div class="pens-head"><span>الحظيرة</span><span>أزواج</span><span>طيور</span><span>بيض</span><span class="tg">تنبيهات</span><span></span></div><div class="rows" style="border-top:1px solid var(--line)">
  ${A.map(i=>`<button class="pen-row pen-go" data-p="${i.p}"><span class="pill">${i.p}</span><span class="n num">${fmt(i.pairs)}</span><span class="n num">${fmt(i.birds)}</span><span class="n num" style="color:${i.eggN?'var(--vio)':'var(--mute)'}">${i.eggN?fmt(i.eggN):'—'}</span><span class="tags">${penTags(i)}</span>${chev}</button>`).join('')}</div></div>`
@@ -442,6 +450,8 @@ function vSettings(){
  const cur=document.body.dataset.skin;
  const doc=(f,t,d)=>`<button class="row" data-print="${f}" style="color:inherit;width:100%;border:0;background:none;text-align:start;cursor:pointer"><span class="pill" style="background:var(--card2)"><svg class="ico" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><div class="grow"><div class="t">${t}</div><div class="s">${d}</div></div><span class="link">طباعة / PDF</span></button>`;
  $('#v-settings').innerHTML=`<div class="sec"><h2>أوراق العمال</h2><div class="card rows">${doc('daily','ورقة المتابعة اليومية','A4 عرضي · بيض، فقس، نفوق، بيع، تطعيم')}${doc('pull','ورقة السحب','A4 طولي · '+(cfg.pullDays.length?'أيام السحب: '+[...cfg.pullDays].sort((a,b)=>a-b).map(d=>DAYS3[d][0]).join('، '):'ما فيه أيام سحب محددة'))}</div><p class="s" style="color:var(--mute);font-size:13px;margin:8px 4px 0">تطلع لك شاشة الطباعة: اطبعها مباشرة، أو اضغط زر المشاركة فيها عشان تحفظها PDF أو ترسلها للعامل بالواتساب.</p></div>
+ <div class="sec"><div class="sh"><h2>الحظائر</h2><span class="chip">${fmt(PENS.length)} حظيرة</span></div><div class="card rows">${groupsOf(PENS).map(g=>`<div class="row"><span class="pill">${g.k}</span><div class="grow"><div class="t" dir="ltr" style="text-align:right">${g.pens[0]} – ${g.pens[g.pens.length-1]}</div><div class="s">${fmt(g.pens.length)} حظيرة</div></div><button class="del" data-delgrp="${g.k}" aria-label="حذف المجموعة ${g.k}"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></div>`).join('')}
+ <div style="padding:12px 14px"><button class="btn" id="addPens">+ إضافة حظائر</button></div></div></div>
  <div class="sec"><h2>الثيم</h2><div class="swatches">${SKINS.map(([k,n,a,b,c])=>`<button class="sw${cur===k?' on':''}" data-skin="${k}"><div class="pv" style="background:${c}"><i style="background:${a}"></i><i style="background:${b}"></i></div><b>${n}</b></button>`).join('')}</div></div>
  <div class="sec"><h2>الإعدادات</h2><div class="card rows">
  <div class="row"><div class="grow"><div class="t">مدة الحضانة</div><div class="s">الأيام من وضع البيض إلى الفقس</div></div><input id="hd" type="number" inputmode="numeric" min="10" max="30" value="${cfg.hatchDays}" style="width:80px;height:44px;border:1px solid var(--line);border-radius:12px;text-align:center;background:var(--card2);font-size:16px"></div>
@@ -449,7 +459,7 @@ function vSettings(){
  <div class="row"><div class="grow"><div class="t">عمر السحب</div><div class="s">الأيام من الفقس إلى أن يصير الفرخ جاهز للسحب</div></div><input id="pa" type="number" inputmode="numeric" min="14" max="45" value="${cfg.pullAge}" style="width:80px;height:44px;border:1px solid var(--line);border-radius:12px;text-align:center;background:var(--card2);font-size:16px"></div>
  <div class="row"><div class="grow"><div class="t">تصدير البيانات</div><div class="s">نسخ كل السجلات بصيغة CSV للصقها في إكسل</div></div><button class="link" id="csv2">نسخ</button></div>
  <div class="row"><div class="grow"><div class="t">عدد السجلات</div></div><b class="num">${fmt(recs.length)}</b></div>
- ${recs.length?'':'<div class="row"><div class="grow"><div class="t">الأعداد الأولية</div><div class="s">إضافة أزواج الحظائر A1–A20 (664 زوج)</div></div><button class="link" id="seed">إضافة</button></div>'}
+ ${recs.length||!DEF_PENS.every(p=>PENS.includes(p))?'':'<div class="row"><div class="grow"><div class="t">الأعداد الأولية</div><div class="s">إضافة أزواج الحظائر A1–A20 (664 زوج)</div></div><button class="link" id="seed">إضافة</button></div>'}
  <div class="row"><div class="grow"><div class="t">الحساب</div><div class="s" dir="ltr" style="text-align:right">${esc(userEmail)}</div></div><button class="link" id="logout" style="color:var(--bad)">خروج</button></div></div></div>`;
 }
 const V={home:vHome,pens:vPens,log:vLog,money:vMoney,settings:vSettings};
@@ -487,14 +497,14 @@ function formSheet(pen,type){sheetPen=null;formType=type||formType;
  <div id="fields"></div>
  <div class="f"><label for="fNote">ملاحظة</label><input id="fNote" placeholder="اختياري"></div>
  <div class="err" id="err"></div><button class="btn" type="submit">حفظ</button></form>`);
- $('#fPen').value=pen||(formType==='expense'?'عام':'A1');drawFields();
+ $('#fPen').value=pen&&(PENS.includes(pen)||pen==='عام')?pen:(formType==='expense'?'عام':PENS[0]);drawFields();
 }
 function drawFields(){const f=T[formType].f;let h='',row=[];
  for(const [k,l,t,o] of f){const inp=t==='select'?`<select id="x_${k}">${o.map(v=>`<option>${v}</option>`).join('')}</select>`:`<input id="x_${k}" type="${t==='number'?'text':t}" ${t==='number'?'inputmode="decimal"':''}>`;row.push(`<div class="f"><label for="x_${k}">${l}</label>${inp}</div>`)}
  for(let j=0;j<row.length;j+=2)h+=row[j+1]?`<div class="g2">${row[j]}${row[j+1]}</div>`:row[j];
  $('#fields').innerHTML=h;const first=$('#fields input');first&&setTimeout(()=>first.focus(),60)}
 async function save(e){e.preventDefault();
- const r={pen:$('#fPen').value,type:formType,date:$('#fDate').value||today(),ts:Date.now()};const note=$('#fNote').value.trim();if(note)r.note=note;
+ const r={pen:$('#fPen').value,type:formType,date:$('#fDate').value||today(),ts:Date.now()};if(!r.pen){$('#err').textContent='اختر الحظيرة';return}const note=$('#fNote').value.trim();if(note)r.note=note;
  for(const [k,,t] of T[formType].f){const v=digits($('#x_'+k).value).trim();if(v==='')continue;
   if(t==='number'){const n=toNum(v);if(!isFinite(n)||n<0){$('#err').textContent='رقم غير صحيح';return}r[k]=n}else r[k]=v}
  if(['egg','hatch','add','death','sale','pull'].includes(formType)&&!r.count){$('#err').textContent='اكتب العدد';return}
@@ -504,6 +514,44 @@ async function save(e){e.preventDefault();
  /* لا ننتظر تأكيد السيرفر: مع ضعف الشبكة ينحفظ محلياً ويرفع لما يرجع الاتصال */
  if(db){db.doc('records/'+id).set(r).catch(err=>toast(why(err)))}else{recs.push({id,...r});render()}
  const back=r.pen!=='عام'&&view==='pens'?r.pen:null;closeSheet();toast("تم الحفظ");if(back)penSheet(back)}
+function nextLetter(){const used=new Set(groupsOf(PENS).map(g=>g.k));for(let c=65;c<=90;c++){const L=String.fromCharCode(c);if(!used.has(L))return L}return ''}
+function addPensSheet(){sheetPen=null;const L=nextLetter();
+ openSheet(`<div class="shd"><h2>إضافة حظائر</h2>${X}</div><form id="penForm" novalidate>
+ <div class="f"><label for="pPre">حرف المجموعة</label><input id="pPre" maxlength="3" dir="ltr" autocapitalize="characters" autocomplete="off" value="${L}" placeholder="B" style="text-transform:uppercase;font-weight:700;text-align:center"></div>
+ <div class="g2"><div class="f"><label for="pFrom">من رقم</label><input id="pFrom" inputmode="numeric" value="1" style="text-align:center"></div>
+ <div class="f"><label for="pTo">إلى رقم</label><input id="pTo" inputmode="numeric" value="20" style="text-align:center"></div></div>
+ <div class="card" id="pPrev" style="padding:14px;margin-bottom:12px;text-align:center;font-weight:600"></div>
+ <div class="err" id="pErr"></div><button class="btn" type="submit" id="pBtn">إضافة</button></form>`);penPreview()}
+function penRange(){const pre=($('#pPre').value||'').trim().toUpperCase(),a=toNum($('#pFrom').value),b=toNum($('#pTo').value);
+ if(!/^[A-Z]{1,3}$/.test(pre))return {err:'الحرف لازم يكون إنجليزي (مثل B)'};
+ if(!Number.isInteger(a)||!Number.isInteger(b)||a<1||b<1||a>999||b>999)return {err:'الأرقام من 1 إلى 999'};
+ if(b<a)return {err:'«إلى رقم» لازم يكون أكبر من «من رقم»'};
+ if(b-a+1>200)return {err:'الحد الأقصى 200 حظيرة في المرة'};
+ const list=[];for(let k=a;k<=b;k++)list.push(pre+k);const have=new Set(PENS),fresh=list.filter(p=>!have.has(p));
+ return {pre,list,fresh,dup:list.length-fresh.length}}
+function penPreview(){const r=penRange(),box=$('#pPrev');if(!box)return;$('#pErr').textContent='';
+ if(r.err){box.textContent=r.err;box.style.color='var(--bad)';$('#pBtn').disabled=true;return}
+ box.style.color='';$('#pBtn').disabled=!r.fresh.length;
+ box.innerHTML=r.fresh.length?`بتنضاف <b class="num">${fmt(r.fresh.length)}</b> حظيرة<div class="s" dir="ltr" style="margin-top:4px;color:var(--mute)">${esc(r.fresh[0])} – ${esc(r.fresh[r.fresh.length-1])}</div>${r.dup?`<div class="s" style="color:var(--warn);margin-top:4px">${fmt(r.dup)} موجودة من قبل وما راح تتكرر</div>`:''}`:'كل هذي الحظائر موجودة من قبل'}
+const FV=()=>window.firebase&&firebase.firestore&&firebase.firestore.FieldValue;
+async function savePens(add,remove,msg){
+ const cur=new Set(PENS);(add||[]).forEach(p=>cur.add(p));(remove||[]).forEach(p=>cur.delete(p));
+ const base=PENS.slice();PENS=[...cur].sort(penCmp);render();
+ if(db){const ref=db.doc('settings/pens'),F=FV();
+  try{
+   if(F){const seed=pensDoc?[]:base,more=[...seed,...(add||[])];if(more.length)await ref.set({list:F.arrayUnion(...more)},{merge:true});if(remove&&remove.length)await ref.update({list:F.arrayRemove(...remove)});pensDoc=true}
+   else await ref.set({list:PENS});
+  }catch(err){toast(why(err));return false}}
+ toast(msg);return true}
+async function addPens(e){e.preventDefault();const r=penRange();if(r.err||!r.fresh.length)return;
+ $('#pBtn').disabled=true;closeSheet();await savePens(r.fresh,null,'تمت إضافة '+fmt(r.fresh.length)+' حظيرة')}
+async function delGroup(k){const pens=PENS.filter(p=>penGroup(p)===k),set=new Set(pens);
+ if(pens.length===PENS.length){toast('لازم تبقى حظيرة وحدة على الأقل');return}
+ if(db&&!recsLoaded){toast('انتظر لين تتحمّل البيانات كاملة');return}
+ const n=recs.filter(x=>set.has(x.pen)).length;
+ if(n){toast('ما ينفع تحذف المجموعة '+k+': فيها '+fmt(n)+' سجل');return}
+ if(!confirm('حذف المجموعة '+k+' ('+pens.length+' حظيرة)؟'))return;
+ await savePens(null,pens,'تم حذف المجموعة '+k)}
 function bulkSheet(){sheetPen=null;const A=all();
  openSheet(`<div class="shd"><h2>إدخال ورقة السحب</h2>${X}</div><form id="bulk" novalidate>
  <div class="g2"><div class="f"><label for="bDate">التاريخ</label><input id="bDate" type="date" value="${today()}"></div>
@@ -528,7 +576,8 @@ const DAYTPL="\u003cspan style=\"display:flex;align-items:center;gap:6px\">\u003
 const DAYS3=[['الأحد','اتوار','እሑድ'],['الإثنين','پیر','ሰኞ'],['الثلاثاء','منگل','ማክሰኞ'],['الأربعاء','بدھ','ረቡዕ'],['الخميس','جمعرات','ሐሙስ'],['الجمعة','جمعہ','ዓርብ'],['السبت','ہفتہ','ቅዳሜ']];
 const PAL={ariash:['#00924a','#00733a','#eef6f0','#b78100','#fbf3dc','#8a6200'],night:['#16301f','#16301f','#eef2ef','#b38300','#fbf3dc','#8a6200'],sand:['#8a5a1f','#6e4718','#f7efe2','#00824a','#f4ead6','#6e4718'],sky:['#173f6e','#173f6e','#eaf1f8','#b07400','#fbf1dc','#8a5a00'],slate:['#2b333d','#2b333d','#eef1f4','#2f8f80','#e6f4f1','#24685d']};
 function palVars(){const c=PAL[document.body.dataset.skin]||PAL.ariash;return `--ph:${c[0]};--pd:${c[1]};--pt:${c[2]};--pg:${c[3]};--pfb:${c[4]};--pfi:${c[5]}`}
-function sheetHTML(kind){let html=SHEETS[kind].replace('color:#b78100','color:var(--pg,#b78100)');
+function sheetHTML(kind,pens){let html=SHEETS[kind].replace('color:#b78100','color:var(--pg,#b78100)');
+ if(pens){const nc=(html.match(/<th scope="col"/g)||[]).length-1;html=html.replace(/<tbody>[\s\S]*?<\/tbody>/,'<tbody>'+pens.map(p=>`<tr><th scope="row">${esc(p)}</th>${'<td><br></td>'.repeat(nc)}</tr>`).join('')+'</tbody>')}
  if(kind==='pull'){const ds=[...cfg.pullDays].sort((a,b)=>a-b);html=html.replace('%%DAYS%%',ds.map(d=>DAYTPL.replace('%%AR%%',DAYS3[d][0]).replace('%%UR%%',DAYS3[d][1]).replace('%%AM%%',DAYS3[d][2])).join(''))}
  return html}
 const loadJS=src=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
@@ -541,24 +590,36 @@ async function printSheet(kind){
  const name=kind==='daily'?'ورقة المتابعة اليومية':'ورقة السحب';
  openSheet(`<div class="shd"><h2>${name}</h2>${X}</div><div id="pdfBox" class="card empty" style="padding:40px 14px">جاري تجهيز الملف…</div>`);
  const land=kind==='daily',W=land?1123:794,H=land?794:1123;
- const host=document.createElement('div');host.dir='rtl';host.style.cssText=`position:fixed;top:0;left:-20000px;width:${W}px;height:${H}px;background:#fff;z-index:-1;${palVars()}`;
- host.className='pdfhost';host.innerHTML=sheetHTML(kind);document.body.appendChild(host);
+ const pages=[];for(const g of groupsOf(PENS))for(let k=0;k<g.pens.length;k+=20)pages.push(g.pens.slice(k,k+20));
+ const hosts=[];
  try{
   await libs();
   if(document.fonts){await Promise.all(['800 14px Tajawal','700 14px Tajawal','500 14px Tajawal','700 20px "Reem Kufi"','600 12px "Noto Naskh Arabic"','500 12px "Noto Naskh Arabic"','600 12px "Noto Sans Ethiopic"','500 12px "Noto Sans Ethiopic"'].map(f=>document.fonts.load(f,'أبجد ሰኞ'))).catch(()=>{});await document.fonts.ready}
-  const cv=await html2canvas(host.firstElementChild,{scale:2.5,backgroundColor:'#ffffff',useCORS:true,logging:false,width:W,height:H,windowWidth:W});
   const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:land?'l':'p',unit:'mm',format:'a4',compress:true});
-  doc.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,land?297:210,land?210:297);
+  let first=null;
+  for(let n=0;n<pages.length;n++){
+   const box0=$('#pdfBox');if(box0&&pages.length>1)box0.textContent='جاري تجهيز الصفحة '+(n+1)+' من '+pages.length+'…';
+   const host=document.createElement('div');host.dir='rtl';host.style.cssText=`position:fixed;top:0;left:-20000px;width:${W}px;height:${H}px;background:#fff;z-index:-1;${palVars()}`;
+   let sh_=sheetHTML(kind,pages[n]);
+   if(pages.length>1)sh_=sh_.replace('<div style="width:','<div style="position:relative;width:').replace(/(<div style="position:relative;[^>]*>)/,`$1<div style="position:absolute;top:10px;left:36px;font:700 12px Tajawal,sans-serif;color:#4a554e;direction:rtl">${'صفحة '+(n+1)+' من '+pages.length+' · \u2066'+pages[n][0]+'–'+pages[n][pages[n].length-1]+'\u2069'}</div>`);
+   host.className='pdfhost';host.innerHTML=sh_;document.body.appendChild(host);hosts.push(host);
+   const cv=await html2canvas(host.firstElementChild,{scale:pages.length>4?2:2.5,backgroundColor:'#ffffff',useCORS:true,logging:false,width:W,height:H,windowWidth:W});
+   if(n)doc.addPage('a4',land?'l':'p');
+   doc.addImage(cv.toDataURL('image/jpeg',.9),'JPEG',0,0,land?297:210,land?210:297);
+   if(!n)first=cv.toDataURL('image/jpeg',.6);
+   host.remove();
+  }
   const blob=doc.output('blob'),fname=(land?'Aryash-daily-log':'Aryash-pull-sheet')+'.pdf';
   pdfFile=new File([blob],fname,{type:'application/pdf'});if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdfUrl=URL.createObjectURL(blob);
   const canShare=navigator.canShare&&navigator.canShare({files:[pdfFile]});
   const box=$('#pdfBox');if(!box)return;
   box.className='';box.style.padding='0';
-  box.innerHTML=`<div class="card" style="padding:10px;margin-bottom:12px;background:#fff"><img src="${cv.toDataURL('image/jpeg',.6)}" alt="" style="width:100%;display:block;border-radius:8px"></div>
+  box.innerHTML=`<div class="card" style="padding:10px;margin-bottom:12px;background:#fff"><img src="${first}" alt="" style="width:100%;display:block;border-radius:8px"></div>
+  ${pages.length>1?`<div class="sum" style="justify-content:center">الملف فيه <b class="num">${fmt(pages.length)}</b> صفحات · ${fmt(PENS.length)} حظيرة</div>`:''}
   <div style="display:grid;gap:8px">${canShare?'<button class="btn" id="pdfShare">مشاركة / طباعة</button>':''}<a class="btn ${canShare?'ghost':''}" href="${pdfUrl}" download="${fname}" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">فتح PDF</a></div>
   <p style="color:var(--mute);font-size:13px;margin:10px 4px 0">من «مشاركة» تقدر تطبع، أو ترسلها بالواتساب، أو تحفظها في الملفات.</p>`;
  }catch(e){const box=$('#pdfBox');if(box)box.textContent='تعذّر تجهيز الملف، تأكد من الاتصال وحاول مرة ثانية'}
- finally{host.remove()}
+ finally{hosts.forEach(h=>h.remove())}
 }
 async function sharePdf(){if(!pdfFile)return;try{await navigator.share({files:[pdfFile],title:pdfFile.name})}catch(e){if(e&&e.name!=='AbortError')window.open(pdfUrl,'_blank')}}
 let undo=null,tt=0;
@@ -584,6 +645,9 @@ document.addEventListener('click',e=>{
  const sk=t.closest('.sw');if(sk){setSkin(sk.dataset.skin);return}
  if(t.closest('#csv')||t.closest('#csv2')){csv();return}
  if(t.closest('#bulkPull')){bulkSheet();return}
+ if(t.closest('#addPens')){addPensSheet();return}
+ const dg=t.closest('[data-delgrp]');if(dg){delGroup(dg.dataset.delgrp);return}
+ const gb=t.closest('[data-grp]');if(gb){penGrp=gb.dataset.grp;vPens();return}
  const pd=t.closest('[data-pday]');if(pd){const d=+pd.dataset.pday;const set=new Set(cfg.pullDays);set.has(d)?set.delete(d):set.add(d);cfg.pullDays=[...set].sort();vSettings();if(db){db.doc('settings/main').set({pullDays:cfg.pullDays},{merge:true}).catch(err=>toast(why(err)))}return}
  const pr=t.closest('[data-print]');if(pr){printSheet(pr.dataset.print);return}
  if(t.closest('#pdfShare')){sharePdf();return}
@@ -591,8 +655,8 @@ document.addEventListener('click',e=>{
   firebase.auth().signOut().then(()=>firebase.firestore().terminate()).then(()=>firebase.firestore().clearPersistence()).catch(()=>{}).finally(()=>location.reload());return}
  if(t.closest('#seed')){seed();return}
 });
-document.addEventListener('submit',e=>{if(e.target.id==='form')save(e);if(e.target.id==='bulk')saveBulk(e)});
-document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.bp!==undefined){$('#bTot').textContent=fmt([...sh.querySelectorAll('[data-bp]')].reduce((a,n)=>a+(Number.isFinite(num(n.value))?num(n.value):0),0));return}if(e.target.id==='penQ'){penQ=e.target.value;const pos=e.target.selectionStart;vPens();const n=$('#penQ');n.focus();n.setSelectionRange(pos,pos)}});
+document.addEventListener('submit',e=>{if(e.target.id==='penForm'){addPens(e);return}if(e.target.id==='form')save(e);if(e.target.id==='bulk')saveBulk(e)});
+document.addEventListener('input',e=>{if(['pPre','pFrom','pTo'].includes(e.target.id)){penPreview();return}if(e.target.dataset&&e.target.dataset.bp!==undefined){$('#bTot').textContent=fmt([...sh.querySelectorAll('[data-bp]')].reduce((a,n)=>a+(Number.isFinite(num(n.value))?num(n.value):0),0));return}if(e.target.id==='penQ'){penQ=e.target.value;const pos=e.target.selectionStart;vPens();const n=$('#penQ');n.focus();n.setSelectionRange(pos,pos)}});
 document.addEventListener('change',async e=>{const id=e.target.id;
  if(id==='penSort'){penSort=e.target.value;store.set('ar.sort',penSort);vPens()}
  if(id==='logPen'){logPen=e.target.value;vLog()}if(id==='logType'){logType=e.target.value;vLog()}
@@ -625,8 +689,9 @@ else{
   unsub.forEach(f=>f());unsub=[];
   if(!u){db=null;recs=[];$('#login').classList.add('on');clearTimeout(timer);st.textContent='';render();return}
   $('#login').classList.remove('on');userEmail=u.email||'';db=fs;st.textContent='جاري التحميل…';
+  unsub.push(fs.doc('settings/pens').onSnapshot(s=>{const l=s.exists&&Array.isArray(s.data().list)?s.data().list.filter(p=>typeof p==='string'&&/^[A-Z]{1,3}\d{1,3}$/.test(p)):null;pensDoc=!!(l&&l.length);const nl=(l&&l.length?l:DEF_PENS).slice().sort(penCmp);if(nl.join()!==PENS.join()){PENS=nl;liveRender()}},()=>{}));
   unsub.push(fs.doc('settings/main').onSnapshot(s=>{if(s.exists){const d=s.data(),h=+d.hatchDays,a=+d.pullAge;let ch=false;if(h>=10&&h<=30&&h!==cfg.hatchDays){cfg.hatchDays=h;ch=true}if(a>=14&&a<=45&&a!==cfg.pullAge){cfg.pullAge=a;ch=true}if(Array.isArray(d.pullDays)){const pd=d.pullDays.filter(x=>x>=0&&x<=6).sort();if(pd.join()!==cfg.pullDays.join()){cfg.pullDays=pd;ch=true}}if(ch)liveRender()}},()=>{}));
-  unsub.push(fs.collection('records').onSnapshot(snap=>{clearTimeout(timer);recs=snap.docs.map(d=>({id:d.id,...d.data()}));
+  unsub.push(fs.collection('records').onSnapshot(snap=>{clearTimeout(timer);recs=snap.docs.map(d=>({id:d.id,...d.data()}));if(!snap.metadata.fromCache)recsLoaded=true;
    st.textContent=recs.length||snap.metadata.fromCache?'':'ما فيه بيانات بعد — من الإعدادات اضغط «الأعداد الأولية» لإضافة أزواج الحظائر';liveRender()},
    err=>{clearTimeout(timer);st.textContent=err.code==='permission-denied'?'حسابك ما له صلاحية — كلّم صاحب المشروع':'تعذّر تحميل البيانات'}));
  });
