@@ -130,6 +130,7 @@ h3{font-size:15px;margin:0;font-weight:700}
 .search{flex:1 1 180px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
 .sel{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:15px}
 .seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px;height:44px}
+.del.edit{color:var(--pri)}.del.edit:hover{color:var(--pri);background:var(--card2)}
 .rbtn{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:start;cursor:pointer;flex:1;min-width:0;display:block;border-radius:8px}
 .upd{position:fixed;inset-inline:12px;top:calc(env(safe-area-inset-top) + 70px);z-index:40;margin:auto;max-width:440px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--pri);color:var(--pri-ink);border-radius:14px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px #0004;font-weight:600;font-size:14px}
 .upd button{border:0;border-radius:10px;background:#fff;color:#14201a;font-weight:800;padding:0 16px;min-height:40px;cursor:pointer}
@@ -266,7 +267,7 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_V=13;
+const APP_V=14;
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)$/.exec(p);return m?[m[1],+m[2]]:[p,0]};
@@ -365,6 +366,7 @@ function recRow(x,showPen){
  return `<div class="row"><span class="pill" style="min-width:40px;background:var(--card2);color:var(--pri)">${ico(x.type)}</span>
  <button class="grow rbtn" data-edit="${esc(x.id)}" title="تعديل السجل"><span class="t" style="display:block">${esc(T[x.type]?.n||x.type)}${showPen?` <span class="chip" dir="ltr">${esc(x.pen)}</span>`:''}</span><span class="s" style="display:block">${esc(desc(x))}${x.editedAt?' · معدّل':''}</span></button>
  ${x.amount?`<div class="num" style="font-weight:700;color:${x.type==='sale'||x.type==='pull'?'var(--pri)':'var(--ink)'}">${x.type==='sale'||x.type==='pull'?'+':'−'}${esc(fmt(x.amount))}</div>`:''}
+ <button class="del edit" data-edit="${esc(x.id)}" aria-label="تعديل"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
  <button class="del" data-del="${esc(x.id)}" aria-label="حذف"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></div>`}
 const sorted=rs=>[...rs].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0));
 function grouped(rs,showPen){
