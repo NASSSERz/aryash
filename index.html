@@ -282,7 +282,7 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_V=21;
+const APP_V=22;
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)$/.exec(p);return m?[m[1],+m[2]]:[p,0]};
@@ -340,9 +340,9 @@ function penInfo(p){
  const r=recs.filter(x=>x.pen===p);let birds=0,pairs=0,vac=null,dead=0;
  for(const x of r){const c=+x.count||0;
   if(x.type==='pair'){const k=c||1;pairs+=k;birds+=2*k}
-  if(x.type==='add'||x.type==='hatch')birds+=c;
+  if(x.type==='add')birds+=c;
   if(x.type==='death'){birds-=c;dead+=c}
-  if(x.type==='sale'||(x.type==='pull'&&(x.dest!=='بيع'||x.amount)))birds-=c; /* السحب للبيع بدون سعر ينقص عند تسجيل البيع، وبسعر يعتبر هو البيع */
+  if(x.type==='sale')birds-=c; /* السحب ما ينقص الكبار: ينقص من الفروخ المفقسة فقط (تحت) */
   if(x.type==='vaccine'&&x.next&&(!vac||x.next>vac))vac=x.next}
   /* ترتيب زمني: الفقس يُخصم من أقدم بيض، والسحب يُخصم من أقدم فروخ */
  const ev=r.filter(x=>x.type==='egg'||x.type==='hatch'||x.type==='pull').sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:({egg:0,hatch:1,pull:2}[a.type]-{egg:0,hatch:1,pull:2}[b.type]));
@@ -354,6 +354,7 @@ function penInfo(p){
   else take(hq,c,h=>h.date<=x.date&&x.date<=addDays(h.date,cfg.pullAge+SQ_KEEP))}
  const eggs=eq.filter(e=>e.left>0&&daysTo(e.due)>=-EGG_GRACE).map(e=>({pen:p,due:e.due,count:e.left,late:daysTo(e.due)<0}));
  eggs.sort((a,b)=>a.due<b.due?-1:1);
+ birds+=hq.reduce((a,h)=>a+h.left,0); /* الطيور = الكبار + الفروخ اللي فقست وما انسحبت */
  const lastPull=r.filter(x=>x.type==='pull').reduce((m,x)=>x.date>m?x.date:m,'');
  const live=hq.filter(h=>h.left>0&&-daysTo(h.date)<=cfg.pullAge+SQ_KEEP);
  const ready=live.filter(h=>-daysTo(h.date)>=cfg.pullAge).reduce((a,h)=>a+h.left,0);
