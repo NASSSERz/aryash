@@ -285,7 +285,7 @@ const T={
  pair:{n:'أزواج',f:[['count','عدد الأزواج','number'],['male','حلقة الذكر','text'],['female','حلقة الأنثى','text']]},
  egg:{n:'بيض',f:[['count','عدد البيض','number']]},
  hatch:{n:'فقس',f:[['count','عدد الفروخ','number']]},
- pull:{n:'سحب',f:[['count','عدد الفروخ المسحوبة','number'],['dest','الوجهة','select',['بيع','ذبح','تربية','أخرى']]]},
+ pull:{n:'سحب',f:[['count','عدد الفروخ المسحوبة','number'],['dest','الوجهة','select',['بيع','ذبح','تربية','أخرى']],['price','سعر الحبة (ر.س)','number']]},
  add:{n:'إضافة',f:[['count','عدد الطيور','number'],['amount','سعر الشراء (ر.س)','number']]},
  death:{n:'نفوق',f:[['count','العدد','number'],['reason','السبب','text']]},
  sale:{n:'بيع',f:[['count','العدد','number'],['amount','المبلغ (ر.س)','number']]},
@@ -318,7 +318,7 @@ function penInfo(p){
   if(x.type==='pair'){const k=c||1;pairs+=k;birds+=2*k}
   if(x.type==='add'||x.type==='hatch')birds+=c;
   if(x.type==='death'){birds-=c;dead+=c}
-  if(x.type==='sale'||(x.type==='pull'&&x.dest!=='بيع'))birds-=c; /* السحب للبيع ينقص عند تسجيل البيع فقط */
+  if(x.type==='sale'||(x.type==='pull'&&(x.dest!=='بيع'||x.amount)))birds-=c; /* السحب للبيع بدون سعر ينقص عند تسجيل البيع، وبسعر يعتبر هو البيع */
   if(x.type==='vaccine'&&x.next&&(!vac||x.next>vac))vac=x.next}
   /* ترتيب زمني: الفقس يُخصم من أقدم بيض، والسحب يُخصم من أقدم فروخ */
  const ev=r.filter(x=>x.type==='egg'||x.type==='hatch'||x.type==='pull').sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:({egg:0,hatch:1,pull:2}[a.type]-{egg:0,hatch:1,pull:2}[b.type]));
@@ -346,7 +346,7 @@ function penTags(i){const t=[];
 function money(month){
  let sales=0,cost=0;const cats={};
  for(const x of recs){if(month&&!(x.date||'').startsWith(month))continue;const a=+x.amount||0;
-  if(x.type==='sale')sales+=a;
+  if(x.type==='sale'||(x.type==='pull'&&a))sales+=a;
   if(x.type==='add'&&a){cost+=a;cats['شراء طيور']=(cats['شراء طيور']||0)+a}
   if(x.type==='expense'){cost+=a;const c=x.cat||'أخرى';cats[c]=(cats[c]||0)+a}}
  return {sales,cost,cats}
@@ -354,13 +354,13 @@ function money(month){
 function desc(x){const p=[];
  if(x.count)p.push(fmt(x.count)+' '+({egg:'بيضة',hatch:'فرخ',pull:'فرخ',pair:'زوج'}[x.type]||'طير'));
  if(x.male||x.female)p.push((x.male||'—')+' × '+(x.female||'—'));
- if(x.med)p.push(x.med);if(x.next)p.push('القادم '+fd(x.next));if(x.cat)p.push(x.cat);if(x.dest)p.push(x.dest);if(x.reason)p.push(x.reason);
+ if(x.med)p.push(x.med);if(x.next)p.push('القادم '+fd(x.next));if(x.cat)p.push(x.cat);if(x.dest)p.push(x.dest);if(x.price)p.push('الحبة '+fmt(x.price)+' ر.س');if(x.reason)p.push(x.reason);
  if(x.type==='egg')p.push('فقس متوقع '+fd(addDays(x.date,cfg.hatchDays)));
  if(x.note)p.push(x.note);return p.join(' · ')}
 function recRow(x,showPen){
  return `<div class="row"><span class="pill" style="min-width:40px;background:var(--card2);color:var(--pri)">${ico(x.type)}</span>
  <div class="grow"><div class="t">${esc(T[x.type]?.n||x.type)}${showPen?` <span class="chip" dir="ltr">${esc(x.pen)}</span>`:''}</div><div class="s">${esc(desc(x))}</div></div>
- ${x.amount?`<div class="num" style="font-weight:700;color:${x.type==='sale'?'var(--pri)':'var(--ink)'}">${x.type==='sale'?'+':'−'}${esc(fmt(x.amount))}</div>`:''}
+ ${x.amount?`<div class="num" style="font-weight:700;color:${x.type==='sale'||x.type==='pull'?'var(--pri)':'var(--ink)'}">${x.type==='sale'||x.type==='pull'?'+':'−'}${esc(fmt(x.amount))}</div>`:''}
  <button class="del" data-del="${esc(x.id)}" aria-label="حذف"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></div>`}
 const sorted=rs=>[...rs].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0));
 function grouped(rs,showPen){
@@ -443,7 +443,7 @@ function vMoney(){
  <div class="two">
  <div class="sec"><div class="sh"><h2>آخر ٦ أشهر</h2></div><div class="card"><div class="months">${ms.map(x=>`<div class="m"><div class="pair"><i style="height:${x.sales/mx*100}%;background:var(--pri)" title="مبيعات ${fmt(x.sales)}"></i><i style="height:${x.cost/mx*100}%;background:var(--acc)" title="مصاريف ${fmt(x.cost)}"></i></div>${MN[+x.k.slice(5)-1]}</div>`).join('')}</div><div class="legend"><span><i style="background:var(--pri)"></i>مبيعات</span><span><i style="background:var(--acc)"></i>مصاريف</span><span style="margin-inline-start:auto">الإجمالي: <b class="num">${fmt(tot.sales-tot.cost)}</b> ر.س</span></div></div></div>
  <div class="sec"><div class="sh"><h2>المصاريف حسب البند</h2></div><div class="card bars" style="padding-block:8px">${Object.keys(m.cats).length?Object.entries(m.cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="br"><span>${esc(k)}</span><div class="tr"><i style="width:${v/cm*100}%"></i></div><b class="num">${fmt(v)}</b></div>`).join(''):'<div class="empty">لا مصاريف في هذه الفترة</div>'}</div></div></div>
- <div class="sec"><div class="sh"><h2>الحركات</h2></div>${grouped(recs.filter(x=>(x.type==='sale'||x.type==='expense'||(x.type==='add'&&x.amount))&&(!moneyMonth||(x.date||'').startsWith(moneyMonth))),true)}</div>`;
+ <div class="sec"><div class="sh"><h2>الحركات</h2></div>${grouped(recs.filter(x=>(x.type==='sale'||x.type==='expense'||((x.type==='add'||x.type==='pull')&&x.amount))&&(!moneyMonth||(x.date||'').startsWith(moneyMonth))),true)}</div>`;
  $('#mm').value=moneyMonth;
 }
 function vSettings(){
@@ -459,7 +459,7 @@ function vSettings(){
  <div class="row"><div class="grow"><div class="t">عمر السحب</div><div class="s">الأيام من الفقس إلى أن يصير الفرخ جاهز للسحب</div></div><input id="pa" type="number" inputmode="numeric" min="14" max="45" value="${cfg.pullAge}" style="width:80px;height:44px;border:1px solid var(--line);border-radius:12px;text-align:center;background:var(--card2);font-size:16px"></div>
  <div class="row"><div class="grow"><div class="t">تصدير البيانات</div><div class="s">نسخ كل السجلات بصيغة CSV للصقها في إكسل</div></div><button class="link" id="csv2">نسخ</button></div>
  <div class="row"><div class="grow"><div class="t">عدد السجلات</div></div><b class="num">${fmt(recs.length)}</b></div>
-  <div class="row"><div class="grow"><div class="t">رقم النسخة</div></div><b class="num">10</b></div>
+  <div class="row"><div class="grow"><div class="t">رقم النسخة</div></div><b class="num">11</b></div>
  ${recs.length||!DEF_PENS.every(p=>PENS.includes(p))?'':'<div class="row"><div class="grow"><div class="t">الأعداد الأولية</div><div class="s">إضافة أزواج الحظائر A1–A20 (664 زوج)</div></div><button class="link" id="seed">إضافة</button></div>'}
  <div class="row"><div class="grow"><div class="t">الحساب</div><div class="s" dir="ltr" style="text-align:right">${esc(userEmail)}</div></div><button class="link" id="logout" style="color:var(--bad)">خروج</button></div></div></div>`;
 }
@@ -501,15 +501,20 @@ function formSheet(pen,type){sheetPen=null;formType=type||formType;
  $('#fPen').value=pen&&(PENS.includes(pen)||pen==='عام')?pen:(formType==='expense'?'عام':PENS[0]);drawFields();
 }
 function drawFields(){const f=T[formType].f;let h='',row=[];
- for(const [k,l,t,o] of f){const inp=t==='select'?`<select id="x_${k}">${o.map(v=>`<option>${v}</option>`).join('')}</select>`:`<input id="x_${k}" type="${t==='number'?'text':t}" ${t==='number'?'inputmode="decimal"':''}>`;row.push(`<div class="f"><label for="x_${k}">${l}</label>${inp}</div>`)}
+ for(const [k,l,t,o] of f){const inp=t==='select'?`<select id="x_${k}">${o.map(v=>`<option>${v}</option>`).join('')}</select>`:`<input id="x_${k}" type="${t==='number'?'text':t}" ${t==='number'?'inputmode="decimal"':''}>`;row.push(`<div class="f" data-k="${k}"><label for="x_${k}">${l}</label>${inp}</div>`)}
  for(let j=0;j<row.length;j+=2)h+=row[j+1]?`<div class="g2">${row[j]}${row[j+1]}</div>`:row[j];
- $('#fields').innerHTML=h;const first=$('#fields input');first&&setTimeout(()=>first.focus(),60)}
+ if(formType==='pull')h+='<div class="sum" id="pAmt" style="justify-content:center;font-size:15px;margin:-2px 0 12px"></div><p id="pHint" style="color:var(--mute);font-size:13px;margin:-4px 4px 12px">إذا كتبت السعر، السحب ينحسب بيع ويدخل المالية، فلا تسجّل «بيع» منفصل له.</p>';
+ $('#fields').innerHTML=h;if(formType==='pull')pullUI();const first=$('#fields input');first&&setTimeout(()=>first.focus(),60)}
+function pullUI(){const d=$('#x_dest'),pf=$('#fields [data-k=price]'),out=$('#pAmt');if(!d||!pf)return;const sale=d.value==='بيع';
+ pf.style.display=sale?'':'none';const ht=$('#pHint');if(ht)ht.style.display=sale?'':'none';const c=toNum($('#x_count').value),pr=toNum($('#x_price').value);
+ out.style.display=sale&&c>0&&pr>0?'':'none';if(sale&&c>0&&pr>0)out.innerHTML=`${fmt(c)} × ${fmt(pr)} = <b class="num">${fmt(Math.round(c*pr*100)/100)}</b> ر.س`}
 async function save(e){e.preventDefault();
  const r={pen:$('#fPen').value,type:formType,date:$('#fDate').value||today(),ts:Date.now()};if(!r.pen){$('#err').textContent='اختر الحظيرة';return}const note=$('#fNote').value.trim();if(note)r.note=note;
- for(const [k,,t] of T[formType].f){const v=digits($('#x_'+k).value).trim();if(v==='')continue;
+ for(const [k,,t] of T[formType].f){if(formType==='pull'&&k==='price'&&$('#x_dest').value!=='بيع')continue;const v=digits($('#x_'+k).value).trim();if(v==='')continue;
   if(t==='number'){const n=toNum(v);if(!isFinite(n)||n<0){$('#err').textContent='رقم غير صحيح';return}r[k]=n}else r[k]=v}
  if(['egg','hatch','add','death','sale','pull'].includes(formType)&&!r.count){$('#err').textContent='اكتب العدد';return}
  if((formType==='sale'||formType==='expense')&&!r.amount){$('#err').textContent='اكتب المبلغ';return}
+ if(formType==='pull'){if(r.dest!=='بيع'||!r.price)delete r.price;else r.amount=Math.round(r.count*r.price*100)/100}
  const btn=e.target.querySelector('[type=submit]');if(btn.disabled)return;btn.disabled=true;
  const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  /* لا ننتظر تأكيد السيرفر: مع ضعف الشبكة ينحفظ محلياً ويرفع لما يرجع الاتصال */
@@ -608,18 +613,23 @@ function bulkSheet(){sheetPen=null;const A=all();
  openSheet(`<div class="shd"><h2>إدخال ورقة السحب</h2>${X}</div><form id="bulk" novalidate>
  <div class="g2"><div class="f"><label for="bDate">التاريخ</label><input id="bDate" type="date" value="${today()}"></div>
  <div class="f"><label for="bDest">الوجهة</label><select id="bDest"><option>بيع</option><option>ذبح</option><option>تربية</option><option>أخرى</option></select></div></div>
+ <div class="f" id="bPriceF"><label for="bPrice">سعر الحبة (ر.س) · اختياري</label><input id="bPrice" inputmode="decimal" placeholder="0" style="text-align:center"><span style="color:var(--mute);font-size:12.5px">إذا كتبت السعر ينحسب بيع ويدخل المالية، فلا تسجّل «بيع» منفصل.</span></div>
  <div class="card rows" style="margin-bottom:12px">${A.map(i=>`<div class="row" style="padding:6px 14px"><span class="pill">${i.p}</span><div class="grow s">${i.ready?'جاهز '+fmt(i.ready):''}</div><input data-bp="${i.p}" inputmode="numeric" placeholder="0" style="width:90px;height:44px;border:1px solid var(--line);border-radius:12px;text-align:center;background:var(--card2);font-size:17px;font-weight:700"></div>`).join('')}</div>
- <div class="sum" style="justify-content:center;font-size:15px">المجموع: <b class="num" id="bTot">0</b> فرخ</div>
+ <div class="sum" style="justify-content:center;font-size:15px">المجموع: <b class="num" id="bTot">0</b> فرخ<span id="bAmt"></span></div>
  <div class="err" id="bErr"></div><button class="btn" type="submit">حفظ السحب</button></form>`)}
 const num=toNum;
-async function saveBulk(e){e.preventDefault();const date=$('#bDate').value||today(),dest=$('#bDest').value;
+function bulkAmt(){const sale=$('#bDest')&&$('#bDest').value==='بيع';const f=$('#bPriceF');if(!f)return;f.style.display=sale?'':'none';
+ const pr=toNum($('#bPrice').value),tot=[...sh.querySelectorAll('[data-bp]')].reduce((a,n)=>a+(num(n.value)||0),0),o=$('#bAmt');
+ o.innerHTML=sale&&pr>0&&tot>0?` · <b class="num">${fmt(Math.round(tot*pr*100)/100)}</b> ر.س`:''}
+async function saveBulk(e){e.preventDefault();const date=$('#bDate').value||today(),dest=$('#bDest').value,price=dest==='بيع'?toNum($('#bPrice').value):0;
+ if(!isFinite(price)||price<0){$('#bErr').textContent='سعر الحبة غير صحيح';return}
  const all_=[...sh.querySelectorAll('[data-bp]')].map(n=>({pen:n.dataset.bp,c:num(n.value)}));
  const bad=all_.filter(x=>!Number.isInteger(x.c)||x.c<0);
  if(bad.length){$('#bErr').textContent='رقم غير صحيح في: '+bad.map(x=>x.pen).join('، ');return}
  const items=all_.filter(x=>x.c>0);
  if(!items.length){$('#bErr').textContent='اكتب عدد الفروخ لحظيرة وحدة على الأقل';return}
  const btn=e.target.querySelector('[type=submit]');if(btn.disabled)return;btn.disabled=true;
- const now=Date.now();const docs=items.map((x,k)=>({id:'p'+now.toString(36)+k,data:{pen:x.pen,type:'pull',count:x.c,dest,date,ts:now}}));
+ const now=Date.now();const docs=items.map((x,k)=>({id:'p'+now.toString(36)+k,data:Object.assign({pen:x.pen,type:'pull',count:x.c,dest,date,ts:now},price>0?{price,amount:Math.round(x.c*price*100)/100}:{})}));
  if(db){const b=db.batch();docs.forEach(d=>b.set(db.doc('records/'+d.id),d.data));b.commit().catch(err=>toast(why(err)))}
  else{docs.forEach(d=>recs.push({id:d.id,...d.data}));render()}
  closeSheet();toast('تم حفظ سحب '+fmt(items.reduce((a,x)=>a+x.c,0))+' فرخ')}
@@ -731,8 +741,8 @@ document.addEventListener('click',e=>{
  if(t.closest('#seed')){seed();return}
 });
 document.addEventListener('submit',e=>{if(e.target.id==='penForm'){addPens(e);return}if(e.target.id==='editForm'){editPen(e);return}if(e.target.id==='form')save(e);if(e.target.id==='bulk')saveBulk(e)});
-document.addEventListener('input',e=>{if(['pPre','pFrom','pTo','pPairs'].includes(e.target.id)){penPreview();return}if(e.target.dataset&&e.target.dataset.bp!==undefined){$('#bTot').textContent=fmt([...sh.querySelectorAll('[data-bp]')].reduce((a,n)=>a+(Number.isFinite(num(n.value))?num(n.value):0),0));return}if(e.target.id==='penQ'){penQ=e.target.value;const pos=e.target.selectionStart;vPens();const n=$('#penQ');n.focus();n.setSelectionRange(pos,pos)}});
-document.addEventListener('change',async e=>{const id=e.target.id;
+document.addEventListener('input',e=>{if(e.target.id==='x_count'||e.target.id==='x_price'){pullUI()}if(e.target.id==='bPrice'||(e.target.dataset&&e.target.dataset.bp!==undefined)){setTimeout(bulkAmt,0)}if(['pPre','pFrom','pTo','pPairs'].includes(e.target.id)){penPreview();return}if(e.target.dataset&&e.target.dataset.bp!==undefined){$('#bTot').textContent=fmt([...sh.querySelectorAll('[data-bp]')].reduce((a,n)=>a+(Number.isFinite(num(n.value))?num(n.value):0),0));return}if(e.target.id==='penQ'){penQ=e.target.value;const pos=e.target.selectionStart;vPens();const n=$('#penQ');n.focus();n.setSelectionRange(pos,pos)}});
+document.addEventListener('change',async e=>{const id=e.target.id;if(id==='x_dest'){pullUI();return}if(id==='bDest'){bulkAmt();return}
  if(id==='penSort'){penSort=e.target.value;store.set('ar.sort',penSort);vPens()}
  if(id==='logPen'){logPen=e.target.value;vLog()}if(id==='logType'){logType=e.target.value;vLog()}
  if(id==='mm'){moneyMonth=e.target.value;vMoney()}
