@@ -70,7 +70,7 @@ main{padding:16px 16px calc(96px + env(safe-area-inset-bottom));max-width:1100px
   <img src="logo.png" alt="">
   <div><div class="nm">أرياش</div><div class="sub" id="today"></div></div>
   <div class="sp"></div>
-  <button class="ib" id="themeBtn" aria-label="الثيم"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-1.2-1-2-2.2-2H16a2 2 0 0 1-2-2V5.2C14 4 13.2 3 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/></svg></button>
+
 </header>
 
 <nav class="nav" id="nav">
@@ -91,6 +91,7 @@ h3{font-size:15px;margin:0;font-weight:700}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:640px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1000px){.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:640px){.kpis.home4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .kpi{padding:14px}
 .kpi .l{font-size:12.5px;color:var(--mute);font-weight:600}
 .kpi .v{font-size:26px;font-weight:700;line-height:1.15;margin-top:4px}
@@ -136,6 +137,9 @@ h3{font-size:15px;margin:0;font-weight:700}
 .rmenu button:hover,.rmenu button:focus-visible{background:var(--card2)}
 .rmenu button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .rmenu .danger{color:var(--bad)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips .chip{flex:none;min-height:36px;padding:0 14px;font-size:14px;cursor:pointer}
+.chips .chip.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
 .rbtn{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:start;cursor:pointer;flex:1;min-width:0;display:block;border-radius:8px}
 .upd{position:fixed;inset-inline:12px;top:calc(env(safe-area-inset-top) + 70px);z-index:40;margin:auto;max-width:440px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--pri);color:var(--pri-ink);border-radius:14px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px #0004;font-weight:600;font-size:14px}
 .upd button{border:0;border-radius:10px;background:#fff;color:#14201a;font-weight:800;padding:0 16px;min-height:40px;cursor:pointer}
@@ -274,7 +278,7 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_V=16;
+const APP_V=17;
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)$/.exec(p);return m?[m[1],+m[2]]:[p,0]};
@@ -383,35 +387,29 @@ function grouped(rs,showPen){
 
 function nextPull(){const d=parse(today());for(let k=0;k<8;k++){if(cfg.pullDays.includes(d.getDay()))return {k,date:iso(d)};d.setDate(d.getDate()+1)}return null}
 function vHome(){
- const A=all(),mo=today().slice(0,7),m=money(mo);
+ const A=all(),mo=today().slice(0,7),m=money(mo),net=m.sales-m.cost;
  const pairs=A.reduce((s,i)=>s+i.pairs,0),birds=A.reduce((s,i)=>s+i.birds,0),eggs=A.reduce((s,i)=>s+i.eggN,0);
- const sumType=(t)=>recs.filter(x=>x.type===t&&(x.date||'').startsWith(mo)).reduce((s,x)=>s+(+x.count||0),0);
  const up=A.flatMap(i=>i.eggs).filter(e=>daysTo(e.due)<=14).sort((a,b)=>a.due<b.due?-1:1);
  const vac=A.filter(i=>i.vac&&daysTo(i.vac)<=7).sort((a,b)=>a.vac<b.vac?-1:1);
  const np=nextPull(),readyT=A.reduce((s,i)=>s+i.ready,0),readyP=A.filter(i=>i.ready).sort((a,b)=>b.ready-a.ready);
  const pulls=recs.filter(x=>x.type==='pull'),lastD=pulls.reduce((m,x)=>x.date>m?x.date:m,''),lastN=pulls.filter(x=>x.date===lastD).reduce((s,x)=>s+(+x.count||0),0);
  const dn=np?DAYS3[parse(np.date).getDay()][0]:'';
+ const todo=[...vac.map(i=>({k:i.vac,html:`<button class="row pen-go" data-p="${i.p}" style="width:100%;border:0;background:none;text-align:start;cursor:pointer"><span class="pill">${i.p}</span><div class="grow"><div class="t">تطعيم</div><div class="s">${esc(fd(i.vac))}</div></div><span class="chip ${daysTo(i.vac)<0?'bad':'warn'}">${daysTo(i.vac)<0?'متأخر · ':''}${esc(rel(i.vac))}</span></button>`})),
+  ...up.map(e=>({k:e.due,html:`<button class="row pen-go" data-p="${esc(e.pen)}" style="width:100%;border:0;background:none;text-align:start;cursor:pointer"><span class="pill">${esc(e.pen)}</span><div class="grow"><div class="t">فقس · ${fmt(e.count)} بيضة</div><div class="s">${esc(fd(e.due))}</div></div><span class="chip ${e.late?'bad':'egg'}">${e.late?'متأخر · ':''}${esc(rel(e.due))}</span></button>`}))].sort((a,b)=>a.k<b.k?-1:1);
  $('#v-home').innerHTML=`
- <div class="sec kpis">
+ <div class="sec kpis home4">
   <div class="card kpi hero"><div class="l">الأزواج</div><div class="v num">${fmt(pairs)}</div><div class="d">في ${fmt(A.filter(i=>i.pairs).length)} حظيرة</div></div>
   <div class="card kpi"><div class="l">الطيور</div><div class="v num">${fmt(birds)}</div><div class="d">إجمالي القطيع</div></div>
   <div class="card kpi"><div class="l">بيض في الحضانة</div><div class="v num" style="color:var(--vio)">${fmt(eggs)}</div><div class="d">${up.length?'أقرب فقس '+esc(rel(up[0].due)):'لا يوجد'}</div></div>
-  <div class="card kpi"><div class="l">فقس ${MN[new Date().getMonth()]}</div><div class="v num">${fmt(sumType('hatch'))}</div><div class="d">فرخ</div></div>
-  <div class="card kpi"><div class="l">نفوق ${MN[new Date().getMonth()]}</div><div class="v num" style="color:var(--bad)">${fmt(sumType('death'))}</div><div class="d">طير</div></div>
-  <div class="card kpi"><div class="l">صافي الشهر</div><div class="v num" style="color:${m.sales-m.cost<0?'var(--bad)':'var(--pri)'}">${fmt(m.sales-m.cost)}</div><div class="d">ريال</div></div>
+  <a class="card kpi" href="#money" style="color:inherit;text-decoration:none"><div class="l">صافي ${MN[new Date().getMonth()]}</div><div class="v num" style="color:${net<0?'var(--bad)':'var(--pri)'}">${fmt(net)}</div><div class="d">ريال</div></a>
  </div>
- <div class="sec"><div class="sh"><h2>السحب</h2><span class="chip ${np&&np.k===0?'warn':''}">${!np?'حدّد أيام السحب من الإعدادات':np.k===0?'اليوم يوم سحب':np.k===1?'السحب بكرة ('+dn+')':'السحب القادم '+dn}</span></div>
- <div class="card"><div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr));padding:4px">
-  <div class="kpi"><div class="l">جاهز للسحب</div><div class="v num" style="color:var(--warn)">${fmt(readyT)}</div><div class="d">فرخ عمره ${fmt(cfg.pullAge)}+ يوم</div></div>
-  <div class="kpi"><div class="l">سحب ${MN[new Date().getMonth()]}</div><div class="v num">${fmt(sumType('pull'))}</div><div class="d">فرخ</div></div>
-  <div class="kpi"><div class="l">آخر سحب</div><div class="v num">${lastD?fmt(lastN):'—'}</div><div class="d">${lastD?esc(fd(lastD)):'لا يوجد'}</div></div></div>
-  ${readyP.length?'<div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 12px">'+readyP.map(i=>`<button class="chip warn pen-go" data-p="${i.p}" style="cursor:pointer;min-height:30px" dir="ltr">${i.p} · ${fmt(i.ready)}</button>`).join('')+'</div>':''}
-  <div style="padding:0 14px 14px;display:grid;grid-template-columns:1fr auto;gap:8px"><button class="btn" id="bulkPull">إدخال ورقة السحب</button><button class="btn ghost" data-print="pull" style="padding:0 16px;width:auto">طباعة الورقة</button></div></div></div>
- <div class="two">
-  <div class="sec"><div class="sh"><h2>الفقس القادم</h2><span class="chip">١٤ يوم</span></div><div class="card rows">${up.length?up.slice(0,8).map(e=>`<button class="row pen-go" data-p="${esc(e.pen)}" style="width:100%;border:0;background:none;text-align:start;cursor:pointer"><span class="pill">${esc(e.pen)}</span><div class="grow"><div class="t">${fmt(e.count)} بيضة</div><div class="s">${esc(fd(e.due))}</div></div><span class="chip ${e.late?'bad':'egg'}">${e.late?'متأخر ':''}${esc(rel(e.due))}</span></button>`).join(''):'<div class="empty">ما فيه بيض مسجّل في الحضانة</div>'}</div></div>
-  <div class="sec"><div class="sh"><h2>تطعيمات مستحقة</h2></div><div class="card rows">${vac.length?vac.map(i=>`<button class="row pen-go" data-p="${i.p}" style="width:100%;border:0;background:none;text-align:start;cursor:pointer"><span class="pill">${i.p}</span><div class="grow"><div class="t">${esc(fd(i.vac))}</div></div><span class="chip ${daysTo(i.vac)<0?'bad':'warn'}">${esc(rel(i.vac))}</span></button>`).join(''):'<div class="empty">لا توجد تطعيمات خلال أسبوع</div>'}</div></div>
- </div>
- <div class="sec"><div class="sh"><h2>آخر النشاط</h2><a href="#log">عرض الكل</a></div>${recs.length?'<div class="card rows">'+sorted(recs).slice(0,6).map(x=>recRow(x,true)).join('')+'</div>':'<div class="card empty">ابدأ بالتسجيل من زر «تسجيل»</div>'}</div>`;
+ <div class="sec"><div class="sh"><h2>السحب</h2><span class="chip ${np&&np.k===0?'warn':''}">${!np?'حدّد أيام السحب من الإعدادات':np.k===0?'اليوم يوم سحب':np.k===1?'بكرة ('+dn+')':'القادم: '+dn}</span></div>
+ <div class="card" style="padding:14px">
+  <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span class="num" style="font-size:30px;font-weight:700;color:var(--warn)">${fmt(readyT)}</span><span style="font-weight:600">فرخ جاهز للسحب</span><span class="s" style="color:var(--mute);margin-inline-start:auto;font-size:13px">${lastD?'آخر سحب '+fmt(lastN)+' · '+esc(fd(lastD)):'ما فيه سحب مسجّل'}</span></div>
+  ${readyP.length?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">'+readyP.map(i=>`<button class="chip warn pen-go" data-p="${i.p}" style="cursor:pointer;min-height:30px" dir="ltr">${i.p} · ${fmt(i.ready)}</button>`).join('')+'</div>':''}
+  <button class="btn" id="bulkPull" style="margin-top:12px">إدخال ورقة السحب</button></div></div>
+ <div class="sec"><div class="sh"><h2>يحتاج متابعة</h2><span class="chip">تطعيم خلال أسبوع · فقس خلال ١٤ يوم</span></div>
+ <div class="card rows">${todo.length?todo.slice(0,10).map(x=>x.html).join(''):'<div class="empty">ما فيه شي مستحق 👌</div>'}</div></div>`;
 }
 function vPens(){
  let A=all();const q=penQ.trim().toUpperCase();
@@ -422,24 +420,27 @@ function vPens(){
  A.sort(S[penSort]);
  const tp=A.reduce((s,i)=>s+i.pairs,0),tb=A.reduce((s,i)=>s+i.birds,0),mx=Math.max(1,...A.map(i=>i.pairs));
  const chev='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 6-6 6 6 6"/></svg>';
- $('#v-pens').innerHTML=`<div class="sh"><h2>الحظائر</h2></div>
+ $('#v-pens').innerHTML=`<div class="sh"><h2>الحظائر</h2><button class="btn" id="addPens" style="width:auto;height:40px;padding:0 16px;font-size:14px">+ إضافة حظائر</button></div>
  <div class="tools"><input class="search" id="penQ" placeholder="ابحث برمز الحظيرة… A12" value="${esc(penQ)}" inputmode="search">
  <select class="sel" id="penSort" aria-label="ترتيب"><option value="code">الترتيب: الرمز</option><option value="pairs">الأكثر أزواجاً</option><option value="birds">الأكثر طيوراً</option><option value="hatch">الفقس الأقرب</option><option value="ready">الجاهز للسحب</option></select>
- <div class="seg" role="group" aria-label="العرض"><button data-mode="list" class="${penMode==='list'?'on':''}">قائمة</button><button data-mode="tiles" class="${penMode==='tiles'?'on':''}">مربعات</button></div></div>
+</div>
   ${GR.length>1?`<div class="seg" role="group" aria-label="المجموعة" style="margin-bottom:12px;width:max-content;max-width:100%;overflow-x:auto"><button data-grp="" class="${penGrp?'':'on'}">الكل</button>${GR.map(g=>`<button data-grp="${g.k}" class="${penGrp===g.k?'on':''}" dir="ltr">${g.k} · ${g.pens.length}</button>`).join('')}</div>`:''}
- <div class="sum"><span><b class="num">${fmt(A.length)}</b> حظيرة</span><span><b class="num">${fmt(tp)}</b> زوج</span><span><b class="num">${fmt(tb)}</b> طير</span></div>
- ${penMode==='list'?`<div class="card"><div class="pens-head"><span>الحظيرة</span><span>أزواج</span><span>طيور</span><span>بيض</span><span class="tg">تنبيهات</span><span></span></div><div class="rows" style="border-top:1px solid var(--line)">
- ${A.map(i=>`<button class="pen-row pen-go" data-p="${i.p}"><span class="pill">${i.p}</span><span class="n num">${fmt(i.pairs)}</span><span class="n num">${fmt(i.birds)}</span><span class="n num" style="color:${i.eggN?'var(--vio)':'var(--mute)'}">${i.eggN?fmt(i.eggN):'—'}</span><span class="tags">${penTags(i)}</span>${chev}</button>`).join('')}</div></div>`
- :`<div class="tiles">${A.map(i=>`<button class="tile pen-go" data-p="${i.p}"><div class="tt"><span class="pill">${i.p}</span><span class="s" style="font-size:12px;color:var(--mute)">${fmt(i.birds)} طير</span></div><div><span class="big num">${fmt(i.pairs)}</span> <span style="font-size:12px;color:var(--mute)">زوج</span></div><div class="meter"><i style="width:${i.pairs/mx*100}%"></i></div><div class="tags" style="display:flex;gap:4px;flex-wrap:wrap">${penTags(i)}</div></button>`).join('')}</div>`}`;
+ <div class="sum"><span><b class="num">${fmt(A.length)}</b> حظيرة</span><span><b class="num">${fmt(tp)}</b> زوج</span><span><b class="num">${fmt(tb)}</b> طير</span>${penGrp&&GR.length>1?`<button class="link" data-delgrp="${penGrp}" style="margin-inline-start:auto;color:var(--bad);padding:0">حذف المجموعة ${penGrp}</button>`:''}</div>
+ <div class="card"><div class="pens-head"><span>الحظيرة</span><span>أزواج</span><span>طيور</span><span>بيض</span><span class="tg">تنبيهات</span><span></span></div><div class="rows" style="border-top:1px solid var(--line)">
+ ${A.map(i=>`<button class="pen-row pen-go" data-p="${i.p}"><span class="pill">${i.p}</span><span class="n num">${fmt(i.pairs)}</span><span class="n num">${fmt(i.birds)}</span><span class="n num" style="color:${i.eggN?'var(--vio)':'var(--mute)'}">${i.eggN?fmt(i.eggN):'—'}</span><span class="tags">${penTags(i)}</span>${chev}</button>`).join('')}</div></div>`;
  $('#penSort').value=penSort;
 }
+const LOGF=[['','الكل'],['pull','سحب'],['egg','بيض'],['hatch','فقس'],['death','نفوق'],['vaccine','تطعيم'],['money','المالية'],['pair','أزواج'],['add','إضافة']];
+const isInit=x=>x.type==='pair'&&x.note==='العدد الأولي';
 function vLog(){
- const rs=recs.filter(x=>(!logType||x.type===logType)&&(!logPen||x.pen===logPen));
+ const mt=t=>t==='sale'||t==='expense';
+ const rs=recs.filter(x=>(logType==='money'?(mt(x.type)||((x.type==='add'||x.type==='pull')&&x.amount)):!logType||x.type===logType)&&(!logPen||x.pen===logPen)&&(logType==='pair'||logPen||!isInit(x)));
+ const hidden=!logType&&!logPen?recs.filter(isInit).length:0;
  $('#v-log').innerHTML=`<div class="sh"><h2>السجل</h2><button class="link" id="csv">نسخ CSV</button></div>
- <div class="tools"><select class="sel" id="logPen" aria-label="الحظيرة"><option value="">كل الحظائر</option>${PENS.map(p=>`<option>${p}</option>`).join('')}<option>عام</option></select>
- <select class="sel" id="logType" aria-label="النوع"><option value="">كل الأنواع</option>${Object.entries(T).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('')}</select></div>
- <div class="sum"><span><b class="num">${fmt(rs.length)}</b> سجل</span></div>${grouped(rs,true)}`;
- $('#logPen').value=logPen;$('#logType').value=logType;
+ <div class="chips" role="group" aria-label="النوع">${LOGF.map(([k,n])=>`<button class="chip${logType===k?' on':''}" data-logt="${k}" aria-pressed="${logType===k}">${n}</button>`).join('')}</div>
+ <div class="tools"><select class="sel" id="logPen" aria-label="الحظيرة"><option value="">كل الحظائر</option>${PENS.map(p=>`<option>${p}</option>`).join('')}<option>عام</option></select></div>
+ <div class="sum"><span><b class="num">${fmt(rs.length)}</b> سجل</span>${hidden?`<span style="color:var(--mute)">· الأعداد الأولية مخفية (${fmt(hidden)})</span>`:''}</div>${grouped(rs,true)}`;
+ $('#logPen').value=logPen;
 }
 function vMoney(){
  const m=money(moneyMonth),tot=money('');
@@ -455,15 +456,13 @@ function vMoney(){
  <div class="two">
  <div class="sec"><div class="sh"><h2>آخر ٦ أشهر</h2></div><div class="card"><div class="months">${ms.map(x=>`<div class="m"><div class="pair"><i style="height:${x.sales/mx*100}%;background:var(--pri)" title="مبيعات ${fmt(x.sales)}"></i><i style="height:${x.cost/mx*100}%;background:var(--acc)" title="مصاريف ${fmt(x.cost)}"></i></div>${MN[+x.k.slice(5)-1]}</div>`).join('')}</div><div class="legend"><span><i style="background:var(--pri)"></i>مبيعات</span><span><i style="background:var(--acc)"></i>مصاريف</span><span style="margin-inline-start:auto">الإجمالي: <b class="num">${fmt(tot.sales-tot.cost)}</b> ر.س</span></div></div></div>
  <div class="sec"><div class="sh"><h2>المصاريف حسب البند</h2></div><div class="card bars" style="padding-block:8px">${Object.keys(m.cats).length?Object.entries(m.cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="br"><span>${esc(k)}</span><div class="tr"><i style="width:${v/cm*100}%"></i></div><b class="num">${fmt(v)}</b></div>`).join(''):'<div class="empty">لا مصاريف في هذه الفترة</div>'}</div></div></div>
- <div class="sec"><div class="sh"><h2>الحركات</h2></div>${grouped(recs.filter(x=>(x.type==='sale'||x.type==='expense'||((x.type==='add'||x.type==='pull')&&x.amount))&&(!moneyMonth||(x.date||'').startsWith(moneyMonth))),true)}</div>`;
+ <button class="btn ghost" data-golog style="margin-bottom:22px">عرض كل الحركات المالية في السجل</button>`;
  $('#mm').value=moneyMonth;
 }
 function vSettings(){
  const cur=document.body.dataset.skin;
  const doc=(f,t,d)=>`<button class="row" data-print="${f}" style="color:inherit;width:100%;border:0;background:none;text-align:start;cursor:pointer"><span class="pill" style="background:var(--card2)"><svg class="ico" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><div class="grow"><div class="t">${t}</div><div class="s">${d}</div></div><span class="link">طباعة / PDF</span></button>`;
  $('#v-settings').innerHTML=`<div class="sec"><h2>أوراق العمال</h2><div class="card rows">${doc('daily','ورقة المتابعة اليومية','A4 عرضي · بيض، فقس، نفوق، بيع، تطعيم')}${doc('pull','ورقة السحب','A4 طولي · '+(cfg.pullDays.length?'أيام السحب: '+[...cfg.pullDays].sort((a,b)=>a-b).map(d=>DAYS3[d][0]).join('، '):'ما فيه أيام سحب محددة'))}</div><p class="s" style="color:var(--mute);font-size:13px;margin:8px 4px 0">تطلع لك شاشة الطباعة: اطبعها مباشرة، أو اضغط زر المشاركة فيها عشان تحفظها PDF أو ترسلها للعامل بالواتساب.</p></div>
- <div class="sec"><div class="sh"><h2>الحظائر</h2><span class="chip">${fmt(PENS.length)} حظيرة</span></div><div class="card rows">${groupsOf(PENS).map(g=>`<div class="row"><span class="pill">${g.k}</span><div class="grow"><div class="t" dir="ltr" style="text-align:right">${g.pens[0]} – ${g.pens[g.pens.length-1]}</div><div class="s">${fmt(g.pens.length)} حظيرة</div></div><button class="del" data-delgrp="${g.k}" aria-label="حذف المجموعة ${g.k}"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></div>`).join('')}
- <div style="padding:12px 14px"><button class="btn" id="addPens">+ إضافة حظائر</button></div><p class="s" style="color:var(--mute);font-size:13px;margin:0 14px 14px">لتعديل حظيرة أو حذفها: افتحها من صفحة الحظائر واضغط «تعديل».</p></div></div>
  <div class="sec"><h2>الثيم</h2><div class="swatches">${SKINS.map(([k,n,a,b,c])=>`<button class="sw${cur===k?' on':''}" data-skin="${k}"><div class="pv" style="background:${c}"><i style="background:${a}"></i><i style="background:${b}"></i></div><b>${n}</b></button>`).join('')}</div></div>
  <div class="sec"><h2>الإعدادات</h2><div class="card rows">
  <div class="row"><div class="grow"><div class="t">مدة الحضانة</div><div class="s">الأيام من وضع البيض إلى الفقس</div></div><input id="hd" type="number" inputmode="numeric" min="10" max="30" value="${cfg.hatchDays}" style="width:80px;height:44px;border:1px solid var(--line);border-radius:12px;text-align:center;background:var(--card2);font-size:16px"></div>
@@ -763,7 +762,9 @@ document.addEventListener('click',e=>{
  const mo=t.closest('[data-more]');if(mo){openMenu(mo);return}
  const ed=t.closest('[data-edit]');if(ed){const x=recs.find(r=>r.id===ed.dataset.edit);if(x)formSheet(x.pen,x.type,x);return}
  const d=t.closest('[data-del]');if(d){del(d.dataset.del);return}
- const md=t.closest('[data-mode]');if(md){penMode=md.dataset.mode;store.set('ar.mode',penMode);vPens();return}
+ const lt=t.closest('[data-logt]');if(lt){logType=lt.dataset.logt;vLog();return}
+ const ml=t.closest('[data-golog]');if(ml){logType='money';logPen='';if(location.hash==='#log')go('log');else location.hash='#log';return}
+ const na=t.closest('.nav a');if(na&&na.dataset.v==='log'){logType='';logPen=''}
  const sk=t.closest('.sw');if(sk){setSkin(sk.dataset.skin);return}
  if(t.closest('#csv')||t.closest('#csv2')){csv();return}
  if(t.closest('#bulkPull')){bulkSheet();return}
@@ -784,14 +785,13 @@ document.addEventListener('submit',e=>{if(e.target.id==='penForm'){addPens(e);re
 document.addEventListener('input',e=>{if(e.target.id==='x_count'||e.target.id==='x_price'){pullUI()}if(e.target.id==='bPrice'||(e.target.dataset&&e.target.dataset.bp!==undefined)){setTimeout(bulkAmt,0)}if(['pPre','pFrom','pTo','pPairs'].includes(e.target.id)){penPreview();return}if(e.target.dataset&&e.target.dataset.bp!==undefined){$('#bTot').textContent=fmt([...sh.querySelectorAll('[data-bp]')].reduce((a,n)=>a+(Number.isFinite(num(n.value))?num(n.value):0),0));return}if(e.target.id==='penQ'){penQ=e.target.value;const pos=e.target.selectionStart;vPens();const n=$('#penQ');n.focus();n.setSelectionRange(pos,pos)}});
 document.addEventListener('change',async e=>{const id=e.target.id;if(id==='x_dest'){pullUI();return}if(id==='bDest'){bulkAmt();return}
  if(id==='penSort'){penSort=e.target.value;store.set('ar.sort',penSort);vPens()}
- if(id==='logPen'){logPen=e.target.value;vLog()}if(id==='logType'){logType=e.target.value;vLog()}
+ if(id==='logPen'){logPen=e.target.value;vLog()}
  if(id==='mm'){moneyMonth=e.target.value;vMoney()}
  if(id==='hd'){const n=Math.round(+e.target.value);if(n>=10&&n<=30){cfg.hatchDays=n;if(db){try{await db.doc('settings/main').set({hatchDays:n},{merge:true})}catch(err){toast(why(err));return}}toast('تم الحفظ')}}
  if(id==='pa'){const n=Math.round(+e.target.value);if(n>=14&&n<=45){cfg.pullAge=n;if(db){try{await db.doc('settings/main').set({pullAge:n},{merge:true})}catch(err){toast(why(err));return}}toast('تم الحفظ')}}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bg.classList.contains("on"))closeSheet()});
 $('#fab').onclick=()=>formSheet(sheetPen||null,cfg.pullDays.includes(new Date().getDay())?'pull':null);
-$('#themeBtn').onclick=()=>{const i=SKINS.findIndex(s=>s[0]===document.body.dataset.skin);setSkin(SKINS[(i+1)%SKINS.length][0]);toast('الثيم: '+SKINS[(i+1)%SKINS.length][1])};
 
 {const d=new Date();$('#today').textContent=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][d.getDay()]+' '+d.getDate()+' '+MN[d.getMonth()]}
 const sk=store.get('ar.skin');if(sk&&SKINS.some(s=>s[0]===sk))document.body.dataset.skin=sk;
