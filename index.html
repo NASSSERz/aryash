@@ -131,6 +131,8 @@ h3{font-size:15px;margin:0;font-weight:700}
 .sel{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:15px}
 .seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px;height:44px}
 .rbtn{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:start;cursor:pointer;flex:1;min-width:0;display:block;border-radius:8px}
+.upd{position:fixed;inset-inline:12px;top:calc(env(safe-area-inset-top) + 70px);z-index:40;margin:auto;max-width:440px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--pri);color:var(--pri-ink);border-radius:14px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px #0004;font-weight:600;font-size:14px}
+.upd button{border:0;border-radius:10px;background:#fff;color:#14201a;font-weight:800;padding:0 16px;min-height:40px;cursor:pointer}
 .seg button{flex-shrink:0;white-space:nowrap;border:0;background:none;border-radius:9px;padding:0 12px;cursor:pointer;color:var(--mute);font-weight:600;font-size:14px}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
 .pens-head,.pen-row{display:grid;grid-template-columns:64px repeat(3,minmax(0,1fr)) minmax(0,1.6fr) 20px;align-items:center;gap:8px;padding:0 14px}
@@ -264,6 +266,7 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
+const APP_V=13;
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)$/.exec(p);return m?[m[1],+m[2]]:[p,0]};
@@ -460,7 +463,7 @@ function vSettings(){
  <div class="row"><div class="grow"><div class="t">عمر السحب</div><div class="s">الأيام من الفقس إلى أن يصير الفرخ جاهز للسحب</div></div><input id="pa" type="number" inputmode="numeric" min="14" max="45" value="${cfg.pullAge}" style="width:80px;height:44px;border:1px solid var(--line);border-radius:12px;text-align:center;background:var(--card2);font-size:16px"></div>
  <div class="row"><div class="grow"><div class="t">تصدير البيانات</div><div class="s">نسخ كل السجلات بصيغة CSV للصقها في إكسل</div></div><button class="link" id="csv2">نسخ</button></div>
  <div class="row"><div class="grow"><div class="t">عدد السجلات</div></div><b class="num">${fmt(recs.length)}</b></div>
-  <div class="row"><div class="grow"><div class="t">رقم النسخة</div></div><b class="num">12</b></div>
+  <div class="row"><div class="grow"><div class="t">رقم النسخة</div></div><b class="num">${APP_V}</b></div>
  ${recs.length||!DEF_PENS.every(p=>PENS.includes(p))?'':'<div class="row"><div class="grow"><div class="t">الأعداد الأولية</div><div class="s">إضافة أزواج الحظائر A1–A20 (664 زوج)</div></div><button class="link" id="seed">إضافة</button></div>'}
  <div class="row"><div class="grow"><div class="t">الحساب</div><div class="s" dir="ltr" style="text-align:right">${esc(userEmail)}</div></div><button class="link" id="logout" style="color:var(--bad)">خروج</button></div></div></div>`;
 }
@@ -713,6 +716,13 @@ async function makeSheet(kind,list){
  finally{hosts.forEach(h=>h.remove())}
 }
 async function sharePdf(){if(!pdfFile)return;try{await navigator.share({files:[pdfFile],title:pdfFile.name})}catch(e){if(e&&e.name!=='AbortError')window.open(pdfUrl,'_blank')}}
+let updShown=false;
+async function checkUpdate(){if(updShown||!navigator.onLine)return;
+ try{const r=await fetch('./index.html?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APP_V=(\d+);/.exec(t);
+  if(m&&+m[1]>APP_V){updShown=true;const b=document.createElement('div');b.className='upd';b.setAttribute('role','status');
+   b.innerHTML='<span>فيه نسخة جديدة من التطبيق ('+(+m[1])+')</span><button type="button">تحديث</button>';
+   b.querySelector('button').onclick=()=>location.replace(location.pathname+'?v='+m[1]+location.hash);document.body.appendChild(b)}}catch(_){}}
+setTimeout(checkUpdate,3000);setInterval(checkUpdate,30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 let undo=null,tt=0;
 function toast(t,u){$('#toastT').textContent=t;undo=u||null;$('#toastB').style.display=u?'':'none';$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),u?5000:1800)}
 $('#toastB').onclick=async()=>{if(undo){const u=undo;undo=null;await u()}$('#toast').classList.remove('on')};
