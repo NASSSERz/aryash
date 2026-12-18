@@ -130,6 +130,7 @@ h3{font-size:15px;margin:0;font-weight:700}
 .search{flex:1 1 180px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
 .sel{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:15px}
 .seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px;height:44px}
+.rbtn{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:start;cursor:pointer;flex:1;min-width:0;display:block;border-radius:8px}
 .seg button{flex-shrink:0;white-space:nowrap;border:0;background:none;border-radius:9px;padding:0 12px;cursor:pointer;color:var(--mute);font-weight:600;font-size:14px}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
 .pens-head,.pen-row{display:grid;grid-template-columns:64px repeat(3,minmax(0,1fr)) minmax(0,1.6fr) 20px;align-items:center;gap:8px;padding:0 14px}
@@ -359,7 +360,7 @@ function desc(x){const p=[];
  if(x.note)p.push(x.note);return p.join(' · ')}
 function recRow(x,showPen){
  return `<div class="row"><span class="pill" style="min-width:40px;background:var(--card2);color:var(--pri)">${ico(x.type)}</span>
- <div class="grow"><div class="t">${esc(T[x.type]?.n||x.type)}${showPen?` <span class="chip" dir="ltr">${esc(x.pen)}</span>`:''}</div><div class="s">${esc(desc(x))}</div></div>
+ <button class="grow rbtn" data-edit="${esc(x.id)}" title="تعديل السجل"><span class="t" style="display:block">${esc(T[x.type]?.n||x.type)}${showPen?` <span class="chip" dir="ltr">${esc(x.pen)}</span>`:''}</span><span class="s" style="display:block">${esc(desc(x))}${x.editedAt?' · معدّل':''}</span></button>
  ${x.amount?`<div class="num" style="font-weight:700;color:${x.type==='sale'||x.type==='pull'?'var(--pri)':'var(--ink)'}">${x.type==='sale'||x.type==='pull'?'+':'−'}${esc(fmt(x.amount))}</div>`:''}
  <button class="del" data-del="${esc(x.id)}" aria-label="حذف"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></div>`}
 const sorted=rs=>[...rs].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0));
@@ -459,7 +460,7 @@ function vSettings(){
  <div class="row"><div class="grow"><div class="t">عمر السحب</div><div class="s">الأيام من الفقس إلى أن يصير الفرخ جاهز للسحب</div></div><input id="pa" type="number" inputmode="numeric" min="14" max="45" value="${cfg.pullAge}" style="width:80px;height:44px;border:1px solid var(--line);border-radius:12px;text-align:center;background:var(--card2);font-size:16px"></div>
  <div class="row"><div class="grow"><div class="t">تصدير البيانات</div><div class="s">نسخ كل السجلات بصيغة CSV للصقها في إكسل</div></div><button class="link" id="csv2">نسخ</button></div>
  <div class="row"><div class="grow"><div class="t">عدد السجلات</div></div><b class="num">${fmt(recs.length)}</b></div>
-  <div class="row"><div class="grow"><div class="t">رقم النسخة</div></div><b class="num">11</b></div>
+  <div class="row"><div class="grow"><div class="t">رقم النسخة</div></div><b class="num">12</b></div>
  ${recs.length||!DEF_PENS.every(p=>PENS.includes(p))?'':'<div class="row"><div class="grow"><div class="t">الأعداد الأولية</div><div class="s">إضافة أزواج الحظائر A1–A20 (664 زوج)</div></div><button class="link" id="seed">إضافة</button></div>'}
  <div class="row"><div class="grow"><div class="t">الحساب</div><div class="s" dir="ltr" style="text-align:right">${esc(userEmail)}</div></div><button class="link" id="logout" style="color:var(--bad)">خروج</button></div></div></div>`;
 }
@@ -490,16 +491,21 @@ function penSheet(p,keep){sheetPen=p;const i=penInfo(p);
  <div class="qa">${['pull','egg','hatch','death','vaccine','sale'].map(t=>`<button data-quick="${t}">${ico(t)}${T[t].n}</button>`).join('')}</div>
  <h3 style="margin:0 4px 4px">السجل</h3>${grouped(i.r,false)}`;
  if(keep&&bg.classList.contains('on')&&sh.querySelector('.qa')){const st=sh.scrollTop;sh.innerHTML='<div class="grab"></div>'+html;sh.scrollTop=st}else openSheet(html)}
-function formSheet(pen,type){sheetPen=null;formType=type||formType;
- openSheet(`<div class="shd"><h2>تسجيل جديد</h2>${X}</div><form id="form" novalidate>
+let editRec=null;
+function formSheet(pen,type,rec){sheetPen=null;editRec=rec||null;formType=(rec&&rec.type)||type||formType;
+ openSheet(`<div class="shd"><h2>${rec?'تعديل السجل':'تسجيل جديد'}</h2>${X}</div><form id="form" novalidate>
  <div class="f"><label>النوع</label><div class="types">${Object.entries(T).map(([k,v])=>`<button type="button" data-type="${k}" class="${k===formType?'on':''}">${ico(k)}${v.n}</button>`).join('')}</div></div>
- <div class="g2"><div class="f"><label for="fPen">الحظيرة</label><select id="fPen">${PENS.map(p=>`<option>${p}</option>`).join('')}<option value="عام">عام</option></select></div>
- <div class="f"><label for="fDate">التاريخ</label><input id="fDate" type="date" value="${today()}"></div></div>
+ <div class="g2"><div class="f"><label for="fPen">الحظيرة</label><select id="fPen">${PENS.map(p=>`<option>${p}</option>`).join('')}<option value="عام">عام</option>${rec&&rec.pen!=='عام'&&!PENS.includes(rec.pen)?`<option>${esc(rec.pen)}</option>`:''}</select></div>
+ <div class="f"><label for="fDate">التاريخ</label><input id="fDate" type="date" value="${rec?esc(rec.date||today()):today()}"></div></div>
  <div id="fields"></div>
  <div class="f"><label for="fNote">ملاحظة</label><input id="fNote" placeholder="اختياري"></div>
- <div class="err" id="err"></div><button class="btn" type="submit">حفظ</button></form>`);
- $('#fPen').value=pen&&(PENS.includes(pen)||pen==='عام')?pen:(formType==='expense'?'عام':PENS[0]);drawFields();
+ <div class="err" id="err"></div><button class="btn" type="submit">${rec?'حفظ التعديل':'حفظ'}</button></form>`);
+ $('#fPen').value=rec?rec.pen:pen&&(PENS.includes(pen)||pen==='عام')?pen:(formType==='expense'?'عام':PENS[0]);drawFields();if(rec)fillRec(rec);
 }
+function fillRec(rec){for(const [k,,t] of T[formType].f){const el=$('#x_'+k);if(!el)continue;const v=rec[k];
+  if(t==='select'){if(v==null||v===''){el.insertAdjacentHTML('afterbegin','<option value="">—</option>');el.value=''}else{if(![...el.options].some(o=>o.value===String(v)))el.insertAdjacentHTML('beforeend',`<option>${esc(v)}</option>`);el.value=String(v)}}
+  else if(v!=null&&v!=='')el.value=v}
+ const n=$('#fNote');if(n&&rec.note)n.value=rec.note;if(formType==='pull')pullUI()}
 function drawFields(){const f=T[formType].f;let h='',row=[];
  for(const [k,l,t,o] of f){const inp=t==='select'?`<select id="x_${k}">${o.map(v=>`<option>${v}</option>`).join('')}</select>`:`<input id="x_${k}" type="${t==='number'?'text':t}" ${t==='number'?'inputmode="decimal"':''}>`;row.push(`<div class="f" data-k="${k}"><label for="x_${k}">${l}</label>${inp}</div>`)}
  for(let j=0;j<row.length;j+=2)h+=row[j+1]?`<div class="g2">${row[j]}${row[j+1]}</div>`:row[j];
@@ -516,10 +522,13 @@ async function save(e){e.preventDefault();
  if((formType==='sale'||formType==='expense')&&!r.amount){$('#err').textContent='اكتب المبلغ';return}
  if(formType==='pull'){if(r.dest!=='بيع'||!r.price)delete r.price;else r.amount=Math.round(r.count*r.price*100)/100}
  const btn=e.target.querySelector('[type=submit]');if(btn.disabled)return;btn.disabled=true;
- const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const ed=editRec;
+ if(ed){const known=new Set(['id','pen','type','date','ts','note','amount','price','editedAt']);Object.values(T).forEach(t=>t.f.forEach(f=>known.add(f[0])));
+  for(const k in ed)if(!known.has(k))r[k]=ed[k];r.ts=ed.ts||r.ts;r.editedAt=Date.now()}
+ const id=ed?ed.id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  /* لا ننتظر تأكيد السيرفر: مع ضعف الشبكة ينحفظ محلياً ويرفع لما يرجع الاتصال */
- if(db){db.doc('records/'+id).set(r).catch(err=>toast(why(err)))}else{recs.push({id,...r});render()}
- const back=r.pen!=='عام'&&view==='pens'?r.pen:null;closeSheet();toast("تم الحفظ");if(back)penSheet(back)}
+ if(db){db.doc('records/'+id).set(r).catch(err=>toast(why(err)))}else{if(ed)recs=recs.filter(x=>x.id!==id);recs.push({id,...r});render()}editRec=null;
+ const back=r.pen!=='عام'&&view==='pens'?r.pen:null;closeSheet();toast(ed?'تم حفظ التعديل':"تم الحفظ");if(back)penSheet(back)}
 function nextLetter(){const used=new Set(groupsOf(PENS).map(g=>g.k));for(let c=65;c<=90;c++){const L=String.fromCharCode(c);if(!used.has(L))return L}return ''}
 function addPensSheet(){sheetPen=null;const L=nextLetter();
  openSheet(`<div class="shd"><h2>إضافة حظائر</h2>${X}</div><form id="penForm" novalidate>
@@ -721,7 +730,8 @@ document.addEventListener('click',e=>{
  if(t.closest('[data-close]')||t===bg){closeSheet();return}
  const pg=t.closest('.pen-go');if(pg){penSheet(pg.dataset.p);return}
  const q=t.closest('[data-quick]');if(q){formSheet(sheetPen,q.dataset.quick);return}
- const ty=t.closest('[data-type]');if(ty){formType=ty.dataset.type;sh.querySelectorAll('[data-type]').forEach(b=>b.classList.toggle('on',b===ty));if(formType==='expense')$('#fPen').value='عام';drawFields();return}
+ const ty=t.closest('[data-type]');if(ty){formType=ty.dataset.type;sh.querySelectorAll('[data-type]').forEach(b=>b.classList.toggle('on',b===ty));if(formType==='expense'&&!editRec)$('#fPen').value='عام';drawFields();if(editRec)fillRec(editRec);return}
+ const ed=t.closest('[data-edit]');if(ed){const x=recs.find(r=>r.id===ed.dataset.edit);if(x)formSheet(x.pen,x.type,x);return}
  const d=t.closest('[data-del]');if(d){del(d.dataset.del);return}
  const md=t.closest('[data-mode]');if(md){penMode=md.dataset.mode;store.set('ar.mode',penMode);vPens();return}
  const sk=t.closest('.sw');if(sk){setSkin(sk.dataset.skin);return}
