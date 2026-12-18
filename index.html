@@ -282,7 +282,7 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_V=18;
+const APP_V=19;
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)$/.exec(p);return m?[m[1],+m[2]]:[p,0]};
@@ -660,9 +660,10 @@ async function delPen(){const p=editingPen;if(!p)return;
 async function delGroup(k){const pens=PENS.filter(p=>penGroup(p)===k),set=new Set(pens);
  if(pens.length===PENS.length){toast('لازم تبقى حظيرة وحدة على الأقل');return}
  if(db&&!recsLoaded){toast('انتظر لين تتحمّل البيانات كاملة');return}
- const n=recs.filter(x=>set.has(x.pen)).length;
- if(n){toast('ما ينفع تحذف المجموعة '+k+': فيها '+fmt(n)+' سجل');return}
- if(!confirm('حذف المجموعة '+k+' ('+pens.length+' '+(KINDS[k]==='cage'?'محكر':'حظيرة')+')؟'))return;
+ const mine=recs.filter(x=>set.has(x.pen)),init=mine.filter(isInit).length,other=mine.length-init,U=KINDS[k]==='cage'?'محكر':'حظيرة';
+ if(!confirm('حذف المجموعة '+k+' ('+fmt(pens.length)+' '+U+')؟'+(other?'\n\nتنبيه: بينحذف معها '+fmt(other)+' سجل (بيض، فقس، سحب…) وما ينرجع.':'')))return;
+ if(mine.length){if(db){try{for(let j=0;j<mine.length;j+=400){const b=db.batch();mine.slice(j,j+400).forEach(x=>b.delete(db.doc('records/'+x.id)));await b.commit()}}catch(er){toast(why(er));return}}
+  else recs=recs.filter(x=>!set.has(x.pen))}
  await savePens(null,pens,'تم حذف المجموعة '+k)}
 function bulkSheet(){sheetPen=null;const A=all();
  openSheet(`<div class="shd"><h2>إدخال ورقة السحب</h2>${X}</div><form id="bulk" novalidate>
