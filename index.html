@@ -161,9 +161,9 @@ h3{font-size:15px;margin:0;font-weight:700}
 </style>
 
 <style>
-.sheet-bg{position:fixed;inset:0;z-index:20;background:#0007;display:none;align-items:flex-end;justify-content:center}
+.sheet-bg{position:fixed;inset:0;z-index:20;background:#0007;display:none;align-items:flex-end;justify-content:center;overflow:hidden;overscroll-behavior:none}
 .sheet-bg.on{display:flex;animation:fade .15s}
-.sheet{background:var(--bg);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom));animation:up .22s cubic-bezier(.2,.8,.2,1)}
+.sheet{background:var(--bg);width:min(640px,100%);max-width:100vw;max-height:92vh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;border-radius:22px 22px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom));animation:up .22s cubic-bezier(.2,.8,.2,1)}
 @media(min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:22px}}
 @keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fade{from{opacity:0}}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 12px}
@@ -172,7 +172,9 @@ h3{font-size:15px;margin:0;font-weight:700}
 .x{width:40px;height:40px;border-radius:12px;border:0;background:var(--card2);cursor:pointer;display:grid;place-items:center;color:var(--mute)}
 .f{display:grid;gap:6px;margin-bottom:12px}
 .f>label{font-size:13px;color:var(--mute);font-weight:600}
-.f input,.f select{height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);font-size:16px;width:100%}
+.f input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;line-height:46px}
+.f>*{min-width:0;max-width:100%}
+.f input,.f select{height:48px;min-width:0;max-width:100%;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);font-size:16px;width:100%}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .types button{height:56px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute)}
@@ -272,7 +274,7 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_V=15;
+const APP_V=16;
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)$/.exec(p);return m?[m[1],+m[2]]:[p,0]};
@@ -488,8 +490,11 @@ window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 /* sheets */
 const bg=$('#sheetBg'),sh=$('#sheet');let sheetPen=null,formType='egg',lastFocus=null;
 const X='<button class="x" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
-function openSheet(html){if(!bg.classList.contains('on'))lastFocus=document.activeElement;sh.innerHTML='<div class="grab"></div>'+html;bg.classList.add('on');document.body.style.overflow='hidden'}
-function closeSheet(){bg.classList.remove('on');sheetPen=null;document.body.style.overflow='';lastFocus&&lastFocus.focus&&lastFocus.focus()}
+let lockY=null;
+function lockScroll(){if(lockY!==null)return;lockY=window.scrollY;const b=document.body.style;b.position='fixed';b.top=(-lockY)+'px';b.left='0';b.right='0';b.width='100%';b.overflow='hidden'}
+function unlockScroll(){if(lockY===null)return;const b=document.body.style,y=lockY;lockY=null;b.position=b.top=b.left=b.right=b.width=b.overflow='';window.scrollTo(0,y)}
+function openSheet(html){if(!bg.classList.contains('on'))lastFocus=document.activeElement;sh.innerHTML='<div class="grab"></div>'+html;sh.scrollTop=0;sh.scrollLeft=0;bg.classList.add('on');lockScroll()}
+function closeSheet(){bg.classList.remove('on');sheetPen=null;unlockScroll();lastFocus&&lastFocus.focus&&lastFocus.focus()}
 function penSheet(p,keep){sheetPen=p;const i=penInfo(p);
  const html=`<div class="shd"><h2>حظيرة <span dir="ltr">${p}</span></h2><div style="display:flex;align-items:center;gap:8px"><button class="x" data-editpen="${p}" aria-label="تعديل الحظيرة" style="color:var(--pri)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>${X}</div></div>
  <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px">
@@ -730,12 +735,12 @@ async function checkUpdate(){if(updShown||!navigator.onLine)return;
    b.querySelector('button').onclick=()=>location.replace(location.pathname+'?v='+m[1]+location.hash);document.body.appendChild(b)}}catch(_){}}
 setTimeout(checkUpdate,3000);setInterval(checkUpdate,30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 function closeMenu(){const m=document.querySelector('.rmenu');if(m)m.remove()}
-function openMenu(btn){closeMenu();const id=btn.dataset.more,m=document.createElement('div');m.className='rmenu';m.setAttribute('role','menu');
+function openMenu(btn){closeMenu();menuAt=Date.now();const id=btn.dataset.more,m=document.createElement('div');m.className='rmenu';m.setAttribute('role','menu');
  m.innerHTML=`<button role="menuitem" data-edit="${esc(id)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>تعديل</button><button role="menuitem" class="danger" data-del="${esc(id)}"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>حذف</button>`;
  document.body.appendChild(m);const r=btn.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
  let top=r.bottom+4;if(top+h>innerHeight-8)top=Math.max(8,r.top-h-4);
  m.style.top=top+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';m.querySelector('button').focus()}
-window.addEventListener('scroll',closeMenu,true);window.addEventListener('resize',closeMenu);
+let menuAt=0;window.addEventListener('scroll',e=>{if(Date.now()-menuAt>400&&!(e.target&&e.target.closest&&e.target.closest('.rmenu')))closeMenu()},true);window.addEventListener('resize',closeMenu);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 let undo=null,tt=0;
 function toast(t,u){$('#toastT').textContent=t;undo=u||null;$('#toastB').style.display=u?'':'none';$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),u?5000:1800)}
