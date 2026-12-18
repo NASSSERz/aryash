@@ -140,6 +140,10 @@ h3{font-size:15px;margin:0;font-weight:700}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chips .chip{flex:none;min-height:36px;padding:0 14px;font-size:14px;cursor:pointer}
 .chips .chip.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.cage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;padding:6px 4px;border:1.5px solid;border-radius:12px;cursor:pointer;font:inherit;color:var(--ink);text-align:center}
+.cage b{font-size:15px}.cage span{font-size:10.5px;font-weight:700;line-height:1.2}
+.pk{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.pk button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:inherit;font-weight:700;color:var(--mute);cursor:pointer;padding:6px}.pk button.on{border-color:var(--pri);color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri);background:color-mix(in srgb,var(--pri) 9%,var(--card))}
 .rbtn{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:start;cursor:pointer;flex:1;min-width:0;display:block;border-radius:8px}
 .upd{position:fixed;inset-inline:12px;top:calc(env(safe-area-inset-top) + 70px);z-index:40;margin:auto;max-width:440px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--pri);color:var(--pri-ink);border-radius:14px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px #0004;font-weight:600;font-size:14px}
 .upd button{border:0;border-radius:10px;background:#fff;color:#14201a;font-weight:800;padding:0 16px;min-height:40px;cursor:pointer}
@@ -278,12 +282,16 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_V=17;
+const APP_V=18;
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)$/.exec(p);return m?[m[1],+m[2]]:[p,0]};
 const penCmp=(a,b)=>{const x=penKey(a),y=penKey(b);return x[0]<y[0]?-1:x[0]>y[0]?1:x[1]-y[1]};
 const penGroup=p=>penKey(p)[0];
+let KINDS={};
+const isCage=p=>KINDS[penGroup(p)]==='cage';
+const hasCages=()=>PENS.some(isCage);
+const unitN=p=>isCage(p)?'محكر':'حظيرة';
 function groupsOf(list){const g={};for(const p of list){const k=penGroup(p);(g[k]=g[k]||[]).push(p)}return Object.keys(g).sort().map(k=>({k,pens:g[k].sort(penCmp)}))}
 const I={
  pull:'<path d="M12 14V3.5M8 7.5l4-4 4 4"/><path d="M3.5 13.5c0 3.6 3.8 6.5 8.5 6.5s8.5-2.9 8.5-6.5"/>',
@@ -353,6 +361,14 @@ function penInfo(p){
  return {p,birds,pairs,eggs,vac,dead,r,ready,soon,lastPull,eggN:eggs.reduce((a,e)=>a+e.count,0)}
 }
 const all=()=>PENS.map(penInfo);
+function cageStatus(i){
+ if(i.ready)return {k:'ready',n:'جاهز للسحب',c:'var(--warn)',bg:'color-mix(in srgb,var(--warn) 16%,var(--card))'};
+ if(i.soon){const h=i.r.filter(x=>x.type==='hatch').reduce((m,x)=>x.date>m?x.date:m,'');return {k:'chicks',n:'فروخ'+(h?' · '+(-daysTo(h))+' يوم':''),c:'var(--pri)',bg:'color-mix(in srgb,var(--pri) 14%,var(--card))'}}
+ if(i.eggs.length){const late=i.eggs.some(e=>e.late);return {k:'eggs',n:late?'بيض متأخر':'بيض · باقي '+Math.max(0,daysTo(i.eggs[0].due))+' يوم',c:late?'var(--bad)':'var(--vio)',bg:'color-mix(in srgb,'+(late?'var(--bad)':'var(--vio)')+' 14%,var(--card))'}}
+ if(!i.pairs)return {k:'empty',n:'فاضي',c:'var(--mute)',bg:'var(--card2)'};
+ const last=i.r.filter(x=>['egg','hatch','pull','pair'].includes(x.type)).reduce((m,x)=>x.date>m?x.date:m,'');const d=last?-daysTo(last):0;
+ if(d>45)return {k:'idle',n:'متوقف '+d+' يوم',c:'var(--bad)',bg:'color-mix(in srgb,var(--bad) 10%,var(--card))'};
+ return {k:'pair',n:'زوج',c:'var(--ink)',bg:'var(--card)'}}
 function penTags(i){const t=[];
  if(i.ready)t.push(`<span class="chip warn">جاهز للسحب ${fmt(i.ready)}</span>`);
  if(i.eggs.some(e=>e.late))t.push('<span class="chip bad">بيض متأخر</span>');
@@ -398,7 +414,7 @@ function vHome(){
   ...up.map(e=>({k:e.due,html:`<button class="row pen-go" data-p="${esc(e.pen)}" style="width:100%;border:0;background:none;text-align:start;cursor:pointer"><span class="pill">${esc(e.pen)}</span><div class="grow"><div class="t">فقس · ${fmt(e.count)} بيضة</div><div class="s">${esc(fd(e.due))}</div></div><span class="chip ${e.late?'bad':'egg'}">${e.late?'متأخر · ':''}${esc(rel(e.due))}</span></button>`}))].sort((a,b)=>a.k<b.k?-1:1);
  $('#v-home').innerHTML=`
  <div class="sec kpis home4">
-  <div class="card kpi hero"><div class="l">الأزواج</div><div class="v num">${fmt(pairs)}</div><div class="d">في ${fmt(A.filter(i=>i.pairs).length)} حظيرة</div></div>
+  <div class="card kpi hero"><div class="l">الأزواج</div><div class="v num">${fmt(pairs)}</div><div class="d">في ${fmt(A.filter(i=>i.pairs).length)} ${hasCages()?'حظيرة ومحكر':'حظيرة'}</div></div>
   <div class="card kpi"><div class="l">الطيور</div><div class="v num">${fmt(birds)}</div><div class="d">إجمالي القطيع</div></div>
   <div class="card kpi"><div class="l">بيض في الحضانة</div><div class="v num" style="color:var(--vio)">${fmt(eggs)}</div><div class="d">${up.length?'أقرب فقس '+esc(rel(up[0].due)):'لا يوجد'}</div></div>
   <a class="card kpi" href="#money" style="color:inherit;text-decoration:none"><div class="l">صافي ${MN[new Date().getMonth()]}</div><div class="v num" style="color:${net<0?'var(--bad)':'var(--pri)'}">${fmt(net)}</div><div class="d">ريال</div></a>
@@ -417,17 +433,20 @@ function vPens(){
  if(penGrp)A=A.filter(i=>penGroup(i.p)===penGrp);
  if(q)A=A.filter(i=>i.p.includes(q));
  const S={code:(a,b)=>penCmp(a.p,b.p),pairs:(a,b)=>b.pairs-a.pairs,birds:(a,b)=>b.birds-a.birds,hatch:(a,b)=>(a.eggs[0]?.due||'9')<(b.eggs[0]?.due||'9')?-1:1,ready:(a,b)=>b.ready-a.ready};
- A.sort(S[penSort]);
+ A.sort(S[penSort]);const AP=A.filter(i=>!isCage(i.p)),AC=A.filter(i=>isCage(i.p));
  const tp=A.reduce((s,i)=>s+i.pairs,0),tb=A.reduce((s,i)=>s+i.birds,0),mx=Math.max(1,...A.map(i=>i.pairs));
  const chev='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 6-6 6 6 6"/></svg>';
- $('#v-pens').innerHTML=`<div class="sh"><h2>الحظائر</h2><button class="btn" id="addPens" style="width:auto;height:40px;padding:0 16px;font-size:14px">+ إضافة حظائر</button></div>
- <div class="tools"><input class="search" id="penQ" placeholder="ابحث برمز الحظيرة… A12" value="${esc(penQ)}" inputmode="search">
+ $('#v-pens').innerHTML=`<div class="sh"><h2>${hasCages()?'الحظائر والمحاكر':'الحظائر'}</h2><button class="btn" id="addPens" style="width:auto;height:40px;padding:0 16px;font-size:14px">+ إضافة</button></div>
+ <div class="tools"><input class="search" id="penQ" placeholder="ابحث بالرمز… A12" value="${esc(penQ)}" inputmode="search">
  <select class="sel" id="penSort" aria-label="ترتيب"><option value="code">الترتيب: الرمز</option><option value="pairs">الأكثر أزواجاً</option><option value="birds">الأكثر طيوراً</option><option value="hatch">الفقس الأقرب</option><option value="ready">الجاهز للسحب</option></select>
 </div>
   ${GR.length>1?`<div class="seg" role="group" aria-label="المجموعة" style="margin-bottom:12px;width:max-content;max-width:100%;overflow-x:auto"><button data-grp="" class="${penGrp?'':'on'}">الكل</button>${GR.map(g=>`<button data-grp="${g.k}" class="${penGrp===g.k?'on':''}" dir="ltr">${g.k} · ${g.pens.length}</button>`).join('')}</div>`:''}
- <div class="sum"><span><b class="num">${fmt(A.length)}</b> حظيرة</span><span><b class="num">${fmt(tp)}</b> زوج</span><span><b class="num">${fmt(tb)}</b> طير</span>${penGrp&&GR.length>1?`<button class="link" data-delgrp="${penGrp}" style="margin-inline-start:auto;color:var(--bad);padding:0">حذف المجموعة ${penGrp}</button>`:''}</div>
- <div class="card"><div class="pens-head"><span>الحظيرة</span><span>أزواج</span><span>طيور</span><span>بيض</span><span class="tg">تنبيهات</span><span></span></div><div class="rows" style="border-top:1px solid var(--line)">
- ${A.map(i=>`<button class="pen-row pen-go" data-p="${i.p}"><span class="pill">${i.p}</span><span class="n num">${fmt(i.pairs)}</span><span class="n num">${fmt(i.birds)}</span><span class="n num" style="color:${i.eggN?'var(--vio)':'var(--mute)'}">${i.eggN?fmt(i.eggN):'—'}</span><span class="tags">${penTags(i)}</span>${chev}</button>`).join('')}</div></div>`;
+ <div class="sum">${AP.length?`<span><b class="num">${fmt(AP.length)}</b> حظيرة</span>`:''}${AC.length?`<span><b class="num">${fmt(AC.length)}</b> محكر</span>`:''}<span><b class="num">${fmt(tp)}</b> زوج</span><span><b class="num">${fmt(tb)}</b> طير</span>${penGrp&&GR.length>1?`<button class="link" data-delgrp="${penGrp}" style="margin-inline-start:auto;color:var(--bad);padding:0">حذف المجموعة ${penGrp}</button>`:''}</div>
+ ${AP.length?` <div class="card"><div class="pens-head"><span>الحظيرة</span><span>أزواج</span><span>طيور</span><span>بيض</span><span class="tg">تنبيهات</span><span></span></div><div class="rows" style="border-top:1px solid var(--line)">
+ ${AP.map(i=>`<button class="pen-row pen-go" data-p="${i.p}"><span class="pill">${i.p}</span><span class="n num">${fmt(i.pairs)}</span><span class="n num">${fmt(i.birds)}</span><span class="n num" style="color:${i.eggN?'var(--vio)':'var(--mute)'}">${i.eggN?fmt(i.eggN):'—'}</span><span class="tags">${penTags(i)}</span>${chev}</button>`).join('')}</div></div>`:''}
+ ${groupsOf(AC.map(i=>i.p)).map(g=>{const its=AC.filter(i=>penGroup(i.p)===g.k).sort((a,b)=>penCmp(a.p,b.p));return `<div class="sh" style="margin-top:16px"><h3>محاكر ${g.k} <span class="chip">${fmt(its.length)}</span></h3></div><div class="cgrid">${its.map(i=>{const st=cageStatus(i);return `<button class="cage pen-go" data-p="${i.p}" style="background:${st.bg};border-color:${st.c}" title="${esc(st.n)}"><b dir="ltr">${i.p}</b><span style="color:${st.c}">${esc(st.n)}</span></button>`}).join('')}</div>`}).join('')}
+ ${!A.length?'<div class="card empty">ما فيه نتائج</div>':''}
+ ${AC.length?`<div class="legend" style="flex-wrap:wrap;padding:10px 2px 0"><span><i style="background:var(--mute)"></i>فاضي</span><span><i style="background:var(--ink)"></i>زوج</span><span><i style="background:var(--vio)"></i>بيض</span><span><i style="background:var(--pri)"></i>فروخ</span><span><i style="background:var(--warn)"></i>جاهز للسحب</span><span><i style="background:var(--bad)"></i>متأخر / متوقف</span></div>`:''}`;
  $('#penSort').value=penSort;
 }
 const LOGF=[['','الكل'],['pull','سحب'],['egg','بيض'],['hatch','فقس'],['death','نفوق'],['vaccine','تطعيم'],['money','المالية'],['pair','أزواج'],['add','إضافة']];
@@ -495,7 +514,7 @@ function unlockScroll(){if(lockY===null)return;const b=document.body.style,y=loc
 function openSheet(html){if(!bg.classList.contains('on'))lastFocus=document.activeElement;sh.innerHTML='<div class="grab"></div>'+html;sh.scrollTop=0;sh.scrollLeft=0;bg.classList.add('on');lockScroll()}
 function closeSheet(){bg.classList.remove('on');sheetPen=null;unlockScroll();lastFocus&&lastFocus.focus&&lastFocus.focus()}
 function penSheet(p,keep){sheetPen=p;const i=penInfo(p);
- const html=`<div class="shd"><h2>حظيرة <span dir="ltr">${p}</span></h2><div style="display:flex;align-items:center;gap:8px"><button class="x" data-editpen="${p}" aria-label="تعديل الحظيرة" style="color:var(--pri)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>${X}</div></div>
+ const html=`<div class="shd"><h2>${unitN(p)} <span dir="ltr">${p}</span></h2><div style="display:flex;align-items:center;gap:8px"><button class="x" data-editpen="${p}" aria-label="تعديل الحظيرة" style="color:var(--pri)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>${X}</div></div>
  <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px">
  <div class="card kpi hero"><div class="l">الأزواج</div><div class="v num">${fmt(i.pairs)}</div></div>
  <div class="card kpi"><div class="l">الطيور</div><div class="v num">${fmt(i.birds)}</div></div>
@@ -508,7 +527,7 @@ let editRec=null;
 function formSheet(pen,type,rec){sheetPen=null;editRec=rec||null;formType=(rec&&rec.type)||type||formType;
  openSheet(`<div class="shd"><h2>${rec?'تعديل السجل':'تسجيل جديد'}</h2>${X}</div><form id="form" novalidate>
  <div class="f"><label>النوع</label><div class="types">${Object.entries(T).map(([k,v])=>`<button type="button" data-type="${k}" class="${k===formType?'on':''}">${ico(k)}${v.n}</button>`).join('')}</div></div>
- <div class="g2"><div class="f"><label for="fPen">الحظيرة</label><select id="fPen">${PENS.map(p=>`<option>${p}</option>`).join('')}<option value="عام">عام</option>${rec&&rec.pen!=='عام'&&!PENS.includes(rec.pen)?`<option>${esc(rec.pen)}</option>`:''}</select></div>
+ <div class="g2"><div class="f"><label for="fPen">${hasCages()?'الحظيرة / المحكر':'الحظيرة'}</label><select id="fPen">${PENS.map(p=>`<option>${p}</option>`).join('')}<option value="عام">عام</option>${rec&&rec.pen!=='عام'&&!PENS.includes(rec.pen)?`<option>${esc(rec.pen)}</option>`:''}</select></div>
  <div class="f"><label for="fDate">التاريخ</label><input id="fDate" type="date" value="${rec?esc(rec.date||today()):today()}"></div></div>
  <div id="fields"></div>
  <div class="f"><label for="fNote">ملاحظة</label><input id="fNote" placeholder="اختياري"></div>
@@ -543,39 +562,50 @@ async function save(e){e.preventDefault();
  if(db){db.doc('records/'+id).set(r).catch(err=>toast(why(err)))}else{if(ed)recs=recs.filter(x=>x.id!==id);recs.push({id,...r});render()}editRec=null;
  const back=r.pen!=='عام'&&view==='pens'?r.pen:null;closeSheet();toast(ed?'تم حفظ التعديل':"تم الحفظ");if(back)penSheet(back)}
 function nextLetter(){const used=new Set(groupsOf(PENS).map(g=>g.k));for(let c=65;c<=90;c++){const L=String.fromCharCode(c);if(!used.has(L))return L}return ''}
-function addPensSheet(){sheetPen=null;const L=nextLetter();
- openSheet(`<div class="shd"><h2>إضافة حظائر</h2>${X}</div><form id="penForm" novalidate>
+let pKind='pen';
+function addPensSheet(){sheetPen=null;const L=nextLetter();pKind='pen';
+ openSheet(`<div class="shd"><h2>إضافة</h2>${X}</div><form id="penForm" novalidate>
+ <div class="f"><label>النوع</label><div class="pk"><button type="button" data-pkind="pen" class="on">حظائر<br><span style="font-size:11px;font-weight:500">أزواج كثيرة مع بعض</span></button><button type="button" data-pkind="cage">محاكر<br><span style="font-size:11px;font-weight:500">زوج واحد في كل محكر</span></button></div></div>
  <div class="f"><label for="pPre">حرف المجموعة</label><input id="pPre" maxlength="3" dir="ltr" autocapitalize="characters" autocomplete="off" value="${L}" placeholder="B" style="text-transform:uppercase;font-weight:700;text-align:center"></div>
  <div class="g2"><div class="f"><label for="pFrom">من رقم</label><input id="pFrom" inputmode="numeric" value="1" style="text-align:center"></div>
  <div class="f"><label for="pTo">إلى رقم</label><input id="pTo" inputmode="numeric" value="20" placeholder="اتركه فاضي لحظيرة وحدة" style="text-align:center"></div></div>
- <div class="f"><label for="pPairs">عدد الأزواج في كل حظيرة (اختياري)</label><input id="pPairs" inputmode="numeric" placeholder="0" style="text-align:center"></div>
- <p class="s" style="color:var(--mute);font-size:13px;margin:0 4px 12px">لحظيرة وحدة (مثل B7): اكتب 7 في «من» وامسح «إلى».</p>
+ <div class="f" id="pPairsF"><label for="pPairs">عدد الأزواج في كل حظيرة (اختياري)</label><input id="pPairs" inputmode="numeric" placeholder="0" style="text-align:center"></div>
+ <label id="pFullF" style="display:none;align-items:center;gap:10px;margin:0 4px 12px;font-weight:600"><input type="checkbox" id="pFull" checked style="width:22px;height:22px;accent-color:var(--pri)">فيها أزواج الحين (زوج في كل محكر)</label>
+ <p class="s" id="pTip" style="color:var(--mute);font-size:13px;margin:0 4px 12px">لحظيرة وحدة (مثل B7): اكتب 7 في «من» وامسح «إلى».</p>
  <div class="card" id="pPrev" style="padding:14px;margin-bottom:12px;text-align:center;font-weight:600"></div>
  <div class="err" id="pErr"></div><button class="btn" type="submit" id="pBtn">إضافة</button></form>`);penPreview()}
-function penRange(){const pre=($('#pPre').value||'').trim().toUpperCase(),a=toNum($('#pFrom').value),b=($('#pTo').value||'').trim()===''?a:toNum($('#pTo').value),pp=toNum($('#pPairs')?$('#pPairs').value:'');
+function penRange(){const pre=($('#pPre').value||'').trim().toUpperCase(),a=toNum($('#pFrom').value),b=($('#pTo').value||'').trim()===''?a:toNum($('#pTo').value),cage=pKind==='cage',pp=cage?($('#pFull').checked?1:0):toNum($('#pPairs')?$('#pPairs').value:''),N=cage?'محكر':'حظيرة';
+ const gk=usedPre(pre)?(KINDS[pre]||'pen'):null;if(gk&&gk!==pKind)return {err:'المجموعة '+pre+' موجودة وهي '+(gk==='cage'?'محاكر':'حظائر')+'، اختر حرف ثاني'};
  if(!/^[A-Z]{1,3}$/.test(pre))return {err:'الحرف لازم يكون إنجليزي (مثل B)'};
  if(!Number.isInteger(a)||!Number.isInteger(b)||a<1||b<1||a>999||b>999)return {err:'الأرقام من 1 إلى 999'};
  if(b<a)return {err:'«إلى رقم» لازم يكون أكبر من «من رقم»'};
- if(b-a+1>200)return {err:'الحد الأقصى 200 حظيرة في المرة'};
+ if(b-a+1>(cage?500:200))return {err:'الحد الأقصى '+(cage?500:200)+' '+N+' في المرة'};
  if(!Number.isInteger(pp)||pp<0||pp>100000)return {err:'عدد الأزواج غير صحيح'};
  const list=[];for(let k=a;k<=b;k++)list.push(pre+k);const have=new Set(PENS),fresh=list.filter(p=>!have.has(p));
- return {pre,list,fresh,pp,dup:list.length-fresh.length}}
+ return {pre,list,fresh,pp,cage,N,dup:list.length-fresh.length}}
 function penPreview(){const r=penRange(),box=$('#pPrev');if(!box)return;$('#pErr').textContent='';
  if(r.err){box.textContent=r.err;box.style.color='var(--bad)';$('#pBtn').disabled=true;return}
  box.style.color='';$('#pBtn').disabled=!r.fresh.length;
- box.innerHTML=r.fresh.length?`بتنضاف <b class="num">${fmt(r.fresh.length)}</b> حظيرة<div class="s" dir="ltr" style="margin-top:4px;color:var(--mute)">${esc(r.fresh[0])} – ${esc(r.fresh[r.fresh.length-1])}</div>${r.pp?`<div class="s" style="margin-top:4px">${fmt(r.pp)} زوج لكل حظيرة · المجموع ${fmt(r.pp*r.fresh.length)} زوج</div>`:''}${r.dup?`<div class="s" style="color:var(--warn);margin-top:4px">${fmt(r.dup)} موجودة من قبل وما راح تتكرر</div>`:''}`:'كل هذي الحظائر موجودة من قبل'}
+ box.innerHTML=r.fresh.length?`بتنضاف <b class="num">${fmt(r.fresh.length)}</b> ${r.N}<div class="s" dir="ltr" style="margin-top:4px;color:var(--mute)">${esc(r.fresh[0])} – ${esc(r.fresh[r.fresh.length-1])}</div>${r.pp?`<div class="s" style="margin-top:4px">${fmt(r.pp)} زوج لكل ${r.N} · المجموع ${fmt(r.pp*r.fresh.length)} زوج</div>`:''}${r.dup?`<div class="s" style="color:var(--warn);margin-top:4px">${fmt(r.dup)} موجودة من قبل وما راح تتكرر</div>`:''}`:'كل هذي الحظائر موجودة من قبل'}
 const FV=()=>window.firebase&&firebase.firestore&&firebase.firestore.FieldValue;
+async function setKind(pre,kind){const want=kind==='cage'?'cage':undefined;if(KINDS[pre]===want)return true;
+ const k={...KINDS};if(want)k[pre]=want;else delete k[pre];KINDS=k;
+ if(db){const F=FV();try{await db.doc('settings/pens').set({kinds:{[pre]:want||(F?F.delete():null)}},{merge:true})}catch(err){toast(why(err));return false}}return true}
+const usedPre=pre=>PENS.some(p=>penGroup(p)===pre);
+async function cleanKinds(){for(const k of Object.keys(KINDS))if(!usedPre(k))await setKind(k,'pen')}
 async function savePens(add,remove,msg){
  const cur=new Set(PENS);(add||[]).forEach(p=>cur.add(p));(remove||[]).forEach(p=>cur.delete(p));
  const base=PENS.slice();PENS=[...cur].sort(penCmp);render();
  if(db){const ref=db.doc('settings/pens'),F=FV();
   try{
    if(F){const seed=pensDoc?[]:base,more=[...seed,...(add||[])];if(more.length)await ref.set({list:F.arrayUnion(...more)},{merge:true});if(remove&&remove.length)await ref.update({list:F.arrayRemove(...remove)});pensDoc=true}
-   else await ref.set({list:PENS});
+   else await ref.set({list:PENS},{merge:true});
   }catch(err){toast(why(err));return false}}
- toast(msg);return true}
+ toast(msg);if(remove&&remove.length)cleanKinds();return true}
 async function addPens(e){e.preventDefault();const r=penRange();if(r.err||!r.fresh.length)return;
- $('#pBtn').disabled=true;closeSheet();const ok=await savePens(r.fresh,null,'تمت إضافة '+fmt(r.fresh.length)+' حظيرة');
+ $('#pBtn').disabled=true;closeSheet();
+ if(!usedPre(r.pre)&&!await setKind(r.pre,r.cage?'cage':'pen'))return;
+ const ok=await savePens(r.fresh,null,'تمت إضافة '+fmt(r.fresh.length)+' '+r.N);
  if(ok&&r.pp)await addPairRecs(r.fresh.map(p=>[p,r.pp]),'العدد الأولي')}
 async function setPairs(pen,target){
  const prs=recs.filter(x=>x.pen===pen&&x.type==='pair').sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.ts||0)-(b.ts||0));
@@ -591,18 +621,20 @@ async function addPairRecs(items,note){const now=Date.now(),docs=items.filter(x=
  return true}
 let editingPen=null;
 function editPenSheet(p){sheetPen=null;editingPen=p;const i=penInfo(p),n=i.r.length;
- openSheet(`<div class="shd"><h2>تعديل الحظيرة <span dir="ltr">${esc(p)}</span></h2>${X}</div><form id="editForm" novalidate>
- <div class="f"><label for="eCode">رمز الحظيرة</label><input id="eCode" maxlength="6" dir="ltr" autocapitalize="characters" autocomplete="off" value="${esc(p)}" style="text-transform:uppercase;font-weight:700;text-align:center"></div>
+ openSheet(`<div class="shd"><h2>تعديل ${isCage(p)?'المحكر':'الحظيرة'} <span dir="ltr">${esc(p)}</span></h2>${X}</div><form id="editForm" novalidate>
+ <div class="f"><label for="eCode">رمز ${isCage(p)?'المحكر':'الحظيرة'}</label><input id="eCode" maxlength="6" dir="ltr" autocapitalize="characters" autocomplete="off" value="${esc(p)}" style="text-transform:uppercase;font-weight:700;text-align:center"></div>
  <div class="f"><label for="ePairs">عدد الأزواج</label><input id="ePairs" inputmode="numeric" value="${i.pairs}" style="text-align:center"></div>
  <p class="s" style="color:var(--mute);font-size:13px;margin:0 4px 12px">تغيير الرمز يغيّر اسم الحظيرة في كل سجلاتها (${fmt(n)} سجل). الأزواج اللي تكتبها هي العدد الكامل للحظيرة، وتحل مكان العدد القديم.</p>
  <div class="err" id="eErr"></div><button class="btn" type="submit" id="eBtn">حفظ</button>
- <button class="btn ghost" type="button" id="delPen" style="margin-top:10px;color:var(--bad)">حذف الحظيرة</button></form>`)}
+ <button class="btn ghost" type="button" id="delPen" style="margin-top:10px;color:var(--bad)">حذف ${isCage(p)?'المحكر':'الحظيرة'}</button></form>`)}
 async function editPen(e){e.preventDefault();const old=editingPen;if(!old)return;
  const code=($('#eCode').value||'').trim().toUpperCase().replace(/\s/g,''),pairs=toNum($('#ePairs').value),err=m=>{$('#eErr').textContent=m};
  if(!/^[A-Z]{1,3}\d{1,3}$/.test(code))return err('الرمز حرف إنجليزي ثم رقم، مثل B7');
  if(!Number.isInteger(pairs)||pairs<0||pairs>100000)return err('عدد الأزواج غير صحيح');
  const renamed=code!==old;
  if(renamed&&PENS.includes(code))return err('الرمز '+code+' موجود من قبل');
+ const npre=code.replace(/\d+$/,''),okind=isCage(old)?'cage':'pen';
+ if(renamed&&usedPre(npre)&&(KINDS[npre]||'pen')!==okind)return err('المجموعة '+npre+' '+((KINDS[npre]||'pen')==='cage'?'محاكر':'حظائر')+'، وهذا '+(okind==='cage'?'محكر':'حظيرة'));
  if(db&&!recsLoaded)return err('انتظر لين تتحمّل البيانات كاملة');
  const cur=penInfo(old).pairs,diff=pairs-cur;
  if(!renamed&&!diff){closeSheet();return}
@@ -611,6 +643,7 @@ async function editPen(e){e.preventDefault();const old=editingPen;if(!old)return
   const mine=recs.filter(x=>x.pen===old);
   if(db){try{for(let k=0;k<mine.length;k+=400){const b=db.batch();mine.slice(k,k+400).forEach(x=>b.update(db.doc('records/'+x.id),{pen:code}));await b.commit()}}catch(er){toast(why(er));return}}
   else mine.forEach(x=>x.pen=code);
+  if(!usedPre(npre)&&!await setKind(npre,okind))return;
   if(!await savePens([code],[old],'تم تغيير الرمز إلى '+code))return}
  if(diff&&!await setPairs(code,pairs))return;
  if(!renamed)toast('تم تعديل عدد الأزواج');
@@ -619,17 +652,17 @@ async function delPen(){const p=editingPen;if(!p)return;
  if(PENS.length<=1){toast('لازم تبقى حظيرة وحدة على الأقل');return}
  if(db&&!recsLoaded){toast('انتظر لين تتحمّل البيانات كاملة');return}
  const mine=recs.filter(x=>x.pen===p),n=mine.length;
- if(!confirm(n?'حذف الحظيرة '+p+' نهائياً؟ بينحذف معها '+fmt(n)+' سجل وما ينرجع.':'حذف الحظيرة '+p+'؟'))return;
+ const U=isCage(p)?'المحكر':'الحظيرة';if(!confirm(n?'حذف '+U+' '+p+' نهائياً؟ بينحذف معها '+fmt(n)+' سجل وما ينرجع.':'حذف '+U+' '+p+'؟'))return;
  closeSheet();
  if(n){if(db){try{for(let k=0;k<mine.length;k+=400){const b=db.batch();mine.slice(k,k+400).forEach(x=>b.delete(db.doc('records/'+x.id)));await b.commit()}}catch(er){toast(why(er));return}}
   else{recs=recs.filter(x=>x.pen!==p)}}
- await savePens(null,[p],'تم حذف الحظيرة '+p)}
+ await savePens(null,[p],'تم حذف '+U+' '+p)}
 async function delGroup(k){const pens=PENS.filter(p=>penGroup(p)===k),set=new Set(pens);
  if(pens.length===PENS.length){toast('لازم تبقى حظيرة وحدة على الأقل');return}
  if(db&&!recsLoaded){toast('انتظر لين تتحمّل البيانات كاملة');return}
  const n=recs.filter(x=>set.has(x.pen)).length;
  if(n){toast('ما ينفع تحذف المجموعة '+k+': فيها '+fmt(n)+' سجل');return}
- if(!confirm('حذف المجموعة '+k+' ('+pens.length+' حظيرة)؟'))return;
+ if(!confirm('حذف المجموعة '+k+' ('+pens.length+' '+(KINDS[k]==='cage'?'محكر':'حظيرة')+')؟'))return;
  await savePens(null,pens,'تم حذف المجموعة '+k)}
 function bulkSheet(){sheetPen=null;const A=all();
  openSheet(`<div class="shd"><h2>إدخال ورقة السحب</h2>${X}</div><form id="bulk" novalidate>
@@ -662,6 +695,7 @@ const PAL={ariash:['#00924a','#00733a','#eef6f0','#b78100','#fbf3dc','#8a6200'],
 function palVars(){const c=PAL[document.body.dataset.skin]||PAL.ariash;return `--ph:${c[0]};--pd:${c[1]};--pt:${c[2]};--pg:${c[3]};--pfb:${c[4]};--pfi:${c[5]}`}
 function sheetHTML(kind,pens){let html=SHEETS[kind].replace('color:#b78100','color:var(--pg,#b78100)');
  if(pens){const nc=(html.match(/<th scope="col"/g)||[]).length-1;html=html.replace(/<tbody>[\s\S]*?<\/tbody>/,'<tbody>'+pens.map(p=>`<tr><th scope="row">${esc(p)}</th>${'<td><br></td>'.repeat(nc)}</tr>`).join('')+'</tbody>')}
+ if(pens&&pens.length&&isCage(pens[0]))html=html.replace('>الحظيرة<','>المحكر<').replace('>باڑا<','>پنجرہ<').replace('>ክፍል<','>ጎጆ<');
  if(kind==='pull'){const ds=[...cfg.pullDays].sort((a,b)=>a-b);html=html.replace('%%DAYS%%',ds.map(d=>DAYTPL.replace('%%AR%%',DAYS3[d][0]).replace('%%UR%%',DAYS3[d][1]).replace('%%AM%%',DAYS3[d][2])).join(''))}
  return html}
 const loadJS=src=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
@@ -769,6 +803,7 @@ document.addEventListener('click',e=>{
  if(t.closest('#csv')||t.closest('#csv2')){csv();return}
  if(t.closest('#bulkPull')){bulkSheet();return}
  if(t.closest('#addPens')){addPensSheet();return}
+ const pk=t.closest('[data-pkind]');if(pk){pKind=pk.dataset.pkind;sh.querySelectorAll('[data-pkind]').forEach(b=>b.classList.toggle('on',b===pk));const c=pKind==='cage';$('#pPairsF').style.display=c?'none':'';$('#pFullF').style.display=c?'flex':'none';$('#pTip').textContent=c?'لمحكر واحد (مثل M7): اكتب 7 في «من» وامسح «إلى».':'لحظيرة وحدة (مثل B7): اكتب 7 في «من» وامسح «إلى».';if(c&&$('#pTo').value==='20')$('#pTo').value='100';penPreview();return}
  const ep=t.closest('[data-editpen]');if(ep){editPenSheet(ep.dataset.editpen);return}
  if(t.closest('#delPen')){delPen();return}
  const dg=t.closest('[data-delgrp]');if(dg){delGroup(dg.dataset.delgrp);return}
@@ -782,8 +817,8 @@ document.addEventListener('click',e=>{
  if(t.closest('#seed')){seed();return}
 });
 document.addEventListener('submit',e=>{if(e.target.id==='penForm'){addPens(e);return}if(e.target.id==='editForm'){editPen(e);return}if(e.target.id==='form')save(e);if(e.target.id==='bulk')saveBulk(e)});
-document.addEventListener('input',e=>{if(e.target.id==='x_count'||e.target.id==='x_price'){pullUI()}if(e.target.id==='bPrice'||(e.target.dataset&&e.target.dataset.bp!==undefined)){setTimeout(bulkAmt,0)}if(['pPre','pFrom','pTo','pPairs'].includes(e.target.id)){penPreview();return}if(e.target.dataset&&e.target.dataset.bp!==undefined){$('#bTot').textContent=fmt([...sh.querySelectorAll('[data-bp]')].reduce((a,n)=>a+(Number.isFinite(num(n.value))?num(n.value):0),0));return}if(e.target.id==='penQ'){penQ=e.target.value;const pos=e.target.selectionStart;vPens();const n=$('#penQ');n.focus();n.setSelectionRange(pos,pos)}});
-document.addEventListener('change',async e=>{const id=e.target.id;if(id==='x_dest'){pullUI();return}if(id==='bDest'){bulkAmt();return}
+document.addEventListener('input',e=>{if(e.target.id==='x_count'||e.target.id==='x_price'){pullUI()}if(e.target.id==='bPrice'||(e.target.dataset&&e.target.dataset.bp!==undefined)){setTimeout(bulkAmt,0)}if(['pPre','pFrom','pTo','pPairs','pFull'].includes(e.target.id)){penPreview();return}if(e.target.dataset&&e.target.dataset.bp!==undefined){$('#bTot').textContent=fmt([...sh.querySelectorAll('[data-bp]')].reduce((a,n)=>a+(Number.isFinite(num(n.value))?num(n.value):0),0));return}if(e.target.id==='penQ'){penQ=e.target.value;const pos=e.target.selectionStart;vPens();const n=$('#penQ');n.focus();n.setSelectionRange(pos,pos)}});
+document.addEventListener('change',async e=>{const id=e.target.id;if(id==='pFull'){penPreview();return}if(id==='x_dest'){pullUI();return}if(id==='bDest'){bulkAmt();return}
  if(id==='penSort'){penSort=e.target.value;store.set('ar.sort',penSort);vPens()}
  if(id==='logPen'){logPen=e.target.value;vLog()}
  if(id==='mm'){moneyMonth=e.target.value;vMoney()}
@@ -814,7 +849,7 @@ else{
   unsub.forEach(f=>f());unsub=[];
   if(!u){db=null;recs=[];$('#login').classList.add('on');clearTimeout(timer);st.textContent='';render();return}
   $('#login').classList.remove('on');userEmail=u.email||'';db=fs;st.textContent='جاري التحميل…';
-  unsub.push(fs.doc('settings/pens').onSnapshot(s=>{const l=s.exists&&Array.isArray(s.data().list)?s.data().list.filter(p=>typeof p==='string'&&/^[A-Z]{1,3}\d{1,3}$/.test(p)):null;pensDoc=!!(l&&l.length);const nl=(l&&l.length?l:DEF_PENS).slice().sort(penCmp);if(nl.join()!==PENS.join()){PENS=nl;liveRender()}},()=>{}));
+  unsub.push(fs.doc('settings/pens').onSnapshot(s=>{const l=s.exists&&Array.isArray(s.data().list)?s.data().list.filter(p=>typeof p==='string'&&/^[A-Z]{1,3}\d{1,3}$/.test(p)):null;pensDoc=!!(l&&l.length);const kd={};const rk=s.exists&&s.data().kinds;if(rk&&typeof rk==='object')for(const k in rk)if(/^[A-Z]{1,3}$/.test(k)&&rk[k]==='cage')kd[k]='cage';const kch=JSON.stringify(kd)!==JSON.stringify(KINDS);KINDS=kd;const nl=(l&&l.length?l:DEF_PENS).slice().sort(penCmp);if(nl.join()!==PENS.join()||kch){PENS=nl;liveRender()}},()=>{}));
   unsub.push(fs.doc('settings/main').onSnapshot(s=>{if(s.exists){const d=s.data(),h=+d.hatchDays,a=+d.pullAge;let ch=false;if(h>=10&&h<=30&&h!==cfg.hatchDays){cfg.hatchDays=h;ch=true}if(a>=14&&a<=45&&a!==cfg.pullAge){cfg.pullAge=a;ch=true}if(Array.isArray(d.pullDays)){const pd=d.pullDays.filter(x=>x>=0&&x<=6).sort();if(pd.join()!==cfg.pullDays.join()){cfg.pullDays=pd;ch=true}}if(ch)liveRender()}},()=>{}));
   unsub.push(fs.collection('records').onSnapshot(snap=>{clearTimeout(timer);recs=snap.docs.map(d=>({id:d.id,...d.data()}));if(!snap.metadata.fromCache)recsLoaded=true;
    st.textContent=recs.length||snap.metadata.fromCache?'':'ما فيه بيانات بعد — من الإعدادات اضغط «الأعداد الأولية» لإضافة أزواج الحظائر';liveRender()},
