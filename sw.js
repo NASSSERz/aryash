@@ -1,5 +1,5 @@
 /* أرياش — نسخة محفوظة في الجوال: التطبيق يفتح حتى لو GitHub فيه عطل أو النت ضعيف */
-const C='aryash-v1';
+const C='aryash-v2';
 const SHELL=['./','./index.html','./manifest.json','./logo.png','./icon-180.png','./icon-192.png','./icon-512.png'];
 const LIBS=/^https:\/\/(www\.gstatic\.com\/firebasejs\/|cdnjs\.cloudflare\.com\/ajax\/libs\/|fonts\.(googleapis|gstatic)\.com\/)/;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting()});
@@ -15,6 +15,7 @@ self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;c
    const saved=await c.match('./index.html');
    if(!saved)return net.catch(()=>new Response('تعذّر الاتصال',{status:503,headers:{'content-type':'text/plain;charset=utf-8'}}));
    const t=new Promise(res=>setTimeout(()=>res(null),3500));
+   e.waitUntil(net.catch(()=>{}));
    try{const r=await Promise.race([net,t]);if(r&&r.ok&&r.headers.get('content-type')?.includes('text/html'))return r}catch(_){}
    return saved})());return}
  if(same||LIBS.test(q.url)){

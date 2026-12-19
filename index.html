@@ -344,8 +344,8 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_VER='1.9.0'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
-const APP_V=50; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
+const APP_VER='1.9.1'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
+const APP_V=51; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)(?:-(\d+))?$/.exec(p);return m?[m[1],+m[2],+(m[3]||0)]:[p,0,0]};
@@ -620,7 +620,7 @@ function render(){V[view]();if(sheetPen)penSheet(sheetPen,true)}
 let renderLater=false;
 function liveRender(){const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select')&&a.closest('#v-'+view)){renderLater=true;if(sheetPen)penSheet(sheetPen,true);return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!renderLater)return;const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select')&&a.closest('#v-'+view))return;renderLater=false;render()},0));
-function go(v){if(!V[v]||(v==='money'&&ISW()))v='home';view=v;document.body.dataset.view=v;
+function go(v){closeMenu();if(!V[v]||(v==='money'&&ISW()))v='home';view=v;document.body.dataset.view=v;
  for(const k in V)$('#v-'+k).hidden=k!==v;
  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
  V[v]();window.scrollTo(0,0)}
@@ -642,15 +642,18 @@ function lockScroll(){if(lockY!==null)return;lockY=window.scrollY;
 function unlockScroll(){if(lockY===null)return;const y=lockY;lockY=null;
  if(document.body.classList.contains('paged')){document.body.classList.remove('paged');window.scrollTo(0,y);return}
  const b=document.body.style;b.position=b.top=b.left=b.right=b.width=b.overflow='';window.scrollTo(0,y)}
+addEventListener('resize',()=>{if(lockY===null)return;const want=PAGED(),is=document.body.classList.contains('paged');if(want===is)return;const y=lockY,b=document.body.style;
+ if(is){document.body.classList.remove('paged');b.position='fixed';b.top=(-y)+'px';b.left='0';b.right='0';b.width='100%';b.overflow='hidden'}
+ else{b.position=b.top=b.left=b.right=b.width=b.overflow='';document.body.classList.add('paged');scrollTo(0,0)}});
 const SBAR='<div class="sbar"><button class="back" data-close aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>رجوع</button><span class="sb-logo">أرياش</span></div><div class="grab"></div>';
 /* كل صفحة تنفتح تاخذ خطوة في سجل المتصفح، عشان السحب من الطرف أو زر الرجوع يسكّرها بدل ما يغيّر الصفحة اللي تحتها */
 let pendBack=null,ignorePop=false;const hasSheetState=()=>!!(history.state&&history.state.sheet);
 function openSheet(html){const was=bg.classList.contains('on');if(!was)lastFocus=document.activeElement;
  if(pendBack){clearTimeout(pendBack);pendBack=null}else if(!was&&!hasSheetState()){try{history.pushState({sheet:1},'')}catch(_){}}
- sh.innerHTML=SBAR+html;sh.scrollTop=0;sh.scrollLeft=0;bg.classList.add('on');lockScroll()}
-function hideSheet(){bg.classList.remove('on');sheetPen=null;unlockScroll();lastFocus&&lastFocus.focus&&lastFocus.focus()}
+ sh.innerHTML=SBAR+html;sh.scrollTop=0;sh.scrollLeft=0;bg.classList.add('on');lockScroll();if(document.body.classList.contains('paged'))scrollTo(0,0)}
+function hideSheet(){formParent=null;bg.classList.remove('on');sheetPen=null;unlockScroll();lastFocus&&lastFocus.focus&&lastFocus.focus()}
 function closeSheet(){hideSheet();if(hasSheetState()&&!pendBack)pendBack=setTimeout(()=>{pendBack=null;if(!bg.classList.contains('on')&&hasSheetState()){ignorePop=true;history.back()}},0)}
-addEventListener('popstate',()=>{if(ignorePop){ignorePop=false;return}if(bg.classList.contains('on')){if(pendBack){clearTimeout(pendBack);pendBack=null}closeMenu&&closeMenu();hideSheet()}})
+addEventListener('popstate',()=>{closeMenu();if(ignorePop){ignorePop=false;return}if(bg.classList.contains('on')&&formParent&&$('#form')){const p=formParent;formParent=null;try{history.pushState({sheet:1},'')}catch(_){}penSheet(p);return}if(bg.classList.contains('on')){if(pendBack){clearTimeout(pendBack);pendBack=null}closeMenu&&closeMenu();hideSheet()}})
 function penSheet(p,keep){sheetPen=p;const i=penInfo(p);
  const html=`<div class="shd"><h2>${unitN(p)} <span dir="ltr">${p}</span></h2><div style="display:flex;align-items:center;gap:8px"><button class="x own" data-editpen="${p}" aria-label="تعديل العشة" style="color:var(--pri)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>${X}</div></div>
  <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px">
@@ -660,7 +663,7 @@ function penSheet(p,keep){sheetPen=p;const i=penInfo(p);
  <div class="card kpi"><div class="l">الفقس القادم</div><div class="v" style="font-size:18px">${i.eggs[0]?esc(fd(i.eggs[0].due)):'—'}</div><div class="d">${i.eggs[0]?fmt(i.eggN)+' بيضة':''}</div></div>
  <div class="card kpi"><div class="l">التطعيم القادم</div><div class="v" style="font-size:18px">${i.vac?esc(fd(i.vac)):'—'}</div><div class="d">${i.vac?esc(rel(i.vac)):''}</div></div></div>
  ${i.kids?`<div class="sh"><h3>المحاكر <span class="chip">${fmt(i.kids.length)}</span></h3></div><div class="cgrid" style="margin-bottom:14px">${i.kids.map((c,k)=>{const st=cageStatus(i.kidInfo[k]);return `${cageCell(c,(c.slice(p.length+1)))}`}).join('')}</div>`:''}
- <div class="qa">${['pull','egg','hatch','death','vaccine','sale'].map(t=>`<button data-quick="${t}">${ico(t)}${T[t].n}</button>`).join('')}</div>
+ <div class="qa">${['pull','egg','hatch','death','vaccine','sale'].filter(t=>!ISW()||!OWN_T.includes(t)).map(t=>`<button data-quick="${t}">${ico(t)}${T[t].n}</button>`).join('')}</div>
  <h3 style="margin:0 4px 4px">السجل</h3>${grouped(i.r,!!i.kids,'pen:'+p)}`;
  if(keep&&bg.classList.contains('on')&&sh.querySelector('.qa')){const st=sh.scrollTop,wy=scrollY;sh.innerHTML=SBAR+html;sh.scrollTop=st;if(document.body.classList.contains('paged'))scrollTo(0,wy)}else openSheet(html)}
 let editRec=null;
@@ -678,7 +681,7 @@ function bestKid(p){const ks=kidsOf(p).filter(c=>[...$('#fPen').options].some(o=
  if(formType==='hatch')return ks.find(c=>penInfo(c).eggs.length)||ks[0];
  if(formType==='egg')return ks.find(c=>penInfo(c).pairs>0&&!penInfo(c).eggs.length&&!penInfo(c).chicks)||ks[0];
  return ks[0]}
-let kidMulti=[];
+let kidMulti=[];const MULTI_T=['egg','hatch','pull','death','vaccine'];
 function syncPick(){const sel=$('#fPen'),top=$('#fTop'),kp=$('#kidPick');if(!sel||!top)return;
  const has=v=>[...sel.options].some(o=>o.value===v),opts=[];
  [...sel.options].forEach(o=>{const v=o.value;if(isKid(v)){const pr=parentOf(v);if(!opts.some(x=>x.v===pr))opts.push({v:pr,t:pr+' · محاكر'})}else if(!opts.some(x=>x.v===v))opts.push({v,t:o.text+(kidsOf(v).length?' · محاكر':'')})});
@@ -687,7 +690,8 @@ function syncPick(){const sel=$('#fPen'),top=$('#fTop'),kp=$('#kidPick');if(!sel
  const ks=kidsOf(tv).filter(has);
  kidMulti=kidMulti.filter(c=>ks.includes(c));if(kidMulti.length<2)kidMulti=[];
  if(!ks.length){kp.innerHTML='';return}
- const S=new Set(kidMulti.length?kidMulti:[v]),multi=!editRec,ready=ks.filter(c=>penInfo(c).ready>0);
+ if(!MULTI_T.includes(formType))kidMulti=[];
+ const S=new Set(kidMulti.length?kidMulti:[v]),multi=!editRec&&MULTI_T.includes(formType),ready=ks.filter(c=>penInfo(c).ready>0);
  kp.innerHTML=`<div class="f"><label>المحكر${multi?' · تقدر تختار أكثر من واحد':''}</label>
  ${multi?`<div class="kbar"><button type="button" class="link" data-kall="${tv}">تحديد الكل</button>${formType==='pull'&&ready.length?`<button type="button" class="link" data-kready="${tv}">الجاهزة (${fmt(ready.length)})</button>`:''}${S.size>1?`<button type="button" class="link" data-knone="${ks[0]}" style="color:var(--mute)">مسح</button><span class="n">${fmt(S.size)} محكر</span>`:''}</div>`:''}
  <div class="kgrid">${has(tv)?`<button type="button" class="kp all${S.has(tv)?' on':''}" data-kp="${tv}"><b>${BULK_T.includes(formType)?'الكل':'العشة'}</b><span>${BULK_T.includes(formType)?'العشة كاملة':'نفسها'}</span></button>`:''}${ks.map(c=>{const i=penInfo(c),st=cageStatus(i),late=i.eggs.some(e=>e.late),tag=(i.ready?fmt(i.ready)+' جاهز':i.chicks?fmt(i.chicks)+' فرخ':late?'متأخر':i.eggN?fmt(i.eggN)+' بيض':!i.pairs?'فاضي':st.k==='idle'?'متوقف':'زوج')+((i.chicks||i.ready)&&i.eggN?' +'+fmt(i.eggN)+'ب':'');
@@ -698,7 +702,8 @@ function bulkHint(){const sel=$('#fPen'),h=$('#bulkHint');if(!sel||!h)return;con
  const b=bulkTargets(v),n=b.tg.length,skip=b.all.length-n;h.style.display='';
  h.textContent=(formType==='expense'?'المبلغ بيتقسم بالتساوي على '+fmt(n)+' وحدة فيها أزواج، وكل وحدة يصير لها سجل بحصتها.':'بينسجل التطعيم لـ '+fmt(n)+' وحدة فيها أزواج، كل وحدة في سجلها.')+(skip?' (الفاضية '+fmt(skip)+' ما تنحسب)':'')}
 let formPen=null;
-function formSheet(pen,type,rec){if(ISW()&&rec)return;kidMulti=[];sheetPen=null;formPen=pen||null;editRec=rec||null;formType=(rec&&rec.type)||type||formType;if(ISW()&&OWN_T.includes(formType))formType='egg';
+let formParent=null;
+function formSheet(pen,type,rec){if(ISW()&&rec)return;kidMulti=[];formParent=bg.classList.contains('on')&&sheetPen?sheetPen:null;sheetPen=null;formPen=pen||null;editRec=rec||null;formType=(rec&&rec.type)||type||formType;if(ISW()&&OWN_T.includes(formType))formType='egg';
  openSheet(`<div class="shd"><h2>${rec?'تعديل السجل':'تسجيل جديد'}</h2>${X}</div><form id="form" novalidate>
  <div class="f"><label>النوع</label><div class="types">${Object.entries(T).filter(([k])=>!ISW()||!OWN_T.includes(k)).map(([k,v])=>`<button type="button" data-type="${k}" class="${k===formType?'on':''}">${ico(k)}${v.n}</button>`).join('')}</div></div>
  <div class="g2"><div class="f"><label for="fTop">العشة</label><select id="fTop"></select><select id="fPen" hidden aria-hidden="true">${PENS.map(p=>`<option>${p}</option>`).join('')}<option value="عام">عام</option>${rec&&rec.pen!=='عام'&&!PENS.includes(rec.pen)?`<option>${esc(rec.pen)}</option>`:''}</select></div>
@@ -731,13 +736,13 @@ async function save(e){e.preventDefault();
  if(formType==='pull'){if(r.dest!=='بيع'||!r.price)delete r.price;else r.amount=Math.round(r.count*r.price*100)/100}
  const btn=e.target.querySelector('[type=submit]');if(btn.disabled)return;btn.disabled=true;
  const ed=editRec;
- if(!ed&&kidMulti.length>1&&kidMulti.includes(r.pen)){const tg=kidMulti.slice(),now=Date.now(),docs=[];
+ if(!ed&&kidMulti.length>1&&MULTI_T.includes(formType)&&kidMulti.includes(r.pen)){const tg=kidMulti.slice(),now=Date.now(),docs=[];
   if(formType==='pull'){const short=tg.map(c=>({c,m:r.count-penInfo(c).chicks})).filter(x=>x.m>0);
    if(short.length&&confirm('فيه '+fmt(short.length)+' محكر فروخها المسجّلة أقل من '+r.count+'.\n\nتبي أسجّل لها فقس تلقائي قبل '+cfg.pullAge+' يوم عشان تنضبط الأرقام؟'))short.forEach((x,k)=>docs.push({id:'h'+now.toString(36)+'m'+k,o:{pen:x.c,type:'hatch',count:x.m,date:addDays(r.date,-cfg.pullAge),note:'فقس تلقائي مع السحب',ts:now-1}}))}
   tg.forEach((c,k)=>docs.push({id:'m'+now.toString(36)+k.toString(36)+Math.random().toString(36).slice(2,5),o:{...r,pen:c,ts:now}}));
-  if(db){try{for(let j=0;j<docs.length;j+=400){const b=db.batch();docs.slice(j,j+400).forEach(d=>b.set(db.doc('records/'+d.id),d.o));await b.commit()}}catch(err){btn.disabled=false;$('#err').textContent=why(err);return}}
+  if(db){for(let j=0;j<docs.length;j+=400){const b=db.batch();docs.slice(j,j+400).forEach(d=>b.set(db.doc('records/'+d.id),d.o));b.commit().catch(err=>toast(why(err)))}}
   else{docs.forEach(d=>recs.push({id:d.id,...d.o}));render()}
-  kidMulti=[];closeSheet();toast('تم التسجيل لـ '+fmt(tg.length)+' محكر');return}
+  kidMulti=[];const mb=formParent;closeSheet();if(mb)penSheet(mb);toast('تم التسجيل لـ '+fmt(tg.length)+' محكر');return}
  if(ed){const known=new Set(['id','pen','type','date','ts','note','amount','price','editedAt']);Object.values(T).forEach(t=>t.f.forEach(f=>known.add(f[0])));
   for(const k in ed)if(!known.has(k))r[k]=ed[k];r.ts=ed.ts||r.ts;r.editedAt=Date.now()}
  if(!ed&&r.pen.startsWith('*')){
@@ -756,7 +761,7 @@ async function save(e){e.preventDefault();
  const id=ed?ed.id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  /* لا ننتظر تأكيد السيرفر: مع ضعف الشبكة ينحفظ محلياً ويرفع لما يرجع الاتصال */
  if(db){db.doc('records/'+id).set(r).catch(err=>toast(why(err)))}else{if(ed)recs=recs.filter(x=>x.id!==id);recs.push({id,...r});render()}editRec=null;
- const back=r.pen!=='عام'&&view==='pens'?r.pen:null;closeSheet();toast(ed?'تم حفظ التعديل':"تم الحفظ");if(back)penSheet(back)}
+ const back=formParent||(r.pen!=='عام'&&view==='pens'?r.pen:null);closeSheet();toast(ed?'تم حفظ التعديل':"تم الحفظ");if(back)penSheet(back)}
 function nextLetter(){const used=new Set(groupsOf(PENS).map(g=>g.k));for(let c=65;c<=90;c++){const L=String.fromCharCode(c);if(!used.has(L))return L}return ''}
 let pKind='pen';
 function addPensSheet(){sheetPen=null;const L=nextLetter();pKind='pen';
@@ -811,8 +816,12 @@ async function addPens(e){e.preventDefault();const r=penRange();if(r.err||!r.fre
  const ok=await savePens([...r.fresh,...r.kids],null,'تمت إضافة '+fmt(r.fresh.length)+' '+r.N+(r.nest?' و'+fmt(r.kids.length)+' محكر':''));
  if(ok&&r.pp)await addPairRecs(r.fresh.map(p=>[p,r.pp]),'العدد الأولي');
  if(ok&&r.nest&&r.kfull)await addPairRecs(r.kids.map(p=>[p,1]),'العدد الأولي')}
+async function addBirds(pen,n){const id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),r={pen,type:'add',count:n,date:today(),note:'تعديل عدد الأزواج',ts:Date.now()};
+ if(db){db.doc('records/'+id).set(r).catch(er=>toast(why(er)))}else{recs.push({id,...r})}return true}
 async function setPairs(pen,target){
  const prs=recs.filter(x=>x.pen===pen&&x.type==='pair').sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.ts||0)-(b.ts||0));
+ const sum=prs.reduce((a,x)=>a+((+x.count)||1),0),birdsAfter=rawInfo(pen).birds+2*(target-sum),short=Math.max(0,2*target-birdsAfter);
+ if(short>0&&!await addBirds(pen,short))return false; /* بعد نفوق أو بيع: نكمّل الطيور عشان يطلع العدد اللي كتبته بالضبط */
  if(!prs.length)return addPairRecs([[pen,target]],'تعديل عدد الأزواج');
  const keep=target>0?prs[0]:null,drop=prs.filter(x=>x!==keep);
  if(db){try{const b=db.batch();if(keep)b.update(db.doc('records/'+keep.id),{count:target});drop.forEach(x=>b.delete(db.doc('records/'+x.id)));await b.commit()}catch(er){toast(why(er));return false}}
@@ -848,7 +857,7 @@ async function editPen(e){e.preventDefault();const old=editingPen;if(!old)return
   const own=rawInfo(old);if(!kidsOf(old).length&&own.pairs>0&&!confirm('العشة '+old+' فيها '+fmt(own.pairs)+' زوج.\n\nبعد إضافة المحاكر، الأزواج تنحسب من المحاكر بس، وأزواج العشة القديمة تنشال.'+(own.eggs.length||own.chicks?'\nوالبيض والفروخ اللي فيها الحين تقدر تسجّل لها فقس وسحب على العشة نفسها عادي.':'')+'\n\nأكمل؟'))return}
  const cur=penInfo(old).pairs,diff=pairs-cur;
  if(!renamed&&!diff&&!addK){closeSheet();return}
- $('#eBtn').disabled=true;closeSheet();
+ $('#eBtn').disabled=true;closeSheet();const t0=Date.now(),reopen=c=>{if(!bg.classList.contains('on')&&Date.now()-t0<4000)penSheet(c)};
  const ownPairs=addK?recs.filter(x=>x.pen===old&&x.type==='pair'):[];
  if(renamed){
   const kids=isKid(old)?[]:kidsOf(old),map={[old]:code};kids.forEach(c=>map[c]=code+c.slice(old.length));
@@ -862,10 +871,10 @@ async function editPen(e){e.preventDefault();const old=editingPen;if(!old)return
   if(full)await addPairRecs(nk.map(c=>[c,1]),'العدد الأولي');
   if(ownPairs.length){ /* أزواج العشة صارت في محاكرها */
    if(db){try{const b=db.batch();ownPairs.forEach(x=>b.delete(db.doc('records/'+x.id)));await b.commit()}catch(er){toast(why(er))}}else{recs=recs.filter(x=>!ownPairs.includes(x));render()}}
-  penSheet(code);return}
+  reopen(code);return}
  if(diff&&!kidsOf(code).length&&!await setPairs(code,pairs))return;
  if(!renamed)toast('تم تعديل عدد الأزواج');
- penSheet(code)}
+ reopen(code)}
 async function delPen(){const p=editingPen;if(!p)return;
  if(PENS.length<=1){toast('لازم تبقى عشة وحدة على الأقل');return}
  if(db&&!recsLoaded){toast('انتظر لين تتحمّل البيانات كاملة');return}
@@ -1026,7 +1035,7 @@ function setSkin(k){document.body.dataset.skin=k;paintRoot();store.set('ar.skin'
 
 document.addEventListener('click',e=>{
  const t=e.target;if(!t.closest('[data-more]'))closeMenu();
- if(t.closest('[data-close]')||t===bg){closeSheet();return}
+ if(t.closest('[data-close]')||t===bg){if(formParent&&$('#form')){const p=formParent;formParent=null;penSheet(p);return}closeSheet();return}
  const pg=t.closest('.pen-go');if(pg){penSheet(pg.dataset.p);return}
  const px=t.closest('.pen-x');if(px){penOpen=penOpen===px.dataset.p?'':px.dataset.p;const y=scrollY;vPens();scrollTo(0,y);return}
  const dyb=t.closest('.dayb');if(dyb){const d=dyb.dataset.day,on=!dyb.classList.contains('on'),F=FOLD[dyb.dataset.ctx];if(F){if(on){F.o.add(d);F.c.delete(d)}else{F.o.delete(d);F.c.add(d)}}dyb.classList.toggle('on',on);dyb.setAttribute('aria-expanded',on);dyb.nextElementSibling.hidden=!on;return}
@@ -1034,6 +1043,7 @@ document.addEventListener('click',e=>{
  if(t.closest('#bAll')){const f=$('#bulk');f.classList.add('showall');t.closest('#bAll').remove();return}
  const kpb=t.closest('[data-kp]');if(kpb){const c=kpb.dataset.kp,sel=$('#fPen');
   if(editRec||!isKid(c)){kidMulti=[];sel.value=c}
+  else if(!MULTI_T.includes(formType)){kidMulti=[];sel.value=c}
   else{const S=new Set(kidMulti.length?kidMulti:(isKid(sel.value)?[sel.value]:[]));if(S.has(c)){if(S.size>1)S.delete(c)}else S.add(c);const a=[...S].sort(penCmp);kidMulti=a.length>1?a:[];sel.value=a[0]||c}
   syncPick();bulkHint();return}
  const ka=t.closest('[data-kall],[data-kready],[data-knone]');if(ka){const sel=$('#fPen'),has=v=>[...sel.options].some(o=>o.value===v);
