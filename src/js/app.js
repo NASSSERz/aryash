@@ -285,8 +285,11 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(!renderLater)return;
 function go(v){closeMenu();if(!V[v]||(v==='money'&&ISW()))v='home';view=v;document.body.dataset.view=v;
  for(const k in V)$('#v-'+k).hidden=k!==v;
  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
- V[v]();window.scrollTo(0,0)}
+ V[v]();window.scrollTo(0,0);document.body.classList.remove('fabhide')}
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+/* زر الإضافة يختفي مع النزول ويرجع مع الطلوع أو عند آخر الصفحة */
+{let lastY=0;addEventListener('scroll',()=>{const y=scrollY,end=innerHeight+y>=document.documentElement.scrollHeight-4,b=document.body.classList;if(y<60||y<lastY-6||end)b.remove('fabhide');else if(y>lastY+6)b.add('fabhide');lastY=y},{passive:true})}
+
 
 /* sheets */
 const bg=$('#sheetBg'),sh=$('#sheet');let sheetPen=null,formType='egg',lastFocus=null;
