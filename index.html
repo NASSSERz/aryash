@@ -316,8 +316,8 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_VER='1.6.0'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
-const APP_V=37; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
+const APP_VER='1.6.1'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
+const APP_V=38; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)(?:-(\d+))?$/.exec(p);return m?[m[1],+m[2],+(m[3]||0)]:[p,0,0]};
@@ -487,7 +487,7 @@ function vHome(){
  <div class="sec kpis home4">
   <div class="card kpi hero"><div class="l">الأزواج</div><div class="v num">${fmt(pairs)}</div><div class="d">في ${fmt(A.filter(i=>i.pairs).length)} ${hasCages()?'عشة ومحكر':'عشة'}</div></div>
   <div class="card kpi"><div class="l">الطيور الكبار</div><div class="v num">${fmt(birds)}</div><div class="d">+ <b class="num" style="color:var(--pri)">${fmt(chicks)}</b> فرخ</div></div>
-  <div class="card kpi"><div class="l">بيض في الحضانة</div><div class="v num" style="color:var(--vio)">${fmt(eggs)}</div><div class="d">${up.length?'أقرب فقس '+esc(rel(up[0].due)):'لا يوجد'}</div></div>
+  <div class="card kpi"><div class="l">بيض في الحضانة</div><div class="v num" style="color:var(--vio)">${fmt(eggs)}</div><div class="d">${(()=>{const n=A.flatMap(i=>i.eggs).sort((a,b)=>a.due<b.due?-1:1)[0];return n?'أقرب فقس '+esc(rel(n.due))+' · '+esc(fd(n.due)):'لا يوجد'})()}</div></div>
   <a class="card kpi wk" href="#pens" style="color:inherit;text-decoration:none"><div class="l">الفروخ</div><div class="v num" style="color:var(--pri)">${fmt(all().reduce((t,i)=>t+i.chicks,0))}</div><div class="d">غير مسحوبة</div></a><a class="card kpi own" href="#money" style="color:inherit;text-decoration:none"><div class="l">صافي ${MN[new Date().getMonth()]}</div><div class="v num" style="color:${net<0?'var(--bad)':'var(--pri)'}">${fmt(net)}</div><div class="d">ريال</div></a>
  </div>
  <div class="sec"><div class="sh"><h2>السحب</h2><span class="chip ${np&&np.k===0?'warn':''}">${!np?'حدّد أيام السحب من الإعدادات':np.k===0?'اليوم يوم سحب':np.k===1?'بكرة ('+dn+')':'القادم: '+dn}</span></div>
