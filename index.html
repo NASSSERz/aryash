@@ -141,8 +141,10 @@ h3{font-size:15px;margin:0;font-weight:700}
 .chips .chip{flex:none;min-height:36px;padding:0 14px;font-size:14px;cursor:pointer}
 .chips .chip.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
-.cage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;padding:6px 4px;border:1.5px solid;border-radius:12px;cursor:pointer;font:inherit;color:var(--ink);text-align:center}
-.cage b{font-size:15px}.cage span{font-size:10.5px;font-weight:700;line-height:1.2}
+.cage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;padding:6px 4px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;font:inherit;color:var(--ink);text-align:center;box-shadow:0 1px 2px #0000000d}
+.cage b{font-size:16px;font-weight:800;line-height:1}.cage span{display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:var(--mute);line-height:1.1;white-space:nowrap}
+.cage i{width:7px;height:7px;border-radius:50%;background:var(--sc);flex:none}
+.cage.hot{background:color-mix(in srgb,var(--sc) 8%,var(--card));border-color:color-mix(in srgb,var(--sc) 35%,var(--line))}.cage.hot span{color:var(--sc)}
 .pk{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.pk button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:inherit;font-weight:700;color:var(--mute);cursor:pointer;padding:6px}.pk button.on{border-color:var(--pri);color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri);background:color-mix(in srgb,var(--pri) 9%,var(--card))}
 .rbtn{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:start;cursor:pointer;flex:1;min-width:0;display:block;border-radius:8px}
 .upd{position:fixed;inset-inline:12px;top:calc(env(safe-area-inset-top) + 70px);z-index:40;margin:auto;max-width:440px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--pri);color:var(--pri-ink);border-radius:14px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px #0004;font-weight:600;font-size:14px}
@@ -187,7 +189,7 @@ body[data-role=worker] .own,body:not([data-role=worker]) .wk{display:none!import
 .daybody{margin-top:0!important;border-top-left-radius:0!important;border-top-right-radius:0!important}
 .ptile{display:flex;flex-direction:column;gap:4px;padding:10px 10px 9px;border:1px solid var(--line);border-inline-start:4px solid var(--line);border-radius:14px;background:var(--card);font:inherit;color:var(--ink);text-align:start;cursor:pointer;min-height:92px}
 .ptile .h{display:flex;align-items:center;justify-content:space-between;gap:4px}.ptile .h b{font-size:15px;font-weight:800}
-.ptile .h small{font-size:10.5px;color:var(--mute);font-weight:700}
+.ptile .h small{font-size:10.5px;color:var(--mute);font-weight:700;white-space:nowrap}
 .ptile .v{font-size:22px;font-weight:800;line-height:1.1}.ptile .v small{font-size:12px;font-weight:600;color:var(--mute);margin-inline-start:3px}
 .ptile .s{font-size:11.5px;font-weight:700;line-height:1.25;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -314,8 +316,8 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_VER='1.5.0'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
-const APP_V=34; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
+const APP_VER='1.5.1'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
+const APP_V=35; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)(?:-(\d+))?$/.exec(p);return m?[m[1],+m[2],+(m[3]||0)]:[p,0,0]};
@@ -417,6 +419,9 @@ function penStatus(i){
  if(i.eggs.length)return {n:'بيض',c:'var(--vio)',bg:'color-mix(in srgb,var(--vio) 10%,var(--card))'};
  if(!i.pairs)return {n:'فاضي',c:'var(--mute)',bg:'var(--card2)'};
  return {n:'',c:'var(--line)',bg:''}}
+function cageTag(i){const st=cageStatus(i),late=i.eggs.some(e=>e.late);return {st,t:i.ready?fmt(i.ready)+' جاهز':i.chicks?fmt(i.chicks)+' فرخ':late?'بيض متأخر':i.eggN?fmt(i.eggN)+' بيض':!i.pairs?'فاضي':st.k==='idle'?'متوقف':'زوج'}}
+function cageCell(c,label){const i=penInfo(c),{st,t}=cageTag(i),hot=st.k&&st.k!=='pair';
+ return `<button class="cage pen-go${hot?' hot':''}" data-p="${c}" style="--sc:${st.k==='pair'?'var(--mute)':st.c}"><b dir="ltr">${esc(label)}</b><span><i></i>${esc(t)}</span></button>`}
 function cageStatus(i){
  if(i.ready)return {k:'ready',n:'جاهز للسحب',c:'var(--warn)',bg:'color-mix(in srgb,var(--warn) 16%,var(--card))'};
  if(i.soon){const h=i.r.filter(x=>x.type==='hatch').reduce((m,x)=>x.date>m?x.date:m,'');return {k:'chicks',n:'فروخ'+(h?' · '+(-daysTo(h))+' يوم':''),c:'var(--pri)',bg:'color-mix(in srgb,var(--pri) 14%,var(--card))'}}
@@ -509,8 +514,8 @@ function vPens(){
  <div class="sum">${AP.length?`<span><b class="num">${fmt(AP.length)}</b> عشة</span>`:''}${AC.length+A.reduce((a,i)=>a+(i.kids?i.kids.length:0),0)?`<span><b class="num">${fmt(AC.length+A.reduce((a,i)=>a+(i.kids?i.kids.length:0),0))}</b> محكر</span>`:''}<span><b class="num">${fmt(tp)}</b> زوج</span><span><b class="num">${fmt(tb)}</b> طير</span>${tc?`<span><b class="num" style="color:var(--pri)">${fmt(tc)}</b> فرخ</span>`:''}${penGrp&&GR.length>1?`<button class="link own" data-delgrp="${penGrp}" style="margin-inline-start:auto;color:var(--bad);padding:0">حذف المجموعة ${penGrp}</button>`:''}</div>
  ${AP.length?`<div class="pgrid">${AP.map(i=>{const st=penStatus(i),k=i.kids?i.kids.length:0,sub=[i.chicks?fmt(i.chicks)+' فرخ':'',i.eggN?fmt(i.eggN)+' بيضة':''].filter(Boolean).join(' · ')||fmt(i.birds)+' طير';
   const op=k&&penOpen===i.p;
-  return `<button class="ptile ${k?'pen-x':'pen-go'}${op?' open':''}" data-p="${i.p}" style="${st.bg?'background:'+st.bg+';':''}border-inline-start-color:${st.c}"><span class="h"><b dir="ltr">${i.p}</b>${k?`<small class="k">${fmt(k)} محكر<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></small>`:''}</span><span class="v num">${fmt(i.pairs)}<small>زوج</small></span><span class="s" style="${st.n?'color:'+st.c:''}">${st.n==='جاهز للسحب'?fmt(i.ready)+' جاهز للسحب':st.n==='فروخ'?fmt(i.chicks)+' فرخ':st.n==='بيض'?fmt(i.eggN)+' بيضة':st.n?esc(st.n):sub}</span></button>${op?`<div class="pkids"><div class="pkt"><span>محاكر ${i.p}</span><button class="link pen-go" data-p="${i.p}" style="padding:0">فتح العشة ›</button></div><div class="cgrid">${i.kids.map((c,n)=>{const cs=cageStatus(i.kidInfo[n]);return `<button class="cage pen-go" data-p="${c}" style="background:${cs.bg};border-color:${cs.c}"><b dir="ltr">${c.slice(i.p.length+1)}</b><span style="color:${cs.c}">${esc(cs.n)}</span></button>`}).join('')}</div></div>`:''}`}).join('')}</div>`:''}
- ${groupsOf(AC.map(i=>i.p)).map(g=>{const its=AC.filter(i=>penGroup(i.p)===g.k).sort((a,b)=>penCmp(a.p,b.p));return `<div class="sh" style="margin-top:16px"><h3>محاكر ${g.k} <span class="chip">${fmt(its.length)}</span></h3></div><div class="cgrid">${its.map(i=>{const st=cageStatus(i);return `<button class="cage pen-go" data-p="${i.p}" style="background:${st.bg};border-color:${st.c}" title="${esc(st.n)}"><b dir="ltr">${i.p}</b><span style="color:${st.c}">${esc(st.n)}</span></button>`}).join('')}</div>`}).join('')}
+  return `<button class="ptile ${k?'pen-x':'pen-go'}${op?' open':''}" data-p="${i.p}" style="${st.bg?'background:'+st.bg+';':''}border-inline-start-color:${st.c}"><span class="h"><b dir="ltr">${i.p}</b>${k?`<small class="k">${fmt(k)} محكر<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></small>`:''}</span><span class="v num">${fmt(i.pairs)}<small>زوج</small></span><span class="s" style="${st.n?'color:'+st.c:''}">${st.n==='جاهز للسحب'?fmt(i.ready)+' جاهز للسحب':st.n==='فروخ'?fmt(i.chicks)+' فرخ':st.n==='بيض'?fmt(i.eggN)+' بيضة':st.n?esc(st.n):sub}</span></button>${op?`<div class="pkids"><div class="pkt"><span>محاكر ${i.p}</span><button class="link pen-go" data-p="${i.p}" style="padding:0">فتح العشة ›</button></div><div class="cgrid">${i.kids.map((c,n)=>{const cs=cageStatus(i.kidInfo[n]);return `${cageCell(c,(c.slice(i.p.length+1)))}`}).join('')}</div></div>`:''}`}).join('')}</div>`:''}
+ ${groupsOf(AC.map(i=>i.p)).map(g=>{const its=AC.filter(i=>penGroup(i.p)===g.k).sort((a,b)=>penCmp(a.p,b.p));return `<div class="sh" style="margin-top:16px"><h3>محاكر ${g.k} <span class="chip">${fmt(its.length)}</span></h3></div><div class="cgrid">${its.map(i=>{const st=cageStatus(i);return `${cageCell(i.p,(i.p))}`}).join('')}</div>`}).join('')}
  ${!A.length?'<div class="card empty">ما فيه نتائج</div>':''}
  ${A.length?`<div class="legend" style="flex-wrap:wrap;padding:10px 2px 0"><span><i style="background:var(--mute)"></i>فاضي</span>${AC.length?'<span><i style="background:var(--ink)"></i>زوج</span>':''}<span><i style="background:var(--vio)"></i>بيض</span><span><i style="background:var(--pri)"></i>فروخ</span><span><i style="background:var(--warn)"></i>جاهز للسحب</span><span><i style="background:var(--bad)"></i>متأخر / متوقف</span></div>`:''}`;
  $('#penSort').value=penSort;
@@ -607,7 +612,7 @@ function penSheet(p,keep){sheetPen=p;const i=penInfo(p);
  <div class="card kpi"><div class="l">الفروخ</div><div class="v num" style="color:var(--pri)">${fmt(i.chicks)}</div><div class="d">${i.ready?fmt(i.ready)+' جاهز للسحب':''}</div></div>
  <div class="card kpi"><div class="l">الفقس القادم</div><div class="v" style="font-size:18px">${i.eggs[0]?esc(fd(i.eggs[0].due)):'—'}</div><div class="d">${i.eggs[0]?fmt(i.eggN)+' بيضة':''}</div></div>
  <div class="card kpi"><div class="l">التطعيم القادم</div><div class="v" style="font-size:18px">${i.vac?esc(fd(i.vac)):'—'}</div><div class="d">${i.vac?esc(rel(i.vac)):''}</div></div></div>
- ${i.kids?`<div class="sh"><h3>المحاكر <span class="chip">${fmt(i.kids.length)}</span></h3></div><div class="cgrid" style="margin-bottom:14px">${i.kids.map((c,k)=>{const st=cageStatus(i.kidInfo[k]);return `<button class="cage pen-go" data-p="${c}" style="background:${st.bg};border-color:${st.c}"><b dir="ltr">${c.slice(p.length+1)}</b><span style="color:${st.c}">${esc(st.n)}</span></button>`}).join('')}</div>`:''}
+ ${i.kids?`<div class="sh"><h3>المحاكر <span class="chip">${fmt(i.kids.length)}</span></h3></div><div class="cgrid" style="margin-bottom:14px">${i.kids.map((c,k)=>{const st=cageStatus(i.kidInfo[k]);return `${cageCell(c,(c.slice(p.length+1)))}`}).join('')}</div>`:''}
  <div class="qa">${['pull','egg','hatch','death','vaccine','sale'].map(t=>`<button data-quick="${t}">${ico(t)}${T[t].n}</button>`).join('')}</div>
  <h3 style="margin:0 4px 4px">السجل</h3>${grouped(i.r,!!i.kids,'pen:'+p)}`;
  if(keep&&bg.classList.contains('on')&&sh.querySelector('.qa')){const st=sh.scrollTop;sh.innerHTML='<div class="grab"></div>'+html;sh.scrollTop=st}else openSheet(html)}
