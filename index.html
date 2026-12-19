@@ -282,7 +282,7 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_V=24;
+const APP_V=25;
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)$/.exec(p);return m?[m[1],+m[2]]:[p,0]};
@@ -542,10 +542,11 @@ function penOpts(){const sel=$('#fPen');if(!sel)return;const cur=sel.value,bulk=
  const extra=editRec&&editRec.pen!=='عام'&&!PENS.includes(editRec.pen)?`<option>${esc(editRec.pen)}</option>`:'';
  sel.innerHTML=(bulk?`<optgroup label="تسجيل للجميع"><option value="*">الكل (${fmt(PENS.length)} ${U})</option>${G.length>1?G.map(g=>`<option value="*:${g.k}">كل ${KINDS[g.k]==='cage'?'محاكر':'حظائر'} ${g.k} (${fmt(g.pens.length)})</option>`).join(''):''}</optgroup><optgroup label="وحدة">`:'')+PENS.map(p=>`<option>${p}</option>`).join('')+'<option value="عام">عام</option>'+extra+(bulk?'</optgroup>':'');
  if([...sel.options].some(o=>o.value===cur))sel.value=cur;else sel.value=formPen&&PENS.includes(formPen)?formPen:(formType==='expense'?'عام':PENS[0]);bulkHint()}
+const bulkTargets=v=>{const all=v==='*'?PENS.slice():PENS.filter(p=>penGroup(p)===v.slice(2));const occ=all.filter(p=>penInfo(p).pairs>0);return {all,occ,tg:occ.length?occ:all}};
 function bulkHint(){const sel=$('#fPen'),h=$('#bulkHint');if(!sel||!h)return;const v=sel.value;
  if(!v.startsWith('*')){h.style.display='none';return}
- const n=v==='*'?PENS.length:PENS.filter(p=>penGroup(p)===v.slice(2)).length;h.style.display='';
- h.textContent=formType==='expense'?'المبلغ بيتقسم بالتساوي على '+fmt(n)+'، وكل وحدة يصير لها سجل بحصتها.':'بينسجل التطعيم لكل وحدة ('+fmt(n)+') في سجلها.'}
+ const b=bulkTargets(v),n=b.tg.length,skip=b.all.length-n;h.style.display='';
+ h.textContent=(formType==='expense'?'المبلغ بيتقسم بالتساوي على '+fmt(n)+' وحدة فيها أزواج، وكل وحدة يصير لها سجل بحصتها.':'بينسجل التطعيم لـ '+fmt(n)+' وحدة فيها أزواج، كل وحدة في سجلها.')+(skip?' (الفاضية '+fmt(skip)+' ما تنحسب)':'')}
 let formPen=null;
 function formSheet(pen,type,rec){sheetPen=null;formPen=pen||null;editRec=rec||null;formType=(rec&&rec.type)||type||formType;
  openSheet(`<div class="shd"><h2>${rec?'تعديل السجل':'تسجيل جديد'}</h2>${X}</div><form id="form" novalidate>
@@ -583,7 +584,7 @@ async function save(e){e.preventDefault();
   for(const k in ed)if(!known.has(k))r[k]=ed[k];r.ts=ed.ts||r.ts;r.editedAt=Date.now()}
  if(!ed&&r.pen.startsWith('*')){
   if(!BULK_T.includes(formType)){btn.disabled=false;$('#err').textContent='اختر حظيرة وحدة';return}
-  const tg=r.pen==='*'?PENS.slice():PENS.filter(p=>penGroup(p)===r.pen.slice(2));if(!tg.length){btn.disabled=false;$('#err').textContent='ما فيه وحدات في هالاختيار';return}
+  const tg=bulkTargets(r.pen).tg;if(!tg.length){btn.disabled=false;$('#err').textContent='ما فيه وحدات في هالاختيار';return}
   const now=Date.now(),cents=Math.round((r.amount||0)*100),base=Math.floor(cents/tg.length);
   const docs=tg.map((p,k)=>{const o={...r,pen:p,ts:now,bulk:tg.length};if(formType==='expense')o.amount=(base+(k<cents-base*tg.length?1:0))/100;return {id:'b'+now.toString(36)+k.toString(36)+Math.random().toString(36).slice(2,5),o}});
   if(db){for(let j=0;j<docs.length;j+=400){const b=db.batch();docs.slice(j,j+400).forEach(d=>b.set(db.doc('records/'+d.id),d.o));b.commit().catch(err=>toast(why(err)))}}
@@ -808,8 +809,14 @@ async function checkUpdate(){if(updShown||!navigator.onLine)return;
    b.querySelector('button').onclick=()=>location.replace(location.pathname+'?v='+m[1]+location.hash);document.body.appendChild(b)}}catch(_){}}
 setTimeout(checkUpdate,3000);setInterval(checkUpdate,30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 function closeMenu(){const m=document.querySelector('.rmenu');if(m)m.remove()}
+async function delBulk(id){const rec=recs.find(x=>x.id===id);if(!rec)return;const all=recs.filter(x=>x.bulk&&x.ts===rec.ts&&x.type===rec.type);
+ if(!confirm('حذف الدفعة كاملة؟\n'+(T[rec.type]?.n||rec.type)+' مسجّل لـ '+all.length+' وحدة بتاريخ '+fd(rec.date)+'. ما ينرجع.'))return;
+ if(db){try{for(let j=0;j<all.length;j+=400){const b=db.batch();all.slice(j,j+400).forEach(x=>b.delete(db.doc('records/'+x.id)));await b.commit()}}catch(err){toast(why(err));return}}
+ else{const ids=new Set(all.map(x=>x.id));recs=recs.filter(x=>!ids.has(x.id));render()}
+ toast('تم حذف الدفعة ('+fmt(all.length)+')')}
 function openMenu(btn){closeMenu();menuAt=Date.now();const id=btn.dataset.more,m=document.createElement('div');m.className='rmenu';m.setAttribute('role','menu');
- m.innerHTML=`<button role="menuitem" data-edit="${esc(id)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>تعديل</button><button role="menuitem" class="danger" data-del="${esc(id)}"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>حذف</button>`;
+ const rec=recs.find(x=>x.id===id),bn=rec&&rec.bulk?recs.filter(x=>x.bulk&&x.ts===rec.ts&&x.type===rec.type).length:0;
+ m.innerHTML=`<button role="menuitem" data-edit="${esc(id)}"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>تعديل</button><button role="menuitem" class="danger" data-del="${esc(id)}"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>حذف</button>${bn>1?`<button role="menuitem" class="danger" data-delbulk="${esc(id)}"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/><path d="M3 4h18"/></svg>حذف الدفعة كاملة (${fmt(bn)})</button>`:''}`;
  document.body.appendChild(m);const r=btn.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
  let top=r.bottom+4;if(top+h>innerHeight-8)top=Math.max(8,r.top-h-4);
  m.style.top=top+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';m.querySelector('button').focus()}
@@ -835,6 +842,7 @@ document.addEventListener('click',e=>{
  const ty=t.closest('[data-type]');if(ty){formType=ty.dataset.type;sh.querySelectorAll('[data-type]').forEach(b=>b.classList.toggle('on',b===ty));if(formType==='expense'&&!editRec&&!$('#fPen').value.startsWith('*'))$('#fPen').value='عام';penOpts();drawFields();if(editRec)fillRec(editRec);return}
  const mo=t.closest('[data-more]');if(mo){openMenu(mo);return}
  const ed=t.closest('[data-edit]');if(ed){const x=recs.find(r=>r.id===ed.dataset.edit);if(x)formSheet(x.pen,x.type,x);return}
+ const db_=t.closest('[data-delbulk]');if(db_){delBulk(db_.dataset.delbulk);return}
  const d=t.closest('[data-del]');if(d){del(d.dataset.del);return}
  const lt=t.closest('[data-logt]');if(lt){logType=lt.dataset.logt;vLog();return}
  const ml=t.closest('[data-golog]');if(ml){logType='money';logPen='';if(location.hash==='#log')go('log');else location.hash='#log';return}
