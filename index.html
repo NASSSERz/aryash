@@ -49,7 +49,7 @@ body[data-skin=ariash] .top .nm,body[data-skin=sand] .top .nm,body[data-skin=sky
 .ib{width:40px;height:40px;border-radius:12px;border:0;background:#ffffff1f;color:inherit;display:grid;place-items:center;cursor:pointer}
 .ib svg,.nav svg,.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 main{padding:16px 16px calc(96px + env(safe-area-inset-bottom));max-width:1100px;width:100%;margin:0 auto}
-.nav{position:fixed;bottom:0;inset-inline:0;z-index:6;background:var(--bg);box-shadow:0 120px 0 var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.nav{position:fixed;bottom:calc(-1 * var(--vgap,0px));inset-inline:0;z-index:6;background:var(--bg);box-shadow:0 120px 0 var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
 .nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;color:var(--mute);text-decoration:none;font-size:11.5px;font-weight:600;min-height:56px}
 .nav a.on{color:var(--pri)}
 .nav a.on svg{stroke-width:2.2}
@@ -62,7 +62,7 @@ main{padding:16px 16px calc(96px + env(safe-area-inset-bottom));max-width:1100px
  main{padding:24px 28px 40px}
  .fab{bottom:28px!important}
 }
-.fab{position:fixed;inset-inline-start:16px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:7;width:52px;height:52px;padding:0;border-radius:50%;border:0;background:var(--pri);color:var(--pri-ink);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px color-mix(in srgb,var(--pri) 35%,transparent),0 1px 3px #0002;cursor:pointer;transition:transform .15s}
+.fab{position:fixed;inset-inline-start:16px;bottom:calc(74px + env(safe-area-inset-bottom) - var(--vgap,0px));z-index:7;width:52px;height:52px;padding:0;border-radius:50%;border:0;background:var(--pri);color:var(--pri-ink);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px color-mix(in srgb,var(--pri) 35%,transparent),0 1px 3px #0002;cursor:pointer;transition:transform .15s}
 .fab:active{transform:scale(.92)}
 .fab svg{width:24px;height:24px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round}
 body[data-view=settings] .fab,body[data-view=money] .fab,body[data-view=pens] .fab{display:none}
@@ -335,8 +335,8 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_VER='1.7.1'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
-const APP_V=42; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
+const APP_VER='1.7.2'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
+const APP_V=43; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)(?:-(\d+))?$/.exec(p);return m?[m[1],+m[2],+(m[3]||0)]:[p,0,0]};
@@ -621,6 +621,11 @@ window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 const bg=$('#sheetBg'),sh=$('#sheet');let sheetPen=null,formType='egg',lastFocus=null;
 const X='<button class="x" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
 let lockY=null;
+/* آيفون: في وضع التطبيق (من الشاشة الرئيسية) أحياناً تطلع مساحة فاضية تحت الشريط — نعوّضها */
+function fixGap(){const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let g=0;
+ if(sa){const H=Math.max(screen.height,screen.width)===Math.max(innerHeight,innerWidth)?0:(innerWidth<innerHeight?screen.height:screen.width)-innerHeight;if(g=Math.max(0,Math.min(140,H)),g<4)g=0}
+ document.documentElement.style.setProperty('--vgap',g+'px')}
+fixGap();addEventListener('resize',fixGap);addEventListener('orientationchange',()=>setTimeout(fixGap,300));addEventListener('pageshow',fixGap);document.addEventListener('visibilitychange',()=>setTimeout(fixGap,100));addEventListener('scroll',()=>{clearTimeout(fixGap.t);fixGap.t=setTimeout(fixGap,120)},{passive:true});
 const PAGED=()=>matchMedia('(max-width:699px)').matches;
 function lockScroll(){if(lockY!==null)return;lockY=window.scrollY;
  if(PAGED()){document.body.classList.add('paged');window.scrollTo(0,0);return}
