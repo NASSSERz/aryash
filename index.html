@@ -158,7 +158,15 @@ h3{font-size:15px;margin:0;font-weight:700}
 .pen-row .tags{display:flex;gap:4px;flex-wrap:wrap}
 .chev{color:var(--mute);width:18px;height:18px}
 @media(max-width:600px){.pens-head,.pen-row{grid-template-columns:54px repeat(4,minmax(0,1fr)) 16px}.pen-row .tags{grid-column:2/6;grid-row:2}.pens-head .tg{display:none}}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;grid-auto-flow:row dense}
+.ptile.open{outline:2px solid var(--pri);outline-offset:1px}
+.ptile .h small.k{display:inline-flex;align-items:center;gap:2px}.ptile .h small.k svg{width:12px;height:12px;transition:transform .2s}.ptile.open .h small.k svg{transform:rotate(180deg)}
+.pkids{grid-column:1/-1;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px}
+.pkids .pkt{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-weight:700;font-size:14px}
+.dayb{display:flex;align-items:center;gap:8px;width:100%;border:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0 0;font:inherit;color:var(--ink);cursor:pointer;text-align:start}
+.dayb .t{flex:1;font-weight:700;font-size:14.5px}.dayb .c{font-size:12px;color:var(--mute);font-weight:600}
+.dayb svg{width:18px;height:18px;color:var(--mute);transition:transform .2s}.dayb.on svg{transform:rotate(180deg)}.dayb.on{border-radius:12px 12px 0 0;border-bottom-color:transparent}
+.daybody{margin-top:0!important;border-top-left-radius:0!important;border-top-right-radius:0!important}
 .ptile{display:flex;flex-direction:column;gap:4px;padding:10px 10px 9px;border:1px solid var(--line);border-inline-start:4px solid var(--line);border-radius:14px;background:var(--card);font:inherit;color:var(--ink);text-align:start;cursor:pointer;min-height:92px}
 .ptile .h{display:flex;align-items:center;justify-content:space-between;gap:4px}.ptile .h b{font-size:15px;font-weight:800}
 .ptile .h small{font-size:10.5px;color:var(--mute);font-weight:700}
@@ -288,8 +296,8 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_VER='1.1.1'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
-const APP_V=29; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
+const APP_VER='1.2.0'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
+const APP_V=30; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)(?:-(\d+))?$/.exec(p);return m?[m[1],+m[2],+(m[3]||0)]:[p,0,0]};
@@ -423,8 +431,14 @@ function recRow(x,showPen){
  ${x.amount?`<div class="num" style="font-weight:700;color:${x.type==='sale'||x.type==='pull'?'var(--pri)':'var(--ink)'}">${x.type==='sale'||x.type==='pull'?'+':'−'}${esc(fmt(x.amount))}</div>`:''}
  <button class="del more" data-more="${esc(x.id)}" aria-label="خيارات" aria-haspopup="menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.6" fill="currentColor" stroke="none"/></svg></button></div>`}
 const sorted=rs=>[...rs].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0));
-function grouped(rs,showPen){
+let openDays=null;
+function grouped(rs,showPen,fold){
  if(!rs.length)return '<div class="card empty">لا توجد سجلات</div>';
+ if(fold){const S=sorted(rs),days=[];S.forEach(x=>{const l=days[days.length-1];if(l&&l.d===x.date)l.r.push(x);else days.push({d:x.date,r:[x]})});
+  if(!openDays)openDays=new Set([days[0].d]);
+  const ch='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>';
+  return days.map(g=>{const on=openDays.has(g.d),lb=rel(g.d)==='اليوم'||rel(g.d)==='أمس'?rel(g.d)+' · '+fd(g.d):fd(g.d)+' '+parse(g.d).getFullYear();
+   return `<button class="dayb${on?' on':''}" data-day="${g.d}" aria-expanded="${on}"><span class="t">${esc(lb)}</span><span class="c">${fmt(g.r.length)} عملية</span>${ch}</button><div class="card rows daybody"${on?'':' hidden'}>${g.r.map(x=>recRow(x,showPen)).join('')}</div>`}).join('')}
  let out='',cur='';
  for(const x of sorted(rs)){if(x.date!==cur){if(cur)out+='</div>';cur=x.date;out+=`<div class="day">${esc(rel(x.date)==='اليوم'||rel(x.date)==='أمس'?rel(x.date)+' · '+fd(x.date):fd(x.date)+' '+parse(x.date).getFullYear())}</div><div class="card rows">`}out+=recRow(x,showPen)}
  return out+'</div>'}
@@ -455,6 +469,7 @@ function vHome(){
  <div class="sec"><div class="sh"><h2>يحتاج متابعة</h2><span class="chip">تطعيم خلال أسبوع · فقس خلال ١٤ يوم</span></div>
  <div class="card rows">${todo.length?todo.slice(0,10).map(x=>x.html).join(''):'<div class="empty">ما فيه شي مستحق 👌</div>'}</div></div>`;
 }
+let penOpen='';
 function vPens(){
  let A=all();const q=penQ.trim().toUpperCase();
  const GR=groupsOf(TOP());if(penGrp&&!GR.some(g=>g.k===penGrp))penGrp='';
@@ -471,7 +486,8 @@ function vPens(){
   ${GR.length>1?`<div class="seg" role="group" aria-label="المجموعة" style="margin-bottom:12px;width:max-content;max-width:100%;overflow-x:auto"><button data-grp="" class="${penGrp?'':'on'}">الكل</button>${GR.map(g=>`<button data-grp="${g.k}" class="${penGrp===g.k?'on':''}" dir="ltr">${g.k} · ${g.pens.length}</button>`).join('')}</div>`:''}
  <div class="sum">${AP.length?`<span><b class="num">${fmt(AP.length)}</b> عشة</span>`:''}${AC.length+A.reduce((a,i)=>a+(i.kids?i.kids.length:0),0)?`<span><b class="num">${fmt(AC.length+A.reduce((a,i)=>a+(i.kids?i.kids.length:0),0))}</b> محكر</span>`:''}<span><b class="num">${fmt(tp)}</b> زوج</span><span><b class="num">${fmt(tb)}</b> طير</span>${tc?`<span><b class="num" style="color:var(--pri)">${fmt(tc)}</b> فرخ</span>`:''}${penGrp&&GR.length>1?`<button class="link" data-delgrp="${penGrp}" style="margin-inline-start:auto;color:var(--bad);padding:0">حذف المجموعة ${penGrp}</button>`:''}</div>
  ${AP.length?`<div class="pgrid">${AP.map(i=>{const st=penStatus(i),k=i.kids?i.kids.length:0,sub=[i.chicks?fmt(i.chicks)+' فرخ':'',i.eggN?fmt(i.eggN)+' بيضة':''].filter(Boolean).join(' · ')||fmt(i.birds)+' طير';
-  return `<button class="ptile pen-go" data-p="${i.p}" style="${st.bg?'background:'+st.bg+';':''}border-inline-start-color:${st.c}"><span class="h"><b dir="ltr">${i.p}</b>${k?`<small>${fmt(k)} محكر</small>`:''}</span><span class="v num">${fmt(i.pairs)}<small>زوج</small></span><span class="s" style="${st.n?'color:'+st.c:''}">${st.n==='جاهز للسحب'?fmt(i.ready)+' جاهز للسحب':st.n==='فروخ'?fmt(i.chicks)+' فرخ':st.n==='بيض'?fmt(i.eggN)+' بيضة':st.n?esc(st.n):sub}</span></button>`}).join('')}</div>`:''}
+  const op=k&&penOpen===i.p;
+  return `<button class="ptile ${k?'pen-x':'pen-go'}${op?' open':''}" data-p="${i.p}" style="${st.bg?'background:'+st.bg+';':''}border-inline-start-color:${st.c}"><span class="h"><b dir="ltr">${i.p}</b>${k?`<small class="k">${fmt(k)} محكر<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></small>`:''}</span><span class="v num">${fmt(i.pairs)}<small>زوج</small></span><span class="s" style="${st.n?'color:'+st.c:''}">${st.n==='جاهز للسحب'?fmt(i.ready)+' جاهز للسحب':st.n==='فروخ'?fmt(i.chicks)+' فرخ':st.n==='بيض'?fmt(i.eggN)+' بيضة':st.n?esc(st.n):sub}</span></button>${op?`<div class="pkids"><div class="pkt"><span>محاكر ${i.p}</span><button class="link pen-go" data-p="${i.p}" style="padding:0">فتح العشة ›</button></div><div class="cgrid">${i.kids.map((c,n)=>{const cs=cageStatus(i.kidInfo[n]);return `<button class="cage pen-go" data-p="${c}" style="background:${cs.bg};border-color:${cs.c}"><b dir="ltr">${c.slice(i.p.length+1)}</b><span style="color:${cs.c}">${esc(cs.n)}</span></button>`}).join('')}</div></div>`:''}`}).join('')}</div>`:''}
  ${groupsOf(AC.map(i=>i.p)).map(g=>{const its=AC.filter(i=>penGroup(i.p)===g.k).sort((a,b)=>penCmp(a.p,b.p));return `<div class="sh" style="margin-top:16px"><h3>محاكر ${g.k} <span class="chip">${fmt(its.length)}</span></h3></div><div class="cgrid">${its.map(i=>{const st=cageStatus(i);return `<button class="cage pen-go" data-p="${i.p}" style="background:${st.bg};border-color:${st.c}" title="${esc(st.n)}"><b dir="ltr">${i.p}</b><span style="color:${st.c}">${esc(st.n)}</span></button>`}).join('')}</div>`}).join('')}
  ${!A.length?'<div class="card empty">ما فيه نتائج</div>':''}
  ${A.length?`<div class="legend" style="flex-wrap:wrap;padding:10px 2px 0"><span><i style="background:var(--mute)"></i>فاضي</span>${AC.length?'<span><i style="background:var(--ink)"></i>زوج</span>':''}<span><i style="background:var(--vio)"></i>بيض</span><span><i style="background:var(--pri)"></i>فروخ</span><span><i style="background:var(--warn)"></i>جاهز للسحب</span><span><i style="background:var(--bad)"></i>متأخر / متوقف</span></div>`:''}`;
@@ -486,7 +502,7 @@ function vLog(){
  $('#v-log').innerHTML=`<div class="sh"><h2>السجل</h2><button class="link" id="csv">نسخ CSV</button></div>
  <div class="chips" role="group" aria-label="النوع">${LOGF.map(([k,n])=>`<button class="chip${logType===k?' on':''}" data-logt="${k}" aria-pressed="${logType===k}">${n}</button>`).join('')}</div>
  <div class="tools"><select class="sel" id="logPen" aria-label="العشة"><option value="">كل العشش</option>${TOP().map(p=>`<option>${p}</option>`).join('')}<option>عام</option></select></div>
- <div class="sum"><span><b class="num">${fmt(rs.length)}</b> سجل</span>${hidden?`<span style="color:var(--mute)">· الأعداد الأولية مخفية (${fmt(hidden)})</span>`:''}</div>${grouped(rs,true)}`;
+ <div class="sum"><span><b class="num">${fmt(rs.length)}</b> سجل</span>${hidden?`<span style="color:var(--mute)">· الأعداد الأولية مخفية (${fmt(hidden)})</span>`:''}</div>${grouped(rs,true,true)}`;
  $('#logPen').value=logPen;
 }
 function vMoney(){
@@ -880,6 +896,8 @@ document.addEventListener('click',e=>{
  const t=e.target;if(!t.closest('[data-more]'))closeMenu();
  if(t.closest('[data-close]')||t===bg){closeSheet();return}
  const pg=t.closest('.pen-go');if(pg){penSheet(pg.dataset.p);return}
+ const px=t.closest('.pen-x');if(px){penOpen=penOpen===px.dataset.p?'':px.dataset.p;const y=scrollY;vPens();scrollTo(0,y);return}
+ const dyb=t.closest('.dayb');if(dyb){const d=dyb.dataset.day,on=!dyb.classList.contains('on');on?openDays.add(d):openDays.delete(d);dyb.classList.toggle('on',on);dyb.setAttribute('aria-expanded',on);dyb.nextElementSibling.hidden=!on;return}
  const q=t.closest('[data-quick]');if(q){formSheet(sheetPen,q.dataset.quick);return}
  const ty=t.closest('[data-type]');if(ty){formType=ty.dataset.type;sh.querySelectorAll('[data-type]').forEach(b=>b.classList.toggle('on',b===ty));if(formType==='expense'&&!editRec&&!$('#fPen').value.startsWith('*'))$('#fPen').value='عام';penOpts();drawFields();if(editRec)fillRec(editRec);return}
  const mo=t.closest('[data-more]');if(mo){openMenu(mo);return}
