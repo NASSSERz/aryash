@@ -340,8 +340,8 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_VER='2.1.0'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
-const APP_V=53; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
+const APP_VER='2.1.1'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
+const APP_V=54; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)(?:-(\d+))?$/.exec(p);return m?[m[1],+m[2],+(m[3]||0)]:[p,0,0]};
@@ -593,7 +593,7 @@ function vSettings(){
  const cur=document.body.dataset.skin;
  const doc=(f,t,d)=>`<button class="row" data-print="${f}" style="color:inherit;width:100%;border:0;background:none;text-align:start;cursor:pointer"><span class="pill" style="background:var(--card2)"><svg class="ico" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><div class="grow"><div class="t">${t}</div><div class="s">${d}</div></div><span class="link">طباعة / PDF</span></button>`;
  $('#v-settings').innerHTML=`<div class="sec"><h2>أوراق العمال</h2><div class="card rows">${doc('daily','ورقة المتابعة اليومية','A4 عرضي · بيض، فقس، نفوق، بيع، تطعيم')}${doc('pull','ورقة السحب','A4 طولي · '+(cfg.pullDays.length?'أيام السحب: '+[...cfg.pullDays].sort((a,b)=>a-b).map(d=>DAYS3[d][0]).join('، '):'ما فيه أيام سحب محددة'))}</div><p class="s" style="color:var(--mute);font-size:13px;margin:8px 4px 0">تطلع لك شاشة الطباعة: اطبعها مباشرة، أو اضغط زر المشاركة فيها عشان تحفظها PDF أو ترسلها للعامل بالواتساب.</p></div>
- <div class="sec"><h2>المظهر</h2><div class="card mode">${[['auto','تلقائي','حسب الجوال'],['light','فاتح',''],['dark','داكن','']].map(([k,n])=>`<button data-mode="${k}" class="${(document.documentElement.dataset.mode||'auto')===k?'on':''}"><div class="pv" style="${k==='dark'?'background:#15191d':k==='light'?'background:#6f7a84':'background:linear-gradient(90deg,#6f7a84 50%,#15191d 50%)'}"><i></i><b><span style="background:${k==='dark'?'#262b31':'#cfd6dc'}"></span><span style="background:#eef016"></span></b></div>${n}</button>`).join('')}</div></div>
+ <div class="sec"><h2>المظهر</h2><div class="card mode">${[['auto','تلقائي','حسب الجوال'],['light','فاتح',''],['dark','داكن','']].map(([k,n])=>`<button data-mode="${k}" class="${(document.documentElement.dataset.mode||'auto')===k?'on':''}"><div class="pv" style="${k==='dark'?'background:#15191d':k==='light'?'background:#6f7a84':'background:linear-gradient(90deg,#6f7a84 50%,#15191d 50%)'}"><i></i><b><span style="background:${k==='dark'?'#262b31':'#cfd6dc'}"></span><span style="background:#a7e3b4"></span></b></div>${n}</button>`).join('')}</div></div>
  ${ISW()?'':`<div class="sec"><h2>العمال</h2><div class="card rows">
  ${TEAM.map(m=>`<div class="row"><span class="pill" style="background:var(--card2)">👷</span><div class="grow"><div class="t" dir="ltr" style="text-align:right">${esc(m)}</div><div class="s">يسجّل العشش بس · ما يحذف ولا يعدّل ولا يشوف المالية</div></div><button class="link" data-rmw="${esc(m)}" style="color:var(--bad)">إزالة</button></div>`).join('')}
  <form id="wForm" class="row" style="flex-wrap:wrap;gap:8px" novalidate><div class="grow" style="flex-basis:100%"><div class="t">إضافة عامل</div><div class="s">اكتب إيميله وكلمة مرور يدخل فيها (٦ خانات أو أكثر)، وعطه رابط التطبيق</div></div>
@@ -1120,7 +1120,7 @@ else{
 
 <style id="design">
 /* ===== تصميم أرياش 2.1: رمادي أزرق هادي، بطاقات فاتحة، أصفر للتمييز (على ذوق الصورة اللي أرسلها) ===== */
-:root{--bg:light-dark(#6f7a84,#15191d);--ink:#ffffff;--mute:light-dark(#e3e8ec,#9aa4ad);--line:light-dark(#8a949d,#2a3036);--card:light-dark(#cfd6dc,#262b31);--card2:light-dark(#c2cad1,#30363d);--pri:#eef016;--pri2:#f4f53a;--pri-ink:#1b1f24;--acc:#eef016;--bar:light-dark(#6f7a84,#15191d);--dark:light-dark(#2a2f36,#0b0d10);--good:light-dark(#3f7d2a,#9bdc6f)}
+:root{--bg:light-dark(#6f7a84,#15191d);--ink:#ffffff;--mute:light-dark(#e3e8ec,#9aa4ad);--line:light-dark(#8a949d,#2a3036);--card:light-dark(#cfd6dc,#262b31);--card2:light-dark(#c2cad1,#30363d);--pri:#a7e3b4;--pri2:#a7e3b4;--pri-ink:#14261a;--acc:#a7e3b4;--bar:light-dark(#6f7a84,#15191d);--dark:light-dark(#2a2f36,#0b0d10);--good:light-dark(#3f7d2a,#9bdc6f)}
 /* الأسطح الفاتحة: كلام غامق */
 .card,.ptile,.dayb,.qa button,.types button,.kp,.cage,.pkids,.f input,.f select,.search,.sel,.seg,.chips .chip,.login form,.mode button,.bcell,.rmenu,.x,.pk button,.kpi{--ink:light-dark(#1b1f24,#eef1f3);--mute:light-dark(#5b646d,#9aa4ad);--line:light-dark(#b8c1c9,#363d45);--card:light-dark(#cfd6dc,#262b31);--card2:light-dark(#c0c8cf,#30363d);--pri:light-dark(#2f6a1f,#b8e986);color:var(--ink)}
 body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;-webkit-font-smoothing:antialiased}
