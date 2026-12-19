@@ -120,3 +120,19 @@ def test_add_kids_by_count(app):
     app.click('#eBtn'); app.wait_for_timeout(800)
     lst = app.evaluate("()=>window.__store['settings/pens'].list")
     assert sorted(lst) == sorted(['A1', 'A2'] + [f'A1-{k}' for k in range(1, 6)])
+
+
+def test_pen_breed_and_desc(app):
+    """النوع والوصف ينحفظون للعشة ويطلعون في البطاقة"""
+    seed(app, {'settings/pens': {'list': ['A1', 'A2']}, 'records/x': {'pen': 'A2', 'type': 'pair', 'count': 30, 'date': '2026-12-01', 'note': '', 'ts': 1}})
+    go(app, 'pens')
+    app.click('.ptile[data-p=A2]'); app.wait_for_timeout(400)
+    app.click('.pdesc.add'); app.wait_for_timeout(400)
+    app.fill('#eBreed', 'هوملي')
+    app.fill('#eDesc', 'زاجل للسباقات')
+    app.click('#eBtn'); app.wait_for_timeout(800)
+    info = app.evaluate("()=>window.__store['settings/pens'].info")
+    assert info['A2'] == {'breed': 'هوملي', 'desc': 'زاجل للسباقات'}
+    assert 'زاجل للسباقات' in app.inner_text('#sheet')
+    app.keyboard.press('Escape'); app.wait_for_timeout(300)
+    assert 'هوملي' in app.inner_text('.ptile[data-p=A2]')

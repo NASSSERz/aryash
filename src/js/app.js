@@ -10,7 +10,7 @@ const leaves=()=>TOP().flatMap(p=>{const k=kidsOf(p);return k.length?k:[p]});
 const PEN_RE=/^[A-Z]{1,3}\d{1,3}(-\d{1,3})?$/;
 const penCmp=(a,b)=>{const x=penKey(a),y=penKey(b);return x[0]<y[0]?-1:x[0]>y[0]?1:(x[1]-y[1])||(x[2]-y[2])};
 const penGroup=p=>penKey(p)[0];
-let KINDS={};
+let KINDS={},INFO={}; /* INFO: وصف كل عشة/محكر {A2:{breed:'هوملي',desc:'...'}} محفوظ في settings/pens.info */
 const isCage=p=>isKid(p)||KINDS[penGroup(p)]==='cage';
 const hasCages=()=>PENS.some(isCage);
 const unitN=p=>isCage(p)?'محكر':'عشة';
@@ -191,20 +191,20 @@ function vPens(){
  let A=all();const q=penQ.trim().toUpperCase();
  const GR=groupsOf(TOP());if(penGrp&&!GR.some(g=>g.k===penGrp))penGrp='';
  if(penGrp)A=A.filter(i=>penGroup(i.p)===penGrp);
- if(q){const km=A.find(i=>i.kids&&i.kids.some(c=>c.includes(q))&&!i.p.includes(q));A=A.filter(i=>i.p.includes(q)||(i.kids&&i.kids.some(c=>c.includes(q))));if(km&&q.includes('-'))penOpen=km.p}
+ if(q){const km=A.find(i=>i.kids&&i.kids.some(c=>c.includes(q))&&!i.p.includes(q));const qb=penQ.trim();A=A.filter(i=>i.p.includes(q)||(i.kids&&i.kids.some(c=>c.includes(q)))||(INFO[i.p]&&INFO[i.p].breed&&INFO[i.p].breed.includes(qb)));if(km&&q.includes('-'))penOpen=km.p}
  const S={code:(a,b)=>penCmp(a.p,b.p),pairs:(a,b)=>b.pairs-a.pairs,birds:(a,b)=>b.birds-a.birds,hatch:(a,b)=>(a.eggs[0]?.due||'9')<(b.eggs[0]?.due||'9')?-1:1,ready:(a,b)=>b.ready-a.ready};
  A.sort(S[penSort]);const AP=A.filter(i=>!isCage(i.p)),AC=A.filter(i=>isCage(i.p));
  const tp=A.reduce((s,i)=>s+i.pairs,0),tb=A.reduce((s,i)=>s+i.birds,0),tc=A.reduce((s,i)=>s+i.chicks,0),mx=Math.max(1,...A.map(i=>i.pairs));
  const chev='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 6-6 6 6 6"/></svg>';
  $('#v-pens').innerHTML=`<div class="sh"><h2>${hasCages()?'العشش والمحاكر':'العشش'}</h2><button class="btn own" id="addPens" style="width:auto;height:40px;padding:0 16px;font-size:14px">+ إضافة</button></div>
- <div class="tools"><input class="search" id="penQ" placeholder="ابحث بالرمز… A12" value="${esc(penQ)}" inputmode="search">
+ <div class="tools"><input class="search" id="penQ" placeholder="ابحث بالرمز أو النوع" value="${esc(penQ)}" inputmode="search">
  <select class="sel" id="penSort" aria-label="ترتيب"><option value="code">الترتيب: الرمز</option><option value="pairs">الأكثر أزواجاً</option><option value="birds">الأكثر طيوراً</option><option value="hatch">الفقس الأقرب</option><option value="ready">الجاهز للسحب</option></select>
 </div>
   ${GR.length>1?`<div class="seg" role="group" aria-label="المجموعة" style="margin-bottom:12px;width:max-content;max-width:100%;overflow-x:auto"><button data-grp="" class="${penGrp?'':'on'}">الكل</button>${GR.map(g=>`<button data-grp="${g.k}" class="${penGrp===g.k?'on':''}" dir="ltr">${g.k} · ${g.pens.length}</button>`).join('')}</div>`:''}
  <div class="sum penb">${AP.length?`<span><b class="num">${fmt(AP.length)}</b> عشة</span>`:''}${AC.length+A.reduce((a,i)=>a+(i.kids?i.kids.length:0),0)?`<span><b class="num">${fmt(AC.length+A.reduce((a,i)=>a+(i.kids?i.kids.length:0),0))}</b> محكر</span>`:''}<span><b class="num">${fmt(tp)}</b> زوج</span><span><b class="num">${fmt(tb)}</b> طير</span>${tc?`<span><b class="num" style="color:var(--pri)">${fmt(tc)}</b> فرخ</span>`:''}${penGrp&&GR.length>1?`<button class="link own" data-delgrp="${penGrp}" style="margin-inline-start:auto;color:var(--bad);padding:0">حذف المجموعة ${penGrp}</button>`:''}</div>
  ${AP.length?`<div class="pgrid">${AP.map(i=>{const st=penStatus(i),k=i.kids?i.kids.length:0,sub=[i.chicks?fmt(i.chicks)+' فرخ':'',i.eggN?fmt(i.eggN)+' بيضة':''].filter(Boolean).join(' · ')||fmt(i.birds)+' طير';
   const op=k&&penOpen===i.p;
-  return `<button class="ptile ${k?'pen-x':'pen-go'}${op?' open':''}" data-p="${i.p}" style="${st.bg?'background:'+st.bg+';':''}--stc:${st.n?st.c:'transparent'}"><span class="h"><b dir="ltr">${i.p}</b>${k?`<small class="k">${fmt(k)} محكر<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></small>`:''}</span><span class="v num">${fmt(i.pairs)}<small>زوج</small></span><span class="s" style="${st.n?'color:'+st.c:''}">${st.n==='جاهز للسحب'?fmt(i.ready)+' جاهز للسحب':st.n==='فروخ'?fmt(i.chicks)+' فرخ':st.n==='بيض'?fmt(i.eggN)+' بيضة':st.n?esc(st.n):sub}</span>${(()=>{const x=[];if(i.chicks&&st.n!=='فروخ'&&st.n!=='جاهز للسحب')x.push(`<span class="s" style="color:var(--pri)">${fmt(i.chicks)} فرخ</span>`);if(i.eggN&&st.n!=='بيض')x.push(`<span class="s" style="color:var(--vio)">${fmt(i.eggN)} بيض</span>`);return x.join('')})()}</button>${op?`<div class="pkids"><div class="pkt"><span>محاكر ${i.p}</span><button class="link pen-go" data-p="${i.p}" style="padding:0">فتح العشة ›</button></div><div class="cgrid">${i.kids.map((c,n)=>{const cs=cageStatus(i.kidInfo[n]);return `${cageCell(c,(c.slice(i.p.length+1)))}`}).join('')}</div></div>`:''}`}).join('')}</div>`:''}
+  return `<button class="ptile ${k?'pen-x':'pen-go'}${op?' open':''}" data-p="${i.p}" style="${st.bg?'background:'+st.bg+';':''}--stc:${st.n?st.c:'transparent'}"><span class="h"><b dir="ltr">${i.p}</b>${k?`<small class="k">${fmt(k)} محكر<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></small>`:''}</span>${INFO[i.p]&&INFO[i.p].breed?`<span class="brd">${esc(INFO[i.p].breed)}</span>`:''}<span class="v num">${fmt(i.pairs)}<small>زوج</small></span><span class="s" style="${st.n?'color:'+st.c:''}">${st.n==='جاهز للسحب'?fmt(i.ready)+' جاهز للسحب':st.n==='فروخ'?fmt(i.chicks)+' فرخ':st.n==='بيض'?fmt(i.eggN)+' بيضة':st.n?esc(st.n):sub}</span>${(()=>{const x=[];if(i.chicks&&st.n!=='فروخ'&&st.n!=='جاهز للسحب')x.push(`<span class="s" style="color:var(--pri)">${fmt(i.chicks)} فرخ</span>`);if(i.eggN&&st.n!=='بيض')x.push(`<span class="s" style="color:var(--vio)">${fmt(i.eggN)} بيض</span>`);return x.join('')})()}</button>${op?`<div class="pkids"><div class="pkt"><span>محاكر ${i.p}</span><button class="link pen-go" data-p="${i.p}" style="padding:0">فتح العشة ›</button></div><div class="cgrid">${i.kids.map((c,n)=>{const cs=cageStatus(i.kidInfo[n]);return `${cageCell(c,(c.slice(i.p.length+1)))}`}).join('')}</div></div>`:''}`}).join('')}</div>`:''}
  ${groupsOf(AC.map(i=>i.p)).map(g=>{const its=AC.filter(i=>penGroup(i.p)===g.k).sort((a,b)=>penCmp(a.p,b.p));return `<div class="sh" style="margin-top:16px"><h3>محاكر ${g.k} <span class="chip">${fmt(its.length)}</span></h3></div><div class="cgrid">${its.map(i=>{const st=cageStatus(i);return `${cageCell(i.p,(i.p))}`}).join('')}</div>`}).join('')}
  ${!A.length?'<div class="card empty">ما فيه نتائج</div>':''}
  ${A.length?`<div class="legend" style="flex-wrap:wrap;padding:10px 2px 0"><span><i style="background:var(--mute)"></i>فاضي</span>${AC.length?'<span><i style="background:var(--ink)"></i>زوج</span>':''}<span><i style="background:var(--vio)"></i>بيض</span><span><i style="background:var(--pri)"></i>فروخ</span><span><i style="background:var(--warn)"></i>جاهز للسحب</span><span><i style="background:var(--bad)"></i>متأخر / متوقف</span></div>`:''}`;
@@ -321,6 +321,7 @@ function closeSheet(){hideSheet();if(hasSheetState()&&!pendBack)pendBack=setTime
 addEventListener('popstate',()=>{closeMenu();if(ignorePop){ignorePop=false;return}if(bg.classList.contains('on')&&formParent&&$('#form')){const p=formParent;formParent=null;try{history.pushState({sheet:1},'')}catch(_){}penSheet(p);return}if(bg.classList.contains('on')){if(pendBack){clearTimeout(pendBack);pendBack=null}closeMenu&&closeMenu();hideSheet()}})
 function penSheet(p,keep){sheetPen=p;const i=penInfo(p);
  const html=`<div class="shd"><h2>${unitN(p)} <span dir="ltr">${p}</span></h2><div style="display:flex;align-items:center;gap:8px"><button class="x own" data-editpen="${p}" aria-label="تعديل العشة" style="color:var(--pri)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>${X}</div></div>
+ ${(()=>{const f=INFO[p],pr=isKid(p)?INFO[parentOf(p)]:null,b=f&&f.breed||pr&&pr.breed||'',d=f&&f.desc||'';return b||d?`<div class="pdesc">${b?`<span class="brd big">${esc(b)}</span>`:''}${d?`<span class="dsc">${esc(d)}</span>`:''}</div>`:ISW()?'':`<button class="pdesc add own" data-editpen="${p}">+ أضف النوع أو وصف للطيور</button>`})()}
  <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px">
  <div class="card kpi hero" style="grid-column:1/-1"><div class="l">الأزواج</div><div class="v num">${fmt(i.pairs)}</div></div>
  <div class="card kpi"><div class="l">الطيور الكبار</div><div class="v num">${fmt(i.birds)}</div></div>
@@ -464,6 +465,11 @@ const FV=()=>window.firebase&&firebase.firestore&&firebase.firestore.FieldValue;
 async function setKind(pre,kind){const want=kind==='cage'?'cage':undefined;if(KINDS[pre]===want)return true;
  const k={...KINDS};if(want)k[pre]=want;else delete k[pre];KINDS=k;
  if(db){const F=FV();try{await db.doc('settings/pens').set({kinds:{[pre]:want||(F?F.delete():null)}},{merge:true})}catch(err){toast(why(err));return false}}return true}
+async function setInfo(p,v,from){const n={...INFO};if(from)delete n[from];if(v&&(v.breed||v.desc))n[p]=v;else delete n[p];INFO=n;
+ if(db){const F=FV(),del=F?F.delete():null,o={[p]:v&&(v.breed||v.desc)?v:del};if(from&&from!==p)o[from]=del;try{await db.doc('settings/pens').set({info:o},{merge:true})}catch(err){toast(why(err));return false}}return true}
+async function dropInfo(list){const g=list.filter(p=>INFO[p]&&!PENS.includes(p));if(!g.length)return;const n={...INFO};g.forEach(p=>delete n[p]);INFO=n;
+ if(db){const F=FV();if(!F)return;try{await db.doc('settings/pens').set({info:Object.fromEntries(g.map(p=>[p,F.delete()]))},{merge:true})}catch(_){}}}
+const breeds=()=>[...new Set(Object.values(INFO).map(v=>v.breed).filter(Boolean))].sort();
 const usedPre=pre=>PENS.some(p=>penGroup(p)===pre);
 async function cleanKinds(){for(const k of Object.keys(KINDS))if(!usedPre(k))await setKind(k,'pen')}
 async function savePens(add,remove,msg){
@@ -474,7 +480,7 @@ async function savePens(add,remove,msg){
    if(F){const seed=pensDoc?[]:base,more=[...seed,...(add||[])];if(more.length)await ref.set({list:F.arrayUnion(...more)},{merge:true});if(remove&&remove.length)await ref.update({list:F.arrayRemove(...remove)});pensDoc=true}
    else await ref.set({list:PENS},{merge:true});
   }catch(err){toast(why(err));return false}}
- toast(msg);if(remove&&remove.length)cleanKinds();return true}
+ toast(msg);if(remove&&remove.length){cleanKinds();dropInfo(remove)}return true}
 async function addPens(e){e.preventDefault();const r=penRange();if(r.err||!r.fresh.length)return;
  $('#pBtn').disabled=true;closeSheet();
  if(!usedPre(r.pre)&&!await setKind(r.pre,r.cage?'cage':'pen'))return;
@@ -501,6 +507,8 @@ let editingPen=null;
 function editPenSheet(p){sheetPen=null;editingPen=p;const i=penInfo(p),n=i.r.length;
  openSheet(`<div class="shd"><h2>تعديل ${isCage(p)?'المحكر':'العشة'} <span dir="ltr">${esc(p)}</span></h2>${X}</div><form id="editForm" novalidate>
  <div class="f"><label for="eCode">رمز ${isCage(p)?'المحكر':'العشة'}</label><input id="eCode" maxlength="9" dir="ltr" autocapitalize="characters" autocomplete="off" value="${esc(p)}" style="text-transform:uppercase;font-weight:700;text-align:center"></div>
+ <div class="f"><label for="eBreed">النوع / السلالة</label><input id="eBreed" maxlength="40" list="breedList" autocomplete="off" placeholder="مثلاً: هوملي، باكستاني، قلاب…" value="${esc((INFO[p]||{}).breed||'')}"><datalist id="breedList">${breeds().map(b=>`<option value="${esc(b)}">`).join('')}</datalist></div>
+ <div class="f"><label for="eDesc">وصف · اختياري</label><input id="eDesc" maxlength="200" autocomplete="off" placeholder="أي ملاحظة عن طيور ${isCage(p)?'المحكر':'العشة'}" value="${esc((INFO[p]||{}).desc||'')}"></div>
  ${i.kids?`<input type="hidden" id="ePairs" value="${i.pairs}"><p class="s" style="font-size:13px;margin:0 4px 12px">الأزواج تنحسب من محاكرها (${fmt(i.pairs)} زوج).</p>`:`<div class="f"><label for="ePairs">عدد الأزواج</label><input id="ePairs" inputmode="numeric" value="${i.pairs}" style="text-align:center"></div>`}
  ${!isCage(p)?`<div class="card" style="padding:14px;margin-bottom:12px"><div class="g2" style="align-items:end"><div class="f" style="margin:0"><label for="eKids">عدد المحاكر داخلها</label><input id="eKids" inputmode="numeric" value="${kidsOf(p).length}" data-cur="${kidsOf(p).length}" style="text-align:center;font-weight:700"></div><label style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;height:50px"><input type="checkbox" id="eKFull" checked style="width:22px;height:22px;accent-color:var(--pri)">الجديدة فيها أزواج</label></div><p class="s" style="color:var(--mute);font-size:12.5px;margin:8px 2px 0">${kidsOf(p).length?'زِد الرقم عشان تضيف محاكر، أو نقّصه عشان تنحذف من آخرها. اكتب 0 عشان تنحذف كلها وترجع عشة عادية.':'اكتب عدد المحاكر لو تبي تقسّم العشة لمحاكر.'}</p></div>`:''}
  <p class="s" style="color:var(--mute);font-size:13px;margin:0 4px 12px">تغيير الرمز يغيّر اسم ${isCage(p)?'المحكر':'العشة'} في كل سجلاتها (${fmt(n)} سجل).${i.kids?'':' والأزواج اللي تكتبها هي العدد الكامل، وتحل مكان العدد القديم.'}</p>
@@ -521,17 +529,19 @@ async function editPen(e){e.preventDefault();const old=editingPen;if(!old)return
  if(db&&!recsLoaded)return err('انتظر لين تتحمّل البيانات كاملة');
  if(addK){const st0=kidsOf(old).reduce((m,c)=>Math.max(m,penKey(c)[2]),0);if(st0+addK>999)return err('أقصى رقم محكر 999، تقدر تضيف '+fmt(Math.max(0,999-st0))+' بس');
   const own=rawInfo(old);if(!kidsOf(old).length&&own.pairs>0&&!confirm('العشة '+old+' فيها '+fmt(own.pairs)+' زوج.\n\nبعد إضافة المحاكر، الأزواج تنحسب من المحاكر بس، وأزواج العشة القديمة تنشال.'+(own.eggs.length||own.chicks?'\nوالبيض والفروخ اللي فيها الحين تقدر تسجّل لها فقس وسحب على العشة نفسها عادي.':'')+'\n\nأكمل؟'))return}
+ const nInfo={breed:($('#eBreed').value||'').trim().slice(0,40),desc:($('#eDesc').value||'').trim().slice(0,200)},oInfo=INFO[old]||{breed:'',desc:''},infoCh=renamed||nInfo.breed!==(oInfo.breed||'')||nInfo.desc!==(oInfo.desc||'');
  const delK=kIn?Math.max(0,kC-kT):0;
  if(delK){const ks=kidsOf(old).sort(penCmp);
   if(renamed)return err('غيّر الرمز لحاله، وبعدها عدّل عدد المحاكر');
-  if(delK===ks.length){closeSheet();return delKids(old)}
+  if(delK===ks.length){closeSheet();if(infoCh)await setInfo(old,nInfo);return delKids(old)}
   const gone=ks.slice(-delK),set=new Set(gone),mine=recs.filter(x=>set.has(x.pen)),other=mine.filter(x=>!isInit(x)).length;
   if(!confirm('حذف آخر '+fmt(delK)+' محكر من '+old+' ('+gone[0]+' إلى '+gone[gone.length-1]+')؟'+(other?'\n\nتنبيه: بينحذف معها '+fmt(other)+' سجل (بيض، فقس، سحب…) وما ينرجع.':'')))return;
-  closeSheet();
+  closeSheet();if(infoCh)await setInfo(old,nInfo);
   if(mine.length){if(db){try{for(let j=0;j<mine.length;j+=400){const b=db.batch();mine.slice(j,j+400).forEach(x=>b.delete(db.doc('records/'+x.id)));await b.commit()}}catch(er){toast(why(er));return}}else recs=recs.filter(x=>!set.has(x.pen))}
   await savePens(null,gone,'تم حذف '+fmt(delK)+' محكر من '+old);penSheet(old);return}
  const cur=penInfo(old).pairs,diff=pairs-cur;
- if(!renamed&&!diff&&!addK){closeSheet();return}
+ if(!renamed&&!diff&&!addK){closeSheet();if(infoCh){if(await setInfo(old,nInfo))toast('تم حفظ الوصف');penSheet(old)}return}
+ if(infoCh&&!await setInfo(renamed?code:old,nInfo,renamed?old:null))return;
  $('#eBtn').disabled=true;closeSheet();const t0=Date.now(),reopen=c=>{if(!bg.classList.contains('on')&&Date.now()-t0<4000)penSheet(c)};
  const ownPairs=addK?recs.filter(x=>x.pen===old&&x.type==='pair'):[];
  if(renamed){
@@ -799,7 +809,7 @@ else{
   unsub.forEach(f=>f());unsub=[];
   if(!u&&!OPEN_MODE){db=null;recs=[];$('#login').classList.add('on');clearTimeout(timer);st.textContent='';render();return}
   $('#login').classList.remove('on');userEmail=(u&&u.email)||'';db=fs;ROLE=store.get('ar.role.'+userEmail)==='worker'?'worker':'owner';TEAM=[];document.body.dataset.role=ROLE;st.textContent='جاري التحميل…';
-  unsub.push(fs.doc('settings/pens').onSnapshot(s=>{const l=s.exists&&Array.isArray(s.data().list)?s.data().list.filter(p=>typeof p==='string'&&PEN_RE.test(p)):null;pensDoc=!!(l&&l.length);const kd={};const rk=s.exists&&s.data().kinds;if(rk&&typeof rk==='object')for(const k in rk)if(/^[A-Z]{1,3}$/.test(k)&&rk[k]==='cage')kd[k]='cage';const kch=JSON.stringify(kd)!==JSON.stringify(KINDS);KINDS=kd;const nl=(l&&l.length?l:DEF_PENS).slice().sort(penCmp);if(nl.join()!==PENS.join()||kch){PENS=nl;liveRender()}},()=>{}));
+  unsub.push(fs.doc('settings/pens').onSnapshot(s=>{const l=s.exists&&Array.isArray(s.data().list)?s.data().list.filter(p=>typeof p==='string'&&PEN_RE.test(p)):null;pensDoc=!!(l&&l.length);const kd={};const rk=s.exists&&s.data().kinds;if(rk&&typeof rk==='object')for(const k in rk)if(/^[A-Z]{1,3}$/.test(k)&&rk[k]==='cage')kd[k]='cage';const inf={},ri=s.exists&&s.data().info;if(ri&&typeof ri==='object')for(const k in ri){const v=ri[k];if(PEN_RE.test(k)&&v&&typeof v==='object'){const b=String(v.breed||'').slice(0,40),d=String(v.desc||'').slice(0,200);if(b||d)inf[k]={breed:b,desc:d}}}const ich=JSON.stringify(inf)!==JSON.stringify(INFO);INFO=inf;const kch=JSON.stringify(kd)!==JSON.stringify(KINDS)||ich;KINDS=kd;const nl=(l&&l.length?l:DEF_PENS).slice().sort(penCmp);if(nl.join()!==PENS.join()||kch){PENS=nl;liveRender()}},()=>{}));
   unsub.push(fs.doc('settings/team').onSnapshot(s=>{const w=s.exists&&Array.isArray(s.data().workers)?s.data().workers.filter(x=>typeof x==='string').map(x=>x.toLowerCase()):[];
    const r=w.includes((userEmail||'').toLowerCase())?'worker':'owner';store.set('ar.role.'+userEmail,r);const ch=r!==ROLE||w.join()!==TEAM.join();TEAM=w;ROLE=r;document.body.dataset.role=r;
    if(ch){if(r==='worker'&&view==='money'){location.hash='#home';return}liveRender()}},()=>{ROLE='owner';document.body.dataset.role='owner';liveRender()}));

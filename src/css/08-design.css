@@ -236,3 +236,9 @@ body.fabhide .fab{transform:translateY(24px) scale(.6);opacity:0;pointer-events:
 
 .sum.penb::after{content:'';position:absolute;inset:auto 0 0 0;height:96px;-webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%);background:url(/farm-hero.svg) center bottom/cover no-repeat;pointer-events:none}
 .sum.penb>*{position:relative;z-index:1}
+/* النوع والوصف */
+.brd{display:inline-block;align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:600;line-height:1.5;padding:0 8px;border-radius:99px;background:color-mix(in srgb,var(--wheat) 18%,var(--card));color:light-dark(#7a5a24,#e6c88c)}
+.brd.big{font-size:13px;padding:3px 12px}
+.pdesc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-4px 2px 14px}
+.pdesc .dsc{font-size:13.5px;color:var(--mute);line-height:1.5}
+.pdesc.add{border:1.5px dashed var(--line);background:none;border-radius:14px;padding:10px 14px;width:100%;justify-content:center;font:inherit;font-weight:600;font-size:13.5px;color:var(--olive-2);cursor:pointer;margin:0 0 14px}
