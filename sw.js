@@ -2,8 +2,8 @@
    كل نسخة (الأساسية أو التجريبية beta/) لها مخزنها الخاص، وما تلمس صفحات الثانية. */
 const SCOPE=new URL(self.registration.scope).pathname; /* مثل /aryash/ أو /aryash/beta/ */
 const ROOT=!/\/beta\/$/.test(SCOPE);
-const P='aryash:'+SCOPE+':',C=P+'v4';
-const SHELL=['./','./index.html','./manifest.json','./logo.png','./icon-180.png','./icon-192.png','./icon-512.png'];
+const P='aryash:'+SCOPE+':',C=P+'v6';
+const SHELL=['./','./index.html','./manifest.json','./logo.png','./icon-180.png','./icon-192.png','./icon-512.png','./farm-hero.svg','./farm-mark.svg','./farm-hero-night.svg'];
 const LIBS=/^https:\/\/(www\.gstatic\.com\/firebasejs\/|cdnjs\.cloudflare\.com\/ajax\/libs\/|fonts\.(googleapis|gstatic)\.com\/)/;
 const mine=path=>path.startsWith(SCOPE)&&!(ROOT&&path.startsWith(SCOPE+'beta/'));
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting()});

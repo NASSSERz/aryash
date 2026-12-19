@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4A5A33"/><stop offset="1" stop-color="#2E3A20"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- ground arc -->
+  <path d="M96 392 Q256 352 416 392" fill="none" stroke="#C9A45C" stroke-width="10" stroke-linecap="round"/>
+  <!-- dovecote tower -->
+  <path d="M196 392 V250 Q196 178 256 152 Q316 178 316 250 V392 Z" fill="#F3ECDB"/>
+  <!-- roof finial -->
+  <path d="M256 152 V126" stroke="#F3ECDB" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="256" cy="120" r="9" fill="#C9A45C"/>
+  <!-- band -->
+  <rect x="196" y="262" width="120" height="12" fill="#C9A45C"/>
+  <!-- nest holes -->
+  <path d="M244 236 a12 12 0 0 1 24 0 v10 h-24z" fill="#3A4828"/>
+  <path d="M214 318 a11 11 0 0 1 22 0 v12 h-22z" fill="#3A4828"/>
+  <path d="M245 318 a11 11 0 0 1 22 0 v12 h-22z" fill="#3A4828"/>
+  <path d="M276 318 a11 11 0 0 1 22 0 v12 h-22z" fill="#3A4828"/>
+  <path d="M238 392 v-26 a18 18 0 0 1 36 0 v26z" fill="#3A4828"/>
+  <!-- flying dove -->
+  <g transform="translate(322 118)" fill="#F3ECDB">
+    <!-- body -->
+    <path d="M2 52 C14 40 34 36 52 40 C58 30 68 26 78 28 C84 29 88 33 90 37 L100 38 L90 42 C88 52 80 60 66 62 C50 66 30 64 14 60 L0 66 L4 56 Z"/>
+    <!-- raised wing -->
+    <path d="M30 42 C26 22 34 4 52 -6 C50 8 54 20 62 34 C52 36 40 38 30 42Z"/>
+    <circle cx="80" cy="35" r="2.6" fill="#2E3A20"/>
+  </g>
+  <!-- wheat left -->
+  <g fill="#C9A45C">
+    <path d="M150 392 Q140 320 158 262" fill="none" stroke="#C9A45C" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="160" cy="262" rx="8" ry="16" transform="rotate(14 160 262)"/>
+    <ellipse cx="142" cy="292" rx="7" ry="15" transform="rotate(-38 142 292)"/>
+    <ellipse cx="164" cy="300" rx="7" ry="15" transform="rotate(38 164 300)"/>
+    <ellipse cx="140" cy="330" rx="7" ry="15" transform="rotate(-40 140 330)"/>
+    <ellipse cx="160" cy="338" rx="7" ry="15" transform="rotate(36 160 338)"/>
+  </g>
+  <g fill="#C9A45C" transform="translate(512 0) scale(-1 1)">
+    <path d="M150 392 Q140 320 158 262" fill="none" stroke="#C9A45C" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="160" cy="262" rx="8" ry="16" transform="rotate(14 160 262)"/>
+    <ellipse cx="142" cy="292" rx="7" ry="15" transform="rotate(-38 142 292)"/>
+    <ellipse cx="164" cy="300" rx="7" ry="15" transform="rotate(38 164 300)"/>
+    <ellipse cx="140" cy="330" rx="7" ry="15" transform="rotate(-40 140 330)"/>
+    <ellipse cx="160" cy="338" rx="7" ry="15" transform="rotate(36 160 338)"/>
+  </g>
+</svg>
