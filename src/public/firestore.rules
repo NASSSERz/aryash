@@ -12,7 +12,7 @@ service cloud.firestore {
 
     // وضع مفتوح مؤقت: أي أحد معه الرابط يقدر يقرأ ويعدّل. لإرجاع الحماية خلّها false
     function openMode() {
-      return true;
+      return false;
     }
 
     // أصحاب المشروع: صلاحية كاملة

@@ -754,7 +754,7 @@ async function seed(){if(recs.length||!db)return;const b=db.batch();
  SEED.forEach((c,k)=>b.set(db.doc('records/init-A'+(k+1)),{pen:'A'+(k+1),type:'pair',count:c,date:today(),note:'العدد الأولي',ts:1}));
  try{await b.commit();toast('تمت إضافة الأعداد')}catch(_){toast('تعذّرت الإضافة')}}
 // وضع مفتوح مؤقت: التطبيق يدخل بدون رقم سري. لإرجاع الرقم السري خلّها false (ومعها openMode في firestore.rules)
-const OPEN_MODE=true;
+const OPEN_MODE=false;
 let unsub=[];
 if(!FIREBASE_CONFIG.projectId){clearTimeout(timer);st.textContent='أضف إعدادات Firebase في أعلى ملف index.html';}
 else{
