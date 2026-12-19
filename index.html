@@ -343,8 +343,8 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_VER='1.8.1'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
-const APP_V=47; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
+const APP_VER='1.8.2'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
+const APP_V=48; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)(?:-(\d+))?$/.exec(p);return m?[m[1],+m[2],+(m[3]||0)]:[p,0,0]};
@@ -632,7 +632,7 @@ let lockY=null;
 /* آيفون: في وضع التطبيق (من الشاشة الرئيسية) أحياناً تطلع مساحة فاضية تحت الشريط — نعوّضها */
 function fixGap(){const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let g=0;
  if(sa){const H=Math.max(screen.height,screen.width)===Math.max(innerHeight,innerWidth)?0:(innerWidth<innerHeight?screen.height:screen.width)-innerHeight;if(g=Math.max(0,Math.min(140,H)),g<4)g=0}
- const d=document.documentElement.style;d.setProperty('--vgap',g+'px');d.setProperty('--vpad',g?'28px':'0px')}
+ const d=document.documentElement.style;d.setProperty('--vgap','0px');d.setProperty('--vpad','14px')} /* القياس غير موثوق على آيفون، الشريط العائم يكفي */
 fixGap();addEventListener('resize',fixGap);addEventListener('orientationchange',()=>setTimeout(fixGap,300));addEventListener('pageshow',fixGap);document.addEventListener('visibilitychange',()=>setTimeout(fixGap,100));addEventListener('scroll',()=>{clearTimeout(fixGap.t);fixGap.t=setTimeout(fixGap,120)},{passive:true});
 const PAGED=()=>matchMedia('(max-width:699px)').matches;
 function lockScroll(){if(lockY!==null)return;lockY=window.scrollY;
