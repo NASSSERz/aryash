@@ -1,5 +1,5 @@
 /* أرياش — نسخة محفوظة في الجوال: التطبيق يفتح حتى لو GitHub فيه عطل أو النت ضعيف */
-const C='aryash-v2';
+const C='aryash-v3';
 const SHELL=['./','./index.html','./manifest.json','./logo.png','./icon-180.png','./icon-192.png','./icon-512.png'];
 const LIBS=/^https:\/\/(www\.gstatic\.com\/firebasejs\/|cdnjs\.cloudflare\.com\/ajax\/libs\/|fonts\.(googleapis|gstatic)\.com\/)/;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting()});

@@ -1,0 +1,9 @@
+import '../css/01-base.css';
+import '../css/02-cards.css';
+import '../css/03-pens.css';
+import '../css/04-forms.css';
+import '../css/05-sheets.css';
+import '../css/06-misc.css';
+import '../css/07-layout.css';
+import '../css/08-design.css';
+import './app.js';
