@@ -210,6 +210,20 @@ body[data-role=worker] .own,body:not([data-role=worker]) .wk{display:none!import
 .sheet{background:var(--bg);width:min(640px,100%);max-width:100vw;max-height:92vh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;border-radius:22px 22px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom));animation:up .22s cubic-bezier(.2,.8,.2,1)}
 @media(min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:22px}}
 @keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fade{from{opacity:0}}
+.sbar{display:none}
+@media(max-width:699px){
+ .sheet-bg{background:var(--bg);align-items:stretch}
+ .sheet-bg.on{animation:none}
+ .sheet{width:100%;max-height:none;height:100%;border-radius:0;padding:0 16px calc(24px + env(safe-area-inset-bottom));animation:pagein .24s cubic-bezier(.2,.8,.2,1)}
+ .sheet .grab{display:none}
+ .sbar{display:flex;align-items:center;position:sticky;top:0;z-index:3;margin:0 -16px 6px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;background:var(--bar);color:var(--bar-ink)}
+ .sbar .back{display:flex;align-items:center;gap:2px;height:40px;padding:0 10px 0 14px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+ .sbar .back svg{width:22px;height:22px}
+ .sbar .sb-logo{margin-inline-start:auto;font-weight:800;color:var(--bar-ink);opacity:.85;font-size:15px;padding-inline-end:6px}
+ .shd .x[data-close]{display:none}
+ .shd{padding-top:6px}
+}
+@keyframes pagein{from{transform:translateX(-28px);opacity:0}}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 12px}
 .shd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .shd h2{margin:0}
@@ -318,8 +332,8 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_VER='1.6.3'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
-const APP_V=40; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
+const APP_VER='1.7.0'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
+const APP_V=41; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)(?:-(\d+))?$/.exec(p);return m?[m[1],+m[2],+(m[3]||0)]:[p,0,0]};
@@ -606,7 +620,7 @@ const X='<button class="x" data-close aria-label="إغلاق"><svg viewBox="0 0 
 let lockY=null;
 function lockScroll(){if(lockY!==null)return;lockY=window.scrollY;const b=document.body.style;b.position='fixed';b.top=(-lockY)+'px';b.left='0';b.right='0';b.width='100%';b.overflow='hidden'}
 function unlockScroll(){if(lockY===null)return;const b=document.body.style,y=lockY;lockY=null;b.position=b.top=b.left=b.right=b.width=b.overflow='';window.scrollTo(0,y)}
-function openSheet(html){if(!bg.classList.contains('on'))lastFocus=document.activeElement;sh.innerHTML='<div class="grab"></div>'+html;sh.scrollTop=0;sh.scrollLeft=0;bg.classList.add('on');lockScroll()}
+function openSheet(html){if(!bg.classList.contains('on'))lastFocus=document.activeElement;sh.innerHTML='<div class="sbar"><button class="back" data-close aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>رجوع</button><span class="sb-logo">أرياش</span></div><div class="grab"></div>'+html;sh.scrollTop=0;sh.scrollLeft=0;bg.classList.add('on');lockScroll()}
 function closeSheet(){bg.classList.remove('on');sheetPen=null;unlockScroll();lastFocus&&lastFocus.focus&&lastFocus.focus()}
 function penSheet(p,keep){sheetPen=p;const i=penInfo(p);
  const html=`<div class="shd"><h2>${unitN(p)} <span dir="ltr">${p}</span></h2><div style="display:flex;align-items:center;gap:8px"><button class="x own" data-editpen="${p}" aria-label="تعديل العشة" style="color:var(--pri)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>${X}</div></div>
