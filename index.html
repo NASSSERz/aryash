@@ -40,6 +40,7 @@ button,select,input{font:inherit;color:inherit}
 
 <style>
 .app{display:grid;grid-template-columns:1fr;min-height:100%;align-content:start}
+@media(max-width:899px){.app{min-height:calc(100vh + 2px);min-height:calc(100lvh + 2px)}} /* آيفون: الصفحة القصيرة تخلي الشريط يرتفع، فنخليها دايماً أطول من الشاشة بشوي */
 .top{position:sticky;top:0;z-index:5;background:var(--bar);color:var(--bar-ink);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:12px}
 .top img{width:40px;height:40px;border-radius:12px;background:#fff;padding:5px 4px;flex:none}
 .top .nm{font-family:"Reem Kufi",sans-serif;font-size:24px;line-height:1;color:var(--acc)}
@@ -343,8 +344,8 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_VER='1.8.2'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
-const APP_V=48; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
+const APP_VER='1.8.3'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
+const APP_V=49; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)(?:-(\d+))?$/.exec(p);return m?[m[1],+m[2],+(m[3]||0)]:[p,0,0]};
