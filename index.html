@@ -222,6 +222,9 @@ body[data-role=worker] .own,body:not([data-role=worker]) .wk{display:none!import
  .sbar .sb-logo{margin-inline-start:auto;font-weight:800;color:var(--bar-ink);opacity:.85;font-size:15px;padding-inline-end:6px}
  .shd .x[data-close]{display:none}
  .shd{padding-top:6px}
+ body.paged .app,body.paged .fab{display:none!important}
+ body.paged .sheet-bg{position:static;display:block;overflow:visible;background:transparent}
+ body.paged .sheet{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
 }
 @keyframes pagein{from{transform:translateX(-28px);opacity:0}}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 12px}
@@ -332,8 +335,8 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_VER='1.7.0'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
-const APP_V=41; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
+const APP_VER='1.7.1'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
+const APP_V=42; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)(?:-(\d+))?$/.exec(p);return m?[m[1],+m[2],+(m[3]||0)]:[p,0,0]};
@@ -618,9 +621,15 @@ window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 const bg=$('#sheetBg'),sh=$('#sheet');let sheetPen=null,formType='egg',lastFocus=null;
 const X='<button class="x" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
 let lockY=null;
-function lockScroll(){if(lockY!==null)return;lockY=window.scrollY;const b=document.body.style;b.position='fixed';b.top=(-lockY)+'px';b.left='0';b.right='0';b.width='100%';b.overflow='hidden'}
-function unlockScroll(){if(lockY===null)return;const b=document.body.style,y=lockY;lockY=null;b.position=b.top=b.left=b.right=b.width=b.overflow='';window.scrollTo(0,y)}
-function openSheet(html){if(!bg.classList.contains('on'))lastFocus=document.activeElement;sh.innerHTML='<div class="sbar"><button class="back" data-close aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>رجوع</button><span class="sb-logo">أرياش</span></div><div class="grab"></div>'+html;sh.scrollTop=0;sh.scrollLeft=0;bg.classList.add('on');lockScroll()}
+const PAGED=()=>matchMedia('(max-width:699px)').matches;
+function lockScroll(){if(lockY!==null)return;lockY=window.scrollY;
+ if(PAGED()){document.body.classList.add('paged');window.scrollTo(0,0);return}
+ const b=document.body.style;b.position='fixed';b.top=(-lockY)+'px';b.left='0';b.right='0';b.width='100%';b.overflow='hidden'}
+function unlockScroll(){if(lockY===null)return;const y=lockY;lockY=null;
+ if(document.body.classList.contains('paged')){document.body.classList.remove('paged');window.scrollTo(0,y);return}
+ const b=document.body.style;b.position=b.top=b.left=b.right=b.width=b.overflow='';window.scrollTo(0,y)}
+const SBAR='<div class="sbar"><button class="back" data-close aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>رجوع</button><span class="sb-logo">أرياش</span></div><div class="grab"></div>';
+function openSheet(html){if(!bg.classList.contains('on'))lastFocus=document.activeElement;sh.innerHTML=SBAR+html;sh.scrollTop=0;sh.scrollLeft=0;bg.classList.add('on');lockScroll()}
 function closeSheet(){bg.classList.remove('on');sheetPen=null;unlockScroll();lastFocus&&lastFocus.focus&&lastFocus.focus()}
 function penSheet(p,keep){sheetPen=p;const i=penInfo(p);
  const html=`<div class="shd"><h2>${unitN(p)} <span dir="ltr">${p}</span></h2><div style="display:flex;align-items:center;gap:8px"><button class="x own" data-editpen="${p}" aria-label="تعديل العشة" style="color:var(--pri)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>${X}</div></div>
@@ -633,7 +642,7 @@ function penSheet(p,keep){sheetPen=p;const i=penInfo(p);
  ${i.kids?`<div class="sh"><h3>المحاكر <span class="chip">${fmt(i.kids.length)}</span></h3></div><div class="cgrid" style="margin-bottom:14px">${i.kids.map((c,k)=>{const st=cageStatus(i.kidInfo[k]);return `${cageCell(c,(c.slice(p.length+1)))}`}).join('')}</div>`:''}
  <div class="qa">${['pull','egg','hatch','death','vaccine','sale'].map(t=>`<button data-quick="${t}">${ico(t)}${T[t].n}</button>`).join('')}</div>
  <h3 style="margin:0 4px 4px">السجل</h3>${grouped(i.r,!!i.kids,'pen:'+p)}`;
- if(keep&&bg.classList.contains('on')&&sh.querySelector('.qa')){const st=sh.scrollTop;sh.innerHTML='<div class="grab"></div>'+html;sh.scrollTop=st}else openSheet(html)}
+ if(keep&&bg.classList.contains('on')&&sh.querySelector('.qa')){const st=sh.scrollTop,wy=scrollY;sh.innerHTML=SBAR+html;sh.scrollTop=st;if(document.body.classList.contains('paged'))scrollTo(0,wy)}else openSheet(html)}
 let editRec=null;
 const BULK_T=['vaccine','expense'];
 function penOpts(){const sel=$('#fPen');if(!sel)return;const cur=sel.value,bulk=BULK_T.includes(formType)&&!editRec;
