@@ -4,21 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>أرياش</title>
-<meta name="claude:search" content="تطبيق أرياش لإدارة مشروع حمام مقسم إلى عشش مرقمة مثل A1 وB1. يسجل المستخدم الأزواج والبيض والفقس والنفوق والبيع والمصاريف والتطعيمات، ويتابع الفقس القادم والتطعيمات المستحقة والمالية الشهرية. واجهة تطبيق بشريط تنقل سفلي وقائمة عشش مرتبة وثيمات ألوان متعددة. يشبه تطبيقات إدارة المزارع والدواجن.">
-<meta name="theme-color" content="#173a2a">
+<meta name="claude:search" content="تطبيق أرياش لإدارة مشروع حمام مقسم إلى عشش مرقمة مثل A1 وB1. يسجل المستخدم الأزواج والبيض والفقس والنفوق والبيع والمصاريف والتطعيمات، ويتابع الفقس القادم والتطعيمات المستحقة والمالية الشهرية. واجهة تطبيق بهوية مزرعة عاجية وكريمية وزيتونية، بشريط تنقل سفلي عائم وقائمة عشش مرتبة. يشبه تطبيقات إدارة المزارع والدواجن.">
+<meta name="theme-color" content="#f6f1e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171a12" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="أرياش">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Reem+Kufi:wght@700&family=Tajawal:wght@500;700;800&family=Noto+Naskh+Arabic:wght@500;600&family=Noto+Sans+Ethiopic:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@700&family=Tajawal:wght@500;700;800&family=Noto+Naskh+Arabic:wght@500;600&family=Noto+Sans+Ethiopic:wght@500;600&display=swap" rel="stylesheet">
 
-  <script type="module" crossorigin src="./assets/index-Dw0jq_co.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BRtALbMM.css">
-<!-- const APP_V=61; const APP_VER='2.4.3'; -->
+  <script type="module" crossorigin src="./assets/index-B-EGgQOD.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CObq12qh.css">
+<!-- const APP_V=62; const APP_VER='3.0.0'; -->
 </head>
 <body data-skin="ariash">
 <script src="./boot.js"></script>
@@ -26,18 +27,18 @@
 
 <div class="app">
 <header class="top">
-  <img src="logo.png" alt="">
+  <img src="logo.png" alt="شعار أرياش">
   <div><div class="nm">أرياش</div><div class="sub" id="today"></div></div>
   <div class="sp"></div>
-
+  <a class="who" id="who" href="#settings" style="text-decoration:none"></a>
 </header>
 
 <nav class="nav" id="nav">
-  <a href="#home" data-v="home"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>الرئيسية</a>
-  <a href="#pens" data-v="pens"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>العشش</a>
-  <a href="#log" data-v="log"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".8"/><circle cx="4" cy="12" r=".8"/><circle cx="4" cy="18" r=".8"/></svg>السجل</a>
-  <a href="#money" data-v="money" class="own"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/></svg>المالية</a>
-  <a href="#settings" data-v="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14.1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1A2 2 0 1 1 7 4.3l.1.1A1.7 1.7 0 0 0 10 3.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>الإعدادات</a>
+  <a href="#home" data-v="home"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M5.5 9v10.5h13V9"/><path d="M10 19.5v-5h4v5"/></svg>الرئيسية</a>
+  <a href="#pens" data-v="pens"><svg viewBox="0 0 24 24"><path d="M7 20.5V10a5 5 0 0 1 10 0v10.5z"/><path d="M12 5V2.8"/><path d="M7 12h10"/><path d="M10.5 9.2a1.5 1.5 0 0 1 3 0"/><path d="M10 20.5v-3a2 2 0 0 1 4 0v3"/><path d="M3.5 20.5h17"/></svg>العشش</a>
+  <a href="#log" data-v="log"><svg viewBox="0 0 24 24"><path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M15 3.5V7h3.5"/><path d="M9 11h6M9 14.5h6M9 18h3.5"/></svg>السجل</a>
+  <a href="#money" data-v="money" class="own"><svg viewBox="0 0 24 24"><path d="M4 7.5h14a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 7.5 15.5 4l1 3.5"/><path d="M16 13.8h1.5"/></svg>المالية</a>
+  <a href="#settings" data-v="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>الإعدادات</a>
 </nav>
 
 
@@ -58,7 +59,7 @@
 
 
 <div class="login" id="login"><form id="loginForm" novalidate>
-<img src="logo.png" alt=""><h1>أرياش</h1>
+<img src="logo.png" alt="شعار أرياش"><h1>أرياش</h1><p class="tag">إدارة المزرعة · الجودة والأصالة</p>
 <div class="f"><label for="lEmail">البريد الإلكتروني</label><input id="lEmail" type="email" autocomplete="username" dir="ltr"></div>
 <div class="f"><label for="lPass">كلمة المرور</label><input id="lPass" type="password" autocomplete="current-password" dir="ltr"></div>
 <div class="err" id="lErr"></div><button class="btn" type="submit" id="lBtn">دخول</button>
