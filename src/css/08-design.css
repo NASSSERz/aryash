@@ -1,7 +1,7 @@
 /* ===== أرياش 3.0 — هوية المزرعة: عاجي وكريمي وزيتوني داكن =====
    VOICE: دفتر مزرعة أنيق وهادي
    COLOUR: خلفية عاجية، بطاقات كريمية، زيتوني داكن للأساس، ذهبي قمحي للتمييز
-   TYPE: El Messiri للعناوين، IBM Plex Sans Arabic للنصوص والأرقام */
+   TYPE: Readex Pro لكل التطبيق (اختيار المالك) */
 :root{
  --ivory:light-dark(#f6f1e5,#171a12);
  --cream:light-dark(#efe6d2,#262b1d);
@@ -30,8 +30,8 @@
  --sh:0 1px 1px light-dark(#3d4a2a0a,#0000),0 10px 26px -16px light-dark(#3d4a2a40,#0008);
  --sh2:0 2px 4px light-dark(#3d4a2a12,#0004),0 18px 40px -18px light-dark(#3d4a2a55,#000a);
  --rad:24px;
- --fh:"El Messiri","IBM Plex Sans Arabic",serif;
- --fb:"IBM Plex Sans Arabic",Tahoma,sans-serif;
+ --fh:"Readex Pro",Tahoma,sans-serif;
+ --fb:"Readex Pro",Tahoma,sans-serif;
 }
 /* الأسطح: نفس المتغيرات (تلغي تعريفات النسخة القديمة) */
 .card,.ptile,.dayb,.qa button,.types button,.kp,.cage,.pkids,.f input,.f select,.search,.sel,.seg,.chips .chip,.login form,.mode button,.bcell,.rmenu,.x,.pk button,.kpi{--ink:light-dark(#272e1d,#efe9d9);--mute:light-dark(#7b7864,#a8a48c);--line:light-dark(#e7dfcb,#343b29);--card:light-dark(#fffcf5,#20251a);--card2:light-dark(#f1eadb,#2a3021);--pri:light-dark(#4b5b31,#c3cf90);color:var(--ink)}
