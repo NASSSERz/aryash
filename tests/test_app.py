@@ -39,3 +39,23 @@ def test_fab_opens_sheet(app):
 def test_version_json_served(app):
     r = app.evaluate("async()=>await (await fetch('./version.json')).json()")
     assert r['APP_V'] >= 57 and r['APP_VER']
+
+
+def test_css_keeps_light_dark():
+    """البناء ما يترجم light-dark() (الترجمة تكسر اختيار المظهر)"""
+    import glob, os
+    css = ''.join(open(f).read() for f in glob.glob(os.path.join(os.path.dirname(__file__), '..', 'dist', 'assets', '*.css')))
+    assert 'light-dark(' in css and 'lightningcss-dark' not in css
+
+
+def test_mode_switch_overrides_phone_setting(app):
+    """جوال على الداكن واختار «فاتح»: الخلفية لازم تصير فاتحة"""
+    app.emulate_media(color_scheme='dark')
+    go(app, 'settings')
+    bg = lambda: app.evaluate("()=>getComputedStyle(document.body).backgroundColor")
+    dark = bg()
+    app.click('.mode [data-mode=light]'); app.wait_for_timeout(200)
+    light = bg()
+    assert light != dark
+    app.click('.mode [data-mode=dark]'); app.wait_for_timeout(200)
+    assert bg() == dark

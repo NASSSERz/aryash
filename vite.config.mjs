@@ -20,5 +20,7 @@ const versionJson = () => ({
 export default defineConfig({
   root: 'src', base: './', publicDir: 'public',
   plugins: [versionJson()],
-  build: { outDir: '../dist', emptyOutDir: true, target: 'es2020' },
+  build: { outDir: '../dist', emptyOutDir: true, target: 'es2020',
+    /* لازم نخلي light-dark() مثل ما هي: لو انترجمت تصير تتبع إعداد الجوال وتتجاهل اختيار «المظهر» */
+    cssTarget: ['safari17.5', 'chrome123', 'firefox120'] },
 });
