@@ -316,8 +316,8 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_VER='1.5.1'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
-const APP_V=35; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
+const APP_VER='1.5.2'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
+const APP_V=36; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)(?:-(\d+))?$/.exec(p);return m?[m[1],+m[2],+(m[3]||0)]:[p,0,0]};
@@ -399,6 +399,7 @@ function rawInfo(p){
  const isLive=h=>-daysTo(h.date)<=cfg.pullAge+SQ_KEEP;
  const chicks=hq.filter(isLive).reduce((a,h)=>a+h.left,0); /* الفروخ اللي فقست وما انسحبت — منفصلة عن الكبار */
  birds+=hq.filter(h=>!isLive(h)).reduce((a,h)=>a+h.left,0); /* فروخ ما انسحبت وكبرت: تنحسب مع الكبار */
+ birds=Math.max(0,birds);pairs=Math.max(0,Math.min(pairs,Math.floor(birds/2))); /* النفوق والبيع من الكبار يكسر الأزواج */
  const lastPull=r.filter(x=>x.type==='pull').reduce((m,x)=>x.date>m?x.date:m,'');
  const live=hq.filter(h=>h.left>0&&-daysTo(h.date)<=cfg.pullAge+SQ_KEEP);
  const ready=live.filter(h=>-daysTo(h.date)>=cfg.pullAge).reduce((a,h)=>a+h.left,0);
