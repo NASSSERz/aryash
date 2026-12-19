@@ -89,3 +89,20 @@ def test_delete_all_kids_keeps_pen_and_pairs(app):
     pairs = app.evaluate("()=>Object.values(window.__store).filter(r=>r.pen==='A1'&&r.type==='pair').reduce((s,r)=>s+(+r.count||0),0)")
     assert pairs == 3
     assert not app.evaluate("()=>Object.values(window.__store).some(r=>typeof r.pen==='string'&&r.pen.startsWith('A1-'))")
+
+
+def test_delete_last_n_kids(app):
+    """حذف آخر عدد من المحاكر بس، والباقي يبقى"""
+    docs = {'settings/pens': {'list': ['A1', 'A2'] + [f'A1-{k}' for k in range(1, 11)]}}
+    for k in range(1, 11):
+        docs[f'records/k{k}'] = {'pen': f'A1-{k}', 'type': 'pair', 'count': 1, 'date': '2026-12-01', 'note': 'العدد الأولي', 'ts': k}
+    seed(app, docs)
+    app.on('dialog', lambda d: d.accept())
+    go(app, 'pens')
+    app.click('.ptile[data-p=A1]'); app.wait_for_timeout(300)
+    app.click('.pkids .pen-go[data-p=A1]'); app.wait_for_timeout(400)
+    app.click('[data-editpen=A1]'); app.wait_for_timeout(400)
+    app.fill('#eDelK', '7')
+    app.click('#eBtn'); app.wait_for_timeout(800)
+    lst = app.evaluate("()=>window.__store['settings/pens'].list")
+    assert sorted(lst) == sorted(['A1', 'A2', 'A1-1', 'A1-2', 'A1-3'])
