@@ -753,6 +753,8 @@ const st=$('#status');const timer=setTimeout(()=>{if(st.textContent==='جاري 
 async function seed(){if(recs.length||!db)return;const b=db.batch();
  SEED.forEach((c,k)=>b.set(db.doc('records/init-A'+(k+1)),{pen:'A'+(k+1),type:'pair',count:c,date:today(),note:'العدد الأولي',ts:1}));
  try{await b.commit();toast('تمت إضافة الأعداد')}catch(_){toast('تعذّرت الإضافة')}}
+// وضع مفتوح مؤقت: التطبيق يدخل بدون رقم سري. لإرجاع الرقم السري خلّها false (ومعها openMode في firestore.rules)
+const OPEN_MODE=true;
 let unsub=[];
 if(!FIREBASE_CONFIG.projectId){clearTimeout(timer);st.textContent='أضف إعدادات Firebase في أعلى ملف index.html';}
 else{
@@ -765,8 +767,8 @@ else{
   $('#lBtn').disabled=false});
  firebase.auth().onAuthStateChanged(u=>{
   unsub.forEach(f=>f());unsub=[];
-  if(!u){db=null;recs=[];$('#login').classList.add('on');clearTimeout(timer);st.textContent='';render();return}
-  $('#login').classList.remove('on');userEmail=u.email||'';db=fs;ROLE=store.get('ar.role.'+userEmail)==='worker'?'worker':'owner';TEAM=[];document.body.dataset.role=ROLE;st.textContent='جاري التحميل…';
+  if(!u&&!OPEN_MODE){db=null;recs=[];$('#login').classList.add('on');clearTimeout(timer);st.textContent='';render();return}
+  $('#login').classList.remove('on');userEmail=(u&&u.email)||'';db=fs;ROLE=store.get('ar.role.'+userEmail)==='worker'?'worker':'owner';TEAM=[];document.body.dataset.role=ROLE;st.textContent='جاري التحميل…';
   unsub.push(fs.doc('settings/pens').onSnapshot(s=>{const l=s.exists&&Array.isArray(s.data().list)?s.data().list.filter(p=>typeof p==='string'&&PEN_RE.test(p)):null;pensDoc=!!(l&&l.length);const kd={};const rk=s.exists&&s.data().kinds;if(rk&&typeof rk==='object')for(const k in rk)if(/^[A-Z]{1,3}$/.test(k)&&rk[k]==='cage')kd[k]='cage';const kch=JSON.stringify(kd)!==JSON.stringify(KINDS);KINDS=kd;const nl=(l&&l.length?l:DEF_PENS).slice().sort(penCmp);if(nl.join()!==PENS.join()||kch){PENS=nl;liveRender()}},()=>{}));
   unsub.push(fs.doc('settings/team').onSnapshot(s=>{const w=s.exists&&Array.isArray(s.data().workers)?s.data().workers.filter(x=>typeof x==='string').map(x=>x.toLowerCase()):[];
    const r=w.includes((userEmail||'').toLowerCase())?'worker':'owner';store.set('ar.role.'+userEmail,r);const ch=r!==ROLE||w.join()!==TEAM.join();TEAM=w;ROLE=r;document.body.dataset.role=r;

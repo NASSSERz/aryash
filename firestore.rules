@@ -10,11 +10,16 @@ service cloud.firestore {
       return request.auth.token.email.lower();
     }
 
+    // وضع مفتوح مؤقت: أي أحد معه الرابط يقدر يقرأ ويعدّل. لإرجاع الحماية خلّها false
+    function openMode() {
+      return true;
+    }
+
     // أصحاب المشروع: صلاحية كاملة
     function isOwner() {
-      return request.auth != null && email() in [
+      return openMode() || (request.auth != null && email() in [
         'awa.aziz.awa@gmail.com'
-      ];
+      ]);
     }
 
     // العمال: قائمتهم في settings/team ويضيفهم المالك من التطبيق

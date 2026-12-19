@@ -22,18 +22,19 @@ const colRef=p=>({path:p,
 const fsd={doc:docRef,collection:colRef,enablePersistence:()=>Promise.resolve(),
   batch:()=>{const ops=[];return{set:(r,d)=>ops.push(()=>store[r.path]=d),update:(r,d)=>ops.push(()=>store[r.path]={...(store[r.path]||{}),...d}),delete:r=>ops.push(()=>delete store[r.path]),commit:async()=>{ops.forEach(f=>f());notify()}}},
   runTransaction:async f=>f({get:async r=>r.get(),set:(r,d)=>{store[r.path]=d},update:(r,d)=>{store[r.path]={...(store[r.path]||{}),...d}},delete:r=>{delete store[r.path]}})};
-const user={email:'a@b.c',uid:'u1'};
+const user=window.__noUser?null:{email:'a@b.c',uid:'u1'};
 const authO={onAuthStateChanged:cb=>{setTimeout(()=>cb(user),0);return()=>{}},signInWithEmailAndPassword:async()=>({user}),signOut:async()=>{},currentUser:user};
 window.__store=store;window.__notify=notify;
 window.firebase={apps:[],initializeApp(){const a={name:'[DEFAULT]'};this.apps.push(a);return a},auth:()=>authO,firestore:Object.assign(()=>fsd,{FieldValue:{serverTimestamp:()=>Date.now(),delete:()=>undefined,increment:n=>n,arrayUnion:(...a)=>a,arrayRemove:(...a)=>a},FieldPath:{documentId:()=>'__id__'}})};
 })();
 """
 
-def page(p, errs):
+def page(p, errs, user=True):
     b = p.chromium.launch()
     pg = b.new_page(viewport={'width': 390, 'height': 800}, device_scale_factor=2)
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.route('**/*', lambda r: r.abort() if any(h in r.request.url for h in ('gstatic', 'googleapis', 'cdnjs', 'jsdelivr')) else r.continue_())
+    if user is None: pg.add_init_script('window.__noUser=true')
     pg.add_init_script(MOCK)
     pg.goto(APP); pg.wait_for_timeout(800)
     return pg

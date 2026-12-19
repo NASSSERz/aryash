@@ -59,3 +59,14 @@ def test_mode_switch_overrides_phone_setting(app):
     assert light != dark
     app.click('.mode [data-mode=dark]'); app.wait_for_timeout(200)
     assert bg() == dark
+
+def test_open_mode_no_login():
+    """الوضع المفتوح المؤقت: بدون مستخدم مسجّل، التطبيق يفتح مباشرة بدون شاشة الدخول."""
+    from playwright.sync_api import sync_playwright
+    from harness import page
+    errs = []
+    with sync_playwright() as p:
+        pg = page(p, errs, user=None)
+        assert not pg.eval_on_selector('#login', "e=>e.classList.contains('on')")
+        assert pg.evaluate("document.body.dataset.role") == 'owner'
+    assert not errs
