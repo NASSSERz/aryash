@@ -65,7 +65,7 @@ main{padding:16px 16px calc(96px + env(safe-area-inset-bottom));max-width:1100px
 .fab{position:fixed;inset-inline-start:16px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:7;width:52px;height:52px;padding:0;border-radius:50%;border:0;background:var(--pri);color:var(--pri-ink);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px color-mix(in srgb,var(--pri) 35%,transparent),0 1px 3px #0002;cursor:pointer;transition:transform .15s}
 .fab:active{transform:scale(.92)}
 .fab svg{width:24px;height:24px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round}
-body[data-view=settings] .fab,body[data-view=money] .fab{display:none}
+body[data-view=settings] .fab,body[data-view=money] .fab,body[data-view=pens] .fab{display:none}
 </style>
 <div class="app">
 <header class="top">
@@ -318,8 +318,8 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_VER='1.6.2'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
-const APP_V=39; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
+const APP_VER='1.6.3'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
+const APP_V=40; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)(?:-(\d+))?$/.exec(p);return m?[m[1],+m[2],+(m[3]||0)]:[p,0,0]};
