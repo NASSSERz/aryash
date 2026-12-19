@@ -282,7 +282,8 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_V=25;
+const APP_VER='1.0.0'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
+const APP_V=26; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)$/.exec(p);return m?[m[1],+m[2]]:[p,0]};
@@ -500,7 +501,7 @@ function vSettings(){
  <div class="row"><div class="grow"><div class="t">عمر السحب</div><div class="s">الأيام من الفقس إلى أن يصير الفرخ جاهز للسحب</div></div><input id="pa" type="number" inputmode="numeric" min="14" max="45" value="${cfg.pullAge}" style="width:80px;height:44px;border:1px solid var(--line);border-radius:12px;text-align:center;background:var(--card2);font-size:16px"></div>
  <div class="row"><div class="grow"><div class="t">تصدير البيانات</div><div class="s">نسخ كل السجلات بصيغة CSV للصقها في إكسل</div></div><button class="link" id="csv2">نسخ</button></div>
  <div class="row"><div class="grow"><div class="t">عدد السجلات</div></div><b class="num">${fmt(recs.length)}</b></div>
-  <div class="row"><div class="grow"><div class="t">رقم النسخة</div></div><b class="num">${APP_V}</b></div>
+  <div class="row"><div class="grow"><div class="t">رقم النسخة</div></div><b class="num" dir="ltr">${APP_VER}</b></div>
  ${recs.length||!DEF_PENS.every(p=>PENS.includes(p))?'':'<div class="row"><div class="grow"><div class="t">الأعداد الأولية</div><div class="s">إضافة أزواج الحظائر A1–A20 (664 زوج)</div></div><button class="link" id="seed">إضافة</button></div>'}
  <div class="row"><div class="grow"><div class="t">الحساب</div><div class="s" dir="ltr" style="text-align:right">${esc(userEmail)}</div></div><button class="link" id="logout" style="color:var(--bad)">خروج</button></div></div></div>`;
 }
@@ -803,9 +804,9 @@ async function makeSheet(kind,list){
 async function sharePdf(){if(!pdfFile)return;try{await navigator.share({files:[pdfFile],title:pdfFile.name})}catch(e){if(e&&e.name!=='AbortError')window.open(pdfUrl,'_blank')}}
 let updShown=false;
 async function checkUpdate(){if(updShown||!navigator.onLine)return;
- try{const r=await fetch('./index.html?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APP_V=(\d+);/.exec(t);
+ try{const r=await fetch('./index.html?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=/const APP_V=(\d+);/.exec(t),mv=/const APP_VER='([\d.]+)'/.exec(t);
   if(m&&+m[1]>APP_V){updShown=true;const b=document.createElement('div');b.className='upd';b.setAttribute('role','status');
-   b.innerHTML='<span>فيه نسخة جديدة من التطبيق ('+(+m[1])+')</span><button type="button">تحديث</button>';
+   b.innerHTML='<span>فيه نسخة جديدة من التطبيق'+(mv?' (<span dir="ltr">'+esc(mv[1])+'</span>)':'')+'</span><button type="button">تحديث</button>';
    b.querySelector('button').onclick=()=>location.replace(location.pathname+'?v='+m[1]+location.hash);document.body.appendChild(b)}}catch(_){}}
 setTimeout(checkUpdate,3000);setInterval(checkUpdate,30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 function closeMenu(){const m=document.querySelector('.rmenu');if(m)m.remove()}
