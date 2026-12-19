@@ -158,6 +158,12 @@ h3{font-size:15px;margin:0;font-weight:700}
 .pen-row .tags{display:flex;gap:4px;flex-wrap:wrap}
 .chev{color:var(--mute);width:18px;height:18px}
 @media(max-width:600px){.pens-head,.pen-row{grid-template-columns:54px repeat(4,minmax(0,1fr)) 16px}.pen-row .tags{grid-column:2/6;grid-row:2}.pens-head .tg{display:none}}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.ptile{display:flex;flex-direction:column;gap:4px;padding:10px 10px 9px;border:1px solid var(--line);border-inline-start:4px solid var(--line);border-radius:14px;background:var(--card);font:inherit;color:var(--ink);text-align:start;cursor:pointer;min-height:92px}
+.ptile .h{display:flex;align-items:center;justify-content:space-between;gap:4px}.ptile .h b{font-size:15px;font-weight:800}
+.ptile .h small{font-size:10.5px;color:var(--mute);font-weight:700}
+.ptile .v{font-size:22px;font-weight:800;line-height:1.1}.ptile .v small{font-size:12px;font-weight:600;color:var(--mute);margin-inline-start:3px}
+.ptile .s{font-size:11.5px;font-weight:700;line-height:1.25;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .tile{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px;text-align:start;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:118px}
 .tile .tt{display:flex;justify-content:space-between;align-items:center}
@@ -282,8 +288,8 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_VER='1.1.0'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
-const APP_V=28; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
+const APP_VER='1.1.1'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
+const APP_V=29; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)(?:-(\d+))?$/.exec(p);return m?[m[1],+m[2],+(m[3]||0)]:[p,0,0]};
@@ -464,8 +470,8 @@ function vPens(){
 </div>
   ${GR.length>1?`<div class="seg" role="group" aria-label="المجموعة" style="margin-bottom:12px;width:max-content;max-width:100%;overflow-x:auto"><button data-grp="" class="${penGrp?'':'on'}">الكل</button>${GR.map(g=>`<button data-grp="${g.k}" class="${penGrp===g.k?'on':''}" dir="ltr">${g.k} · ${g.pens.length}</button>`).join('')}</div>`:''}
  <div class="sum">${AP.length?`<span><b class="num">${fmt(AP.length)}</b> عشة</span>`:''}${AC.length+A.reduce((a,i)=>a+(i.kids?i.kids.length:0),0)?`<span><b class="num">${fmt(AC.length+A.reduce((a,i)=>a+(i.kids?i.kids.length:0),0))}</b> محكر</span>`:''}<span><b class="num">${fmt(tp)}</b> زوج</span><span><b class="num">${fmt(tb)}</b> طير</span>${tc?`<span><b class="num" style="color:var(--pri)">${fmt(tc)}</b> فرخ</span>`:''}${penGrp&&GR.length>1?`<button class="link" data-delgrp="${penGrp}" style="margin-inline-start:auto;color:var(--bad);padding:0">حذف المجموعة ${penGrp}</button>`:''}</div>
- ${AP.length?` <div class="card"><div class="pens-head"><span>العشة</span><span>أزواج</span><span>طيور</span><span>فروخ</span><span>بيض</span><span class="tg">تنبيهات</span><span></span></div><div class="rows" style="border-top:1px solid var(--line)">
- ${AP.map(i=>{const st=penStatus(i);return `<button class="pen-row pen-go" data-p="${i.p}" style="${st.bg?'background:'+st.bg+';':''}box-shadow:inset -4px 0 0 ${st.c}"><span class="pill" style="${st.n?'background:'+st.c+';color:#fff':''}">${i.p}</span><span class="n num">${fmt(i.pairs)}</span><span class="n num">${fmt(i.birds)}</span><span class="n num" style="color:${i.chicks?'var(--pri)':'var(--mute)'}">${i.chicks?fmt(i.chicks):'—'}</span><span class="n num" style="color:${i.eggN?'var(--vio)':'var(--mute)'}">${i.eggN?fmt(i.eggN):'—'}</span><span class="tags">${penTags(i)}</span>${chev}</button>`}).join('')}</div></div>`:''}
+ ${AP.length?`<div class="pgrid">${AP.map(i=>{const st=penStatus(i),k=i.kids?i.kids.length:0,sub=[i.chicks?fmt(i.chicks)+' فرخ':'',i.eggN?fmt(i.eggN)+' بيضة':''].filter(Boolean).join(' · ')||fmt(i.birds)+' طير';
+  return `<button class="ptile pen-go" data-p="${i.p}" style="${st.bg?'background:'+st.bg+';':''}border-inline-start-color:${st.c}"><span class="h"><b dir="ltr">${i.p}</b>${k?`<small>${fmt(k)} محكر</small>`:''}</span><span class="v num">${fmt(i.pairs)}<small>زوج</small></span><span class="s" style="${st.n?'color:'+st.c:''}">${st.n==='جاهز للسحب'?fmt(i.ready)+' جاهز للسحب':st.n==='فروخ'?fmt(i.chicks)+' فرخ':st.n==='بيض'?fmt(i.eggN)+' بيضة':st.n?esc(st.n):sub}</span></button>`}).join('')}</div>`:''}
  ${groupsOf(AC.map(i=>i.p)).map(g=>{const its=AC.filter(i=>penGroup(i.p)===g.k).sort((a,b)=>penCmp(a.p,b.p));return `<div class="sh" style="margin-top:16px"><h3>محاكر ${g.k} <span class="chip">${fmt(its.length)}</span></h3></div><div class="cgrid">${its.map(i=>{const st=cageStatus(i);return `<button class="cage pen-go" data-p="${i.p}" style="background:${st.bg};border-color:${st.c}" title="${esc(st.n)}"><b dir="ltr">${i.p}</b><span style="color:${st.c}">${esc(st.n)}</span></button>`}).join('')}</div>`}).join('')}
  ${!A.length?'<div class="card empty">ما فيه نتائج</div>':''}
  ${A.length?`<div class="legend" style="flex-wrap:wrap;padding:10px 2px 0"><span><i style="background:var(--mute)"></i>فاضي</span>${AC.length?'<span><i style="background:var(--ink)"></i>زوج</span>':''}<span><i style="background:var(--vio)"></i>بيض</span><span><i style="background:var(--pri)"></i>فروخ</span><span><i style="background:var(--warn)"></i>جاهز للسحب</span><span><i style="background:var(--bad)"></i>متأخر / متوقف</span></div>`:''}`;
