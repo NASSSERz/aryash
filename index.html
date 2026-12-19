@@ -62,8 +62,10 @@ main{padding:16px 16px calc(96px + env(safe-area-inset-bottom));max-width:1100px
  main{padding:24px 28px 40px}
  .fab{bottom:28px!important}
 }
-.fab{position:fixed;inset-inline-start:18px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:7;height:54px;padding:0 20px 0 22px;border-radius:18px;border:0;background:var(--pri);color:var(--pri-ink);font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 10px 24px color-mix(in srgb,var(--pri) 40%,transparent);cursor:pointer}
-.fab svg{width:22px;height:22px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round}
+.fab{position:fixed;inset-inline-start:16px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:7;width:52px;height:52px;padding:0;border-radius:50%;border:0;background:var(--pri);color:var(--pri-ink);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px color-mix(in srgb,var(--pri) 35%,transparent),0 1px 3px #0002;cursor:pointer;transition:transform .15s}
+.fab:active{transform:scale(.92)}
+.fab svg{width:24px;height:24px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round}
+body[data-view=settings] .fab,body[data-view=money] .fab{display:none}
 </style>
 <div class="app">
 <header class="top">
@@ -124,7 +126,7 @@ h3{font-size:15px;margin:0;font-weight:700}
 </main>
 </div>
 
-<button class="fab" id="fab"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>تسجيل</button>
+<button class="fab" id="fab" aria-label="تسجيل جديد" title="تسجيل جديد"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 
 <style>
 .tools{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
@@ -316,8 +318,8 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_VER='1.6.1'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
-const APP_V=38; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
+const APP_VER='1.6.2'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
+const APP_V=39; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)(?:-(\d+))?$/.exec(p);return m?[m[1],+m[2],+(m[3]||0)]:[p,0,0]};
@@ -592,7 +594,7 @@ function render(){V[view]();if(sheetPen)penSheet(sheetPen,true)}
 let renderLater=false;
 function liveRender(){const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select')&&a.closest('#v-'+view)){renderLater=true;if(sheetPen)penSheet(sheetPen,true);return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!renderLater)return;const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select')&&a.closest('#v-'+view))return;renderLater=false;render()},0));
-function go(v){if(!V[v]||(v==='money'&&ISW()))v='home';view=v;
+function go(v){if(!V[v]||(v==='money'&&ISW()))v='home';view=v;document.body.dataset.view=v;
  for(const k in V)$('#v-'+k).hidden=k!==v;
  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
  V[v]();window.scrollTo(0,0)}
