@@ -1,0 +1,1 @@
+try{const m=localStorage.getItem('ar.mode')||(['night','slate'].includes(localStorage.getItem('ar.skin'))?'dark':'auto');document.documentElement.style.colorScheme=m==='auto'?'light dark':m;document.documentElement.dataset.mode=m}catch(e){}
