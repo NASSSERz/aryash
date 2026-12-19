@@ -344,8 +344,8 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_VER='1.8.3'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
-const APP_V=49; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
+const APP_VER='1.9.0'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
+const APP_V=50; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)(?:-(\d+))?$/.exec(p);return m?[m[1],+m[2],+(m[3]||0)]:[p,0,0]};
@@ -995,6 +995,7 @@ async function checkUpdate(){if(updShown||!navigator.onLine)return;
   if(m&&+m[1]>APP_V){updShown=true;const b=document.createElement('div');b.className='upd';b.setAttribute('role','status');
    b.innerHTML='<span>فيه نسخة جديدة من التطبيق'+(mv?' (<span dir="ltr">'+esc(mv[1])+'</span>)':'')+'</span><button type="button">تحديث</button>';
    b.querySelector('button').onclick=()=>location.replace(location.pathname+'?v='+m[1]+location.hash);document.body.appendChild(b)}}catch(_){}}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 setTimeout(checkUpdate,3000);setInterval(checkUpdate,30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 function closeMenu(){const m=document.querySelector('.rmenu');if(m)m.remove()}
 async function delBulk(id){const rec=recs.find(x=>x.id===id);if(!rec)return;const all=recs.filter(x=>x.bulk&&x.ts===rec.ts&&x.type===rec.type);
