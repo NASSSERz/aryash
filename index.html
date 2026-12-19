@@ -316,8 +316,8 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_VER='1.5.2'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
-const APP_V=36; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
+const APP_VER='1.6.0'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
+const APP_V=37; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)(?:-(\d+))?$/.exec(p);return m?[m[1],+m[2],+(m[3]||0)]:[p,0,0]};
@@ -347,7 +347,7 @@ const ico=k=>`<svg class="ico" viewBox="0 0 24 24">${I[k]}</svg>`;
 const T={
  pair:{n:'أزواج',f:[['count','عدد الأزواج','number'],['male','حلقة الذكر','text'],['female','حلقة الأنثى','text']]},
  egg:{n:'بيض',f:[['count','عدد البيض','number']]},
- hatch:{n:'فقس',f:[['count','عدد الفروخ','number']]},
+ hatch:{n:'فقس',f:[['count','عدد الفروخ','number'],['bad','بيض ما فقس (خربان) · اختياري','number']]},
  pull:{n:'سحب',f:[['count','عدد الفروخ المسحوبة','number'],['dest','الوجهة','select',['بيع','ذبح','تربية','أخرى']],['price','سعر الحبة (ر.س)','number']]},
  add:{n:'إضافة',f:[['count','عدد الطيور','number'],['amount','سعر الشراء (ر.س)','number']]},
  death:{n:'نفوق',f:[['count','العدد','number'],['who','من','select',['كبار','فروخ']],['reason','السبب','text']]},
@@ -392,7 +392,7 @@ function rawInfo(p){
  const take=(q,n,alive)=>{for(const it of q){if(n<=0)break;if(!it.left||!alive(it))continue;const k=Math.min(it.left,n);it.left-=k;n-=k}};
  for(const x of ev){const c=+x.count||0;
   if(x.type==='egg')eq.push({date:x.date,due:addDays(x.date,cfg.hatchDays),left:c});
-  else if(x.type==='hatch'){take(eq,c,e=>e.date<=x.date&&x.date<=addDays(e.due,EGG_GRACE));hq.push({date:x.date,left:c})}
+  else if(x.type==='hatch'){const inw=e=>e.date<=x.date&&x.date<=addDays(e.due,EGG_GRACE);take(eq,c,inw);if(+x.bad>0)take(eq,+x.bad,inw);if(c)hq.push({date:x.date,left:c})}
   else take(hq,c,x.type==='pull'?h=>h.date<=x.date&&x.date<=addDays(h.date,cfg.pullAge+SQ_KEEP):h=>h.date<=x.date)}
  const eggs=eq.filter(e=>e.left>0&&daysTo(e.due)>=-EGG_GRACE).map(e=>({pen:p,due:e.due,count:e.left,late:daysTo(e.due)<0}));
  eggs.sort((a,b)=>a.due<b.due?-1:1);
@@ -421,8 +421,8 @@ function penStatus(i){
  if(!i.pairs)return {n:'فاضي',c:'var(--mute)',bg:'var(--card2)'};
  return {n:'',c:'var(--line)',bg:''}}
 function cageTag(i){const st=cageStatus(i),late=i.eggs.some(e=>e.late);return {st,t:i.ready?fmt(i.ready)+' جاهز':i.chicks?fmt(i.chicks)+' فرخ':late?'بيض متأخر':i.eggN?fmt(i.eggN)+' بيض':!i.pairs?'فاضي':st.k==='idle'?'متوقف':'زوج'}}
-function cageCell(c,label){const i=penInfo(c),{st,t}=cageTag(i),hot=st.k&&st.k!=='pair';
- return `<button class="cage pen-go${hot?' hot':''}" data-p="${c}" style="--sc:${st.k==='pair'?'var(--mute)':st.c}"><b dir="ltr">${esc(label)}</b><span><i></i>${esc(t)}</span></button>`}
+function cageCell(c,label){const i=penInfo(c),{st,t}=cageTag(i),hot=st.k&&st.k!=='pair',more=(i.chicks||i.ready)&&i.eggN?fmt(i.eggN)+' بيض':'';
+ return `<button class="cage pen-go${hot?' hot':''}" data-p="${c}" style="--sc:${st.k==='pair'?'var(--mute)':st.c}"><b dir="ltr">${esc(label)}</b><span><i></i>${esc(t)}</span>${more?`<span style="color:var(--vio)"><i style="background:var(--vio)"></i>${more}</span>`:''}</button>`}
 function cageStatus(i){
  if(i.ready)return {k:'ready',n:'جاهز للسحب',c:'var(--warn)',bg:'color-mix(in srgb,var(--warn) 16%,var(--card))'};
  if(i.soon){const h=i.r.filter(x=>x.type==='hatch').reduce((m,x)=>x.date>m?x.date:m,'');return {k:'chicks',n:'فروخ'+(h?' · '+(-daysTo(h))+' يوم':''),c:'var(--pri)',bg:'color-mix(in srgb,var(--pri) 14%,var(--card))'}}
@@ -449,6 +449,7 @@ function money(month){
 function desc(x){const p=[];
  if(x.count)p.push(fmt(x.count)+' '+({egg:'بيضة',hatch:'فرخ',pull:'فرخ',pair:'زوج'}[x.type]||'طير'));
  if(x.male||x.female)p.push((x.male||'—')+' × '+(x.female||'—'));
+ if(+x.bad>0)p.push(fmt(x.bad)+' بيضة خربانة');
  if(x.med)p.push(x.med);if(x.next)p.push('القادم '+fd(x.next));if(x.cat)p.push(x.cat);if(x.dest)p.push(x.dest);if(x.who==='فروخ')p.push('فروخ');if(x.price)p.push('الحبة '+fmt(x.price)+' ر.س');if(x.reason)p.push(x.reason);
  if(x.type==='egg')p.push('فقس متوقع '+fd(addDays(x.date,cfg.hatchDays)));
  if(x.note)p.push(x.note);return p.join(' · ')}
@@ -644,7 +645,7 @@ function syncPick(){const sel=$('#fPen'),top=$('#fTop'),kp=$('#kidPick');if(!sel
  const S=new Set(kidMulti.length?kidMulti:[v]),multi=!editRec,ready=ks.filter(c=>penInfo(c).ready>0);
  kp.innerHTML=`<div class="f"><label>المحكر${multi?' · تقدر تختار أكثر من واحد':''}</label>
  ${multi?`<div class="kbar"><button type="button" class="link" data-kall="${tv}">تحديد الكل</button>${formType==='pull'&&ready.length?`<button type="button" class="link" data-kready="${tv}">الجاهزة (${fmt(ready.length)})</button>`:''}${S.size>1?`<button type="button" class="link" data-knone="${ks[0]}" style="color:var(--mute)">مسح</button><span class="n">${fmt(S.size)} محكر</span>`:''}</div>`:''}
- <div class="kgrid">${has(tv)?`<button type="button" class="kp all${S.has(tv)?' on':''}" data-kp="${tv}"><b>${BULK_T.includes(formType)?'الكل':'العشة'}</b><span>${BULK_T.includes(formType)?'العشة كاملة':'نفسها'}</span></button>`:''}${ks.map(c=>{const i=penInfo(c),st=cageStatus(i),late=i.eggs.some(e=>e.late),tag=i.ready?fmt(i.ready)+' جاهز':i.chicks?fmt(i.chicks)+' فرخ':late?'متأخر':i.eggN?fmt(i.eggN)+' بيض':!i.pairs?'فاضي':st.k==='idle'?'متوقف':'زوج';
+ <div class="kgrid">${has(tv)?`<button type="button" class="kp all${S.has(tv)?' on':''}" data-kp="${tv}"><b>${BULK_T.includes(formType)?'الكل':'العشة'}</b><span>${BULK_T.includes(formType)?'العشة كاملة':'نفسها'}</span></button>`:''}${ks.map(c=>{const i=penInfo(c),st=cageStatus(i),late=i.eggs.some(e=>e.late),tag=(i.ready?fmt(i.ready)+' جاهز':i.chicks?fmt(i.chicks)+' فرخ':late?'متأخر':i.eggN?fmt(i.eggN)+' بيض':!i.pairs?'فاضي':st.k==='idle'?'متوقف':'زوج')+((i.chicks||i.ready)&&i.eggN?' +'+fmt(i.eggN)+'ب':'');
   return `<button type="button" class="kp${S.has(c)?' on':''}" data-kp="${c}"><b dir="ltr">${c.slice(tv.length+1)}</b><span><i style="background:${st.k==='pair'||!st.k?'var(--mute)':st.c}"></i>${esc(tag||'—')}</span></button>`}).join('')}</div>
  ${S.size>1?`<p style="color:var(--pri);font-size:12.5px;font-weight:600;margin:6px 2px 0">ينسجّل لكل محكر مختار نفس العدد اللي تكتبه تحت</p>`:''}</div>`}
 function bulkHint(){const sel=$('#fPen'),h=$('#bulkHint');if(!sel||!h)return;const v=sel.value;
@@ -680,7 +681,7 @@ async function save(e){e.preventDefault();
  const r={pen:$('#fPen').value,type:formType,date:$('#fDate').value||today(),ts:Date.now()};if(!r.pen){$('#err').textContent='اختر العشة';return}const note=$('#fNote').value.trim();if(note)r.note=note;
  for(const [k,,t] of T[formType].f){if(formType==='pull'&&k==='price'&&($('#x_dest').value!=='بيع'||ISW()))continue;const v=digits($('#x_'+k).value).trim();if(v==='')continue;
   if(t==='number'){const n=toNum(v);if(!isFinite(n)||n<0){$('#err').textContent='رقم غير صحيح';return}r[k]=n}else r[k]=v}
- if(['egg','hatch','add','death','sale','pull'].includes(formType)&&!r.count){$('#err').textContent='اكتب العدد';return}
+ if(['egg','hatch','add','death','sale','pull'].includes(formType)&&!r.count&&!(formType==='hatch'&&r.bad>0)){$('#err').textContent='اكتب العدد';return}
  if((formType==='sale'||formType==='expense')&&!r.amount){$('#err').textContent='اكتب المبلغ';return}
  if(formType==='pull'){if(r.dest!=='بيع'||!r.price)delete r.price;else r.amount=Math.round(r.count*r.price*100)/100}
  const btn=e.target.querySelector('[type=submit]');if(btn.disabled)return;btn.disabled=true;
