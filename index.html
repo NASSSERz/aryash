@@ -343,8 +343,8 @@ const FIREBASE_CONFIG={
 <script>
 {
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
-const APP_VER='1.8.0'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
-const APP_V=46; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
+const APP_VER='1.8.1'; /* رقم النسخة الظاهر — يتغيّر مع كل تحديث */
+const APP_V=47; /* رقم داخلي للتحديث التلقائي — يزيد 1 مع كل نسخة */
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
 const penKey=p=>{const m=/^([A-Z]+)(\d+)(?:-(\d+))?$/.exec(p);return m?[m[1],+m[2],+(m[3]||0)]:[p,0,0]};
@@ -642,8 +642,14 @@ function unlockScroll(){if(lockY===null)return;const y=lockY;lockY=null;
  if(document.body.classList.contains('paged')){document.body.classList.remove('paged');window.scrollTo(0,y);return}
  const b=document.body.style;b.position=b.top=b.left=b.right=b.width=b.overflow='';window.scrollTo(0,y)}
 const SBAR='<div class="sbar"><button class="back" data-close aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>رجوع</button><span class="sb-logo">أرياش</span></div><div class="grab"></div>';
-function openSheet(html){if(!bg.classList.contains('on'))lastFocus=document.activeElement;sh.innerHTML=SBAR+html;sh.scrollTop=0;sh.scrollLeft=0;bg.classList.add('on');lockScroll()}
-function closeSheet(){bg.classList.remove('on');sheetPen=null;unlockScroll();lastFocus&&lastFocus.focus&&lastFocus.focus()}
+/* كل صفحة تنفتح تاخذ خطوة في سجل المتصفح، عشان السحب من الطرف أو زر الرجوع يسكّرها بدل ما يغيّر الصفحة اللي تحتها */
+let pendBack=null,ignorePop=false;const hasSheetState=()=>!!(history.state&&history.state.sheet);
+function openSheet(html){const was=bg.classList.contains('on');if(!was)lastFocus=document.activeElement;
+ if(pendBack){clearTimeout(pendBack);pendBack=null}else if(!was&&!hasSheetState()){try{history.pushState({sheet:1},'')}catch(_){}}
+ sh.innerHTML=SBAR+html;sh.scrollTop=0;sh.scrollLeft=0;bg.classList.add('on');lockScroll()}
+function hideSheet(){bg.classList.remove('on');sheetPen=null;unlockScroll();lastFocus&&lastFocus.focus&&lastFocus.focus()}
+function closeSheet(){hideSheet();if(hasSheetState()&&!pendBack)pendBack=setTimeout(()=>{pendBack=null;if(!bg.classList.contains('on')&&hasSheetState()){ignorePop=true;history.back()}},0)}
+addEventListener('popstate',()=>{if(ignorePop){ignorePop=false;return}if(bg.classList.contains('on')){if(pendBack){clearTimeout(pendBack);pendBack=null}closeMenu&&closeMenu();hideSheet()}})
 function penSheet(p,keep){sheetPen=p;const i=penInfo(p);
  const html=`<div class="shd"><h2>${unitN(p)} <span dir="ltr">${p}</span></h2><div style="display:flex;align-items:center;gap:8px"><button class="x own" data-editpen="${p}" aria-label="تعديل العشة" style="color:var(--pri)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>${X}</div></div>
  <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px">
