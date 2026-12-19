@@ -7,10 +7,11 @@ MOCK = r"""
 const store={}, ls=[];
 const col=p=>Object.keys(store).filter(k=>k.startsWith(p+'/')&&!k.slice(p.length+1).includes('/'));
 const notify=()=>ls.slice().forEach(f=>f());
+const ap=(old,d)=>{const o={...(old||{})};for(const k in d){const v=d[k];if(v&&v.__op==='union')o[k]=[...new Set([...(o[k]||[]),...v.v])];else if(v&&v.__op==='remove')o[k]=(o[k]||[]).filter(x=>!v.v.includes(x));else o[k]=v}return o};
 const docRef=path=>({path,id:path.split('/').pop(),
   get:async()=>({exists:path in store,data:()=>store[path]}),
-  set:async(d,o)=>{store[path]=o&&o.merge?{...(store[path]||{}),...d}:d;notify()},
-  update:async d=>{store[path]={...(store[path]||{}),...d};notify()},
+  set:async(d,o)=>{store[path]=o&&o.merge?ap(store[path],d):ap({},d);notify()},
+  update:async d=>{store[path]=ap(store[path],d);notify()},
   delete:async()=>{delete store[path];notify()},
   onSnapshot:(a,b)=>{const cb=typeof a==='function'?a:b;const f=()=>cb({exists:path in store,data:()=>store[path],metadata:{fromCache:false}});ls.push(f);setTimeout(f,0);return()=>{}}});
 const colRef=p=>({path:p,
@@ -25,7 +26,7 @@ const fsd={doc:docRef,collection:colRef,enablePersistence:()=>Promise.resolve(),
 const user=window.__noUser?null:{email:'a@b.c',uid:'u1'};
 const authO={onAuthStateChanged:cb=>{setTimeout(()=>cb(user),0);return()=>{}},signInWithEmailAndPassword:async()=>({user}),signOut:async()=>{},currentUser:user};
 window.__store=store;window.__notify=notify;
-window.firebase={apps:[],initializeApp(){const a={name:'[DEFAULT]'};this.apps.push(a);return a},auth:()=>authO,firestore:Object.assign(()=>fsd,{FieldValue:{serverTimestamp:()=>Date.now(),delete:()=>undefined,increment:n=>n,arrayUnion:(...a)=>a,arrayRemove:(...a)=>a},FieldPath:{documentId:()=>'__id__'}})};
+window.firebase={apps:[],initializeApp(){const a={name:'[DEFAULT]'};this.apps.push(a);return a},auth:()=>authO,firestore:Object.assign(()=>fsd,{FieldValue:{serverTimestamp:()=>Date.now(),delete:()=>undefined,increment:n=>n,arrayUnion:(...a)=>({__op:'union',v:a}),arrayRemove:(...a)=>({__op:'remove',v:a})},FieldPath:{documentId:()=>'__id__'}})};
 })();
 """
 
