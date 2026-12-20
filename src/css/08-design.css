@@ -381,3 +381,10 @@ body.fabhide .fab{transform:translateY(150px);opacity:0;pointer-events:none}
 .prow .rv{white-space:nowrap}
 .prow .rp{margin-inline-start:auto;flex-wrap:nowrap;overflow:hidden}
 .prow .rp em{white-space:nowrap}
+
+/* المربعين بالصف: الطير يرجع بالمساحة الفاضية، وحتى العشة اللي فيها محاكر */
+.ptile .kt{display:none;font-style:normal}
+.pgrid.g2 .ptile .kt{display:inline}
+.pgrid.g2 .ptile::after,.pgrid.g2 .ptile.pen-x::after{display:block;top:50%;bottom:auto;inset-inline-end:16px;width:50px;height:50px;transform:translateY(-35%)}
+.pgrid.g2 .ptile .h{padding-inline-end:0}
+.pgrid.g2 .ptile.pen-x .h small.k{position:static;margin-inline-start:6px}
