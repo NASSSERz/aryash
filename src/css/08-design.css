@@ -338,3 +338,12 @@ body.fabhide .fab{transform:translateY(150px);opacity:0;pointer-events:none}
 .ptile .sl em{font-style:normal}
 .ptile .sl em+em::before{content:" · ";color:var(--mute);font-weight:600}
 
+
+/* العشة اللي فيها محاكر: العدد شارة صغيرة جنب الرمز بنفس السطر */
+.ptile .h{flex-wrap:nowrap}
+.ptile .h small.k{font-size:11px;font-weight:700;color:var(--olive-2);background:color-mix(in srgb,var(--olive-2) 12%,transparent);border-radius:99px;padding:1px 6px 1px 4px;line-height:1.5}
+.ptile .sl{font-size:11px;letter-spacing:-.1px}
+
+.ptile.pen-x::after{display:none}
+.ptile.pen-x .h small.k{position:absolute;top:11px;inset-inline-end:10px}
+.ptile.pen-x .h{padding-inline-end:44px}
