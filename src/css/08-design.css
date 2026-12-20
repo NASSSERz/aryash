@@ -332,3 +332,9 @@ body.fabhide .fab{transform:translateY(150px);opacity:0;pointer-events:none}
 
 /* بطاقة العشة حيادية دايم، وحالتها خط لون تحت مثل المحاكر */
 .ptile::before{top:auto;bottom:0;inset-inline-end:auto;left:26%;right:26%;width:auto;height:3px;border-radius:3px 3px 0 0;box-shadow:none;background:var(--stc,transparent)}
+
+/* حالة العشة بسطر واحد، والبطاقات كلها بنفس الطول */
+.ptile .sl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptile .sl em{font-style:normal}
+.ptile .sl em+em::before{content:" · ";color:var(--mute);font-weight:600}
+
