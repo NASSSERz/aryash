@@ -274,3 +274,7 @@ body.fabhide .fab{transform:translateY(24px) scale(.6);opacity:0;pointer-events:
 .ptile::after{width:40px;height:40px;bottom:10px;inset-inline-end:10px;opacity:.3}
 :root[data-mode=light] .ptile::after{opacity:.16}
 @media (prefers-color-scheme:light){:root[data-mode=auto] .ptile::after{opacity:.16}}
+/* الطير فوق يسار، والنقطة تنزل تحت */
+.ptile::after{top:10px;bottom:auto;inset-inline-end:10px;width:34px;height:34px;transform:none}
+.ptile::before{top:auto;bottom:14px;inset-inline-end:14px}
+.ptile .h{padding-inline-end:38px}
