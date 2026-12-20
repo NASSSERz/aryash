@@ -641,6 +641,8 @@ function applyCols(kind,html){const c=cfg.sheetCols&&cfg.sheetCols[kind];if(!Arr
  return html}
 function sheetHTML(kind,pens){let html=applyCols(kind,SHEETS[kind].replace('color:#b78100','color:var(--pg,#b78100)'));
  /* تصميم الهوية: عاجي وزيتوني وقمحي، خفيف على الحبر */
+ /* «أرياش» كبيرة وخفيفة بنص الورقة */
+ html=html.replace('<div style="width:',`<div style="position:relative;width:`).replace(/(<div style="position:relative;[^>]*>)/,(m)=>m+`<div aria-hidden="true" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden;z-index:2"><span style="font-family:'Reem Kufi',Tajawal,sans-serif;font-weight:700;font-size:${kind==='daily'?320:250}px;line-height:1;color:#b38a45;opacity:.07;transform:rotate(-24deg);white-space:nowrap">أرياش</span></div>`);
  html=html.replace(/<svg viewBox="50 10 370 270"[\s\S]*?<\/svg>/,'<img src="logo.png" alt="" style="width:56px;height:56px;border-radius:14px;display:block;flex:none">')
   .replace(kind==='daily'?'<div style="display:flex;align-items:center;justify-content:space-between;gap:24px">':'<div style="display:flex;align-items:center;gap:12px">',m=>m.replace('style="','style="padding:0 2px 12px;border-bottom:2px solid #b38a45;'))
   .replace("font-weight:700;font-size:24px;line-height:1.1;color:var(--pg,#b78100)","font-weight:700;font-size:16px;line-height:1.1;color:#b38a45;letter-spacing:.3px")
