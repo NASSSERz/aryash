@@ -266,3 +266,7 @@ body.fabhide .fab{transform:translateY(24px) scale(.6);opacity:0;pointer-events:
 :root[data-mode=light] .ptile::after{opacity:.28}
 .ptile::before{top:14px;bottom:auto;inset-inline-end:14px}
 .ptile .h{padding-inline-end:18px}
+/* الطير أصغر وأبعد عن الأرقام، وبالفاتح زيتوني خفيف */
+.ptile::after{width:48px;height:48px;bottom:-12px;inset-inline-end:-12px;opacity:.2}
+:root[data-mode=light] .ptile::after{background-image:url(/mark-olive.png);opacity:.1}
+@media (prefers-color-scheme:light){:root[data-mode=auto] .ptile::after{background-image:url(/mark-olive.png);opacity:.1}}
