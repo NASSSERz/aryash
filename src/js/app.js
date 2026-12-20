@@ -626,11 +626,11 @@ function bulkSheet(){sheetPen=null;const A=leaves().map(penInfo);
   const solo=TOP().filter(p=>!kidsOf(p).length),nest=TOP().filter(p=>kidsOf(p).length),nh=leaves().filter(c=>any&&!ch(c)).length;
   return `${any?`<p class="bnote">يطلع لك بس اللي فيها فروخ${nh?` · <button type="button" class="link" id="bAll" style="padding:0">عرض الكل (${fmt(nh)})</button>`:''}</p>`:''}
   ${solo.length?`<div class="card rows bsec${solo.every(c=>hid(c))?' bx':''}">${solo.map(c=>`<div class="row brow${hid(c)}"><span class="pill" dir="ltr">${c}</span><div class="grow s">${tg(c)}</div>${inp(c)}</div>`).join('')}</div>`:''}
-  ${nest.map(pn=>{const ks=kidsOf(pn);return `<div class="card bsec${ks.every(c=>hid(c))&&!rawInfo(pn).chicks?' bx':''}"><div class="bhd"><b dir="ltr">${pn}</b><span>محاكر</span></div><div class="bgrid">${(rawInfo(pn).chicks>0?[pn]:[]).concat(ks).map(c=>`<label class="bcell${hid(c)}"><span class="bl"><b dir="ltr">${c===pn?'العشة':c.slice(pn.length+1)}</b><small>${tg(c)}</small></span>${inp(c)}</label>`).join('')}</div></div>`}).join('')}`})()}
+  ${nest.map(pn=>{const ks=kidsOf(pn),hot=ks.filter(ch).length+(rawInfo(pn).chicks>0?1:0),rd=ks.reduce((a,c)=>a+penInfo(c).ready,0);return `<div class="card bsec${ks.every(c=>hid(c))&&!rawInfo(pn).chicks?' bx':''}${hot?'':' fold'}" data-bsec="${pn}"><button type="button" class="bhd" data-bfold><b dir="ltr">${pn}</b><span>${fmt(ks.length)} محكر${hot?' · '+fmt(hot)+' فيها فروخ':''}${rd?' · '+fmt(rd)+' جاهز':''}</span><em class="bs"></em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button><div class="bgrid">${(rawInfo(pn).chicks>0?[pn]:[]).concat(ks).map(c=>`<label class="bcell${hid(c)}"><span class="bl"><b dir="ltr">${c===pn?'العشة':c.slice(pn.length+1)}</b><small>${tg(c)}</small></span>${inp(c)}</label>`).join('')}</div></div>`}).join('')}`})()}
  <div class="sum" style="justify-content:center;font-size:15px">المجموع: <b class="num" id="bTot">0</b> فرخ<span id="bAmt"></span></div>
  <div class="err" id="bErr"></div><button class="btn" type="submit">حفظ السحب</button></form>`)}
 const num=toNum;
-function bulkAmt(){const sale=$('#bDest')&&$('#bDest').value==='بيع'&&!ISW();const f=$('#bPriceF');if(!f)return;f.style.display=sale?'':'none';
+function bulkAmt(){document.querySelectorAll('#bulk [data-bsec]').forEach(sec=>{const t=[...sec.querySelectorAll('[data-bp]')].reduce((a,n)=>a+(num(n.value)||0),0),e=sec.querySelector('.bs');if(e)e.textContent=t?fmt(t)+' فرخ':''});const sale=$('#bDest')&&$('#bDest').value==='بيع'&&!ISW();const f=$('#bPriceF');if(!f)return;f.style.display=sale?'':'none';
  const pr=toNum($('#bPrice').value),tot=[...sh.querySelectorAll('[data-bp]')].reduce((a,n)=>a+(num(n.value)||0),0),o=$('#bAmt');
  o.innerHTML=sale&&pr>0&&tot>0?` · <b class="num">${fmt(Math.round(tot*pr*100)/100)}</b> ر.س`:''}
 async function saveBulk(e){e.preventDefault();const date=$('#bDate').value||today(),dest=$('#bDest').value,price=dest==='بيع'&&!ISW()?toNum($('#bPrice').value):0;
@@ -809,6 +809,7 @@ document.addEventListener('click',e=>{
  if(t.closest('[data-close]')||t===bg){if(formParent&&$('#form')){const p=formParent;formParent=null;penSheet(p);return}closeSheet();return}
  const pg=t.closest('.pen-go');if(pg){penSheet(pg.dataset.p);return}
  const pv=t.closest('[data-pv]');if(pv){penView=pv.dataset.pv;try{localStorage.setItem('ar.penView',penView)}catch(_){}vPens();return}
+ const bf=t.closest('[data-bfold]');if(bf){bf.parentElement.classList.toggle('fold');return}
  const kf=t.closest('[data-kf]');if(kf){kidF=kidF===kf.dataset.kf?'':kf.dataset.kf;const y=scrollY;vPens();scrollTo(0,y);return}
  const px=t.closest('.pen-x');if(px){penOpen=penOpen===px.dataset.p?'':px.dataset.p;kidF='';const y=scrollY;vPens();scrollTo(0,y);return}
  const dyb=t.closest('.dayb');if(dyb){const d=dyb.dataset.day,on=!dyb.classList.contains('on'),F=FOLD[dyb.dataset.ctx];if(F){if(on){F.o.add(d);F.c.delete(d)}else{F.o.delete(d);F.c.add(d)}}dyb.classList.toggle('on',on);dyb.setAttribute('aria-expanded',on);dyb.nextElementSibling.hidden=!on;return}
