@@ -270,3 +270,7 @@ body.fabhide .fab{transform:translateY(24px) scale(.6);opacity:0;pointer-events:
 .ptile::after{width:48px;height:48px;bottom:-12px;inset-inline-end:-12px;opacity:.2}
 :root[data-mode=light] .ptile::after{background-image:url(/mark-olive.png);opacity:.1}
 @media (prefers-color-scheme:light){:root[data-mode=auto] .ptile::after{background-image:url(/mark-olive.png);opacity:.1}}
+/* الطير مرفوع شوي وكامل داخل البطاقة */
+.ptile::after{width:40px;height:40px;bottom:10px;inset-inline-end:10px;opacity:.3}
+:root[data-mode=light] .ptile::after{opacity:.16}
+@media (prefers-color-scheme:light){:root[data-mode=auto] .ptile::after{opacity:.16}}
