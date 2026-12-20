@@ -641,12 +641,16 @@ function applyCols(kind,html){const c=cfg.sheetCols&&cfg.sheetCols[kind];if(!Arr
  return html}
 function sheetHTML(kind,pens){let html=applyCols(kind,SHEETS[kind].replace('color:#b78100','color:var(--pg,#b78100)'));
  /* تصميم الهوية: عاجي وزيتوني وقمحي، خفيف على الحبر */
+ /* لغات العمال أكبر وأوضح */
+ html=html.replace(/font-size:(\d+)px;opacity:\.9" lang="(ur|am)"/g,(m,n,l)=>`font-size:${+n+2}px;opacity:1" lang="${l}"`)
+  .replace('<span style="font-family:\'Noto Naskh Arabic\',serif;font-weight:500" lang="ur">','<span style="font-family:\'Noto Naskh Arabic\',serif;font-weight:600;font-size:13.5px" lang="ur">')
+  .replace(/font-weight:500;font-size:11px" lang="am"/g,'font-weight:600;font-size:12.5px" lang="am"');
  html=html.replace(/<svg viewBox="50 10 370 270"[\s\S]*?<\/svg>/,'<div style="display:flex;align-items:center;gap:12px;flex:none;padding-inline-end:18px;margin-inline-end:6px;border-inline-end:1.5px solid #e2d9c3"><img src="logo-mark.png" alt="" style="width:64px;height:64px;display:block;flex:none"><div style="line-height:1"><div style="font-family:\'Reem Kufi\',Tajawal,sans-serif;font-weight:700;font-size:34px;color:#3d4a2a;line-height:1.05">أرياش</div></div></div>')
   .replace(kind==='daily'?'<div style="display:flex;align-items:center;justify-content:space-between;gap:24px">':'<div style="display:flex;align-items:center;gap:12px">',m=>m.replace('style="','style="padding:0 2px 12px;border-bottom:2px solid #b38a45;'))
   .replace(/<div style="font-family:'Reem Kufi',Tajawal,sans-serif;font-weight:700;font-size:24px;line-height:1.1;color:var\(--pg,#b78100\)">أرياش<\/div>/,'')
   .replace('<h1 style="margin:0;font-size:24px;font-weight:800;line-height:1.2">','<h1 style="margin:0;font-size:26px;font-weight:800;line-height:1.25;color:#2c371d">')
   .replace('color:#4a554e','color:#7b7864').replace(/border-bottom:1\.5px solid #1b1f1c/g,'border-bottom:1.5px solid #3d4a2a').replace(/color:#1b1f1c/g,'color:#272e1d').replace(/color:#3f4a43/g,'color:#5c5a48');
- if(pens){const nc=(html.match(/<th scope="col"/g)||[]).length-1;html=html.replace(/<tbody>[\s\S]*?<\/tbody>/,'<tbody>'+pens.map(p=>`<tr><th scope="row">${esc(p)}</th>${'<td><br></td>'.repeat(nc)}</tr>`).join('')+'</tbody>')}
+ if(pens){const nc=(html.match(/<th scope="col"/g)||[]).length-1;const rh=Math.floor(kind==='daily'?Math.min(44,520/Math.max(pens.length,1)):Math.min(56,690/Math.max(pens.length,1)));html=html.replace(/<tbody>[\s\S]*?<\/tbody>/,'<tbody>'+pens.map(p=>`<tr style="height:${rh}px"><th scope="row">${esc(p)}</th>${'<td><br></td>'.repeat(nc)}</tr>`).join('')+'</tbody>')}
  if(pens&&pens.length&&isCage(pens[0]))html=html.replace('>العشة<','>المحكر<').replace('>باڑا<','>پنجرہ<').replace('>ክፍል<','>ጎጆ<');
  if(kind==='pull'){const ds=[...cfg.pullDays].sort((a,b)=>a-b);html=html.replace('%%DAYS%%',ds.map(d=>DAYTPL.replace('%%AR%%',DAYS3[d][0]).replace('%%UR%%',DAYS3[d][1]).replace('%%AM%%',DAYS3[d][2])).join(''))}
  return html}
