@@ -242,3 +242,6 @@ body.fabhide .fab{transform:translateY(24px) scale(.6);opacity:0;pointer-events:
 .pdesc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-4px 2px 14px}
 .pdesc .dsc{font-size:13.5px;color:var(--mute);line-height:1.5}
 .pdesc.add{border:1.5px dashed var(--line);background:none;border-radius:14px;padding:10px 14px;width:100%;justify-content:center;font:inherit;font-weight:600;font-size:13.5px;color:var(--olive-2);cursor:pointer;margin:0 0 14px}
+/* دمج رسمة صفحة الدخول مع الخلفية بدون حد */
+.login::before{content:"";position:absolute;left:0;right:0;bottom:0;height:40vw;background:linear-gradient(var(--bg) 0%,color-mix(in srgb,var(--bg) 60%,transparent) 30%,transparent 62%);pointer-events:none}
+.login form{position:relative;z-index:1}
