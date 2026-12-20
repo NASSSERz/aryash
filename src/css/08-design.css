@@ -421,7 +421,10 @@ body.fabhide .fab{transform:translateY(150px);opacity:0;pointer-events:none}
 .pgrid.g2>.popen.pfull{overflow:visible;position:relative}
 .pgrid.g2>.popen.pfull>.ptile.phd{border-radius:22px 22px 0 0}
 .pgrid.g2>.popen.pfull>.pkids{border-radius:0 0 22px 22px}
-.pgrid.g2>.popen.pfull::before{content:"";position:absolute;top:-9px;width:18px;height:18px;background:var(--card);border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);border-inline-start:1px solid color-mix(in srgb,var(--line) 60%,transparent);transform:translateX(50%) rotate(45deg);z-index:1}
-[dir=rtl] .pgrid.g2>.popen.pfull::before{transform:translateX(50%) rotate(45deg)}
-.pgrid.g2>.popen.pfull.ts::before{right:calc(25% - 1px)}
-.pgrid.g2>.popen.pfull.te::before{right:calc(75% - 1px)}
+/* رقبة منحنية بنفس اللون تربط العشة بالمحاكر */
+.pgrid.g2>.popen.pfull::before{content:"";position:absolute;top:-12px;width:46px;height:14px;background:var(--card);z-index:3;transform:translateX(50%);
+ -webkit-mask:radial-gradient(circle at 0 50%,#0000 7px,#000 7.5px) left/50.5% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 7px,#000 7.5px) right/50.5% 100% no-repeat;
+ mask:radial-gradient(circle at 0 50%,#0000 7px,#000 7.5px) left/50.5% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 7px,#000 7.5px) right/50.5% 100% no-repeat}
+.pgrid.g2>.popen.pfull.ts::before{right:25%}
+.pgrid.g2>.popen.pfull.te::before{right:75%}
+.pgrid.g2 .ptile.open:not(.phd){outline:0;border-color:color-mix(in srgb,var(--olive-2) 55%,transparent)}
