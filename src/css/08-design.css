@@ -206,7 +206,7 @@ h3{font-family:var(--fh);font-weight:600;font-size:18px}
 .login{background:var(--bg) url(/farm-hero.svg) center bottom/100% auto no-repeat;align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 8vh)}
 .login form{border-radius:30px;background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--sh2);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);padding:30px 22px 24px}
 .login img{width:92px;height:92px;border-radius:26px;background:none;padding:0;box-shadow:0 14px 30px -12px #2c371d99}
-.login h1{font-family:var(--fh);color:var(--olive);font-size:36px;margin:12px 0 2px}
+.login h1{font-family:var(--fh);color:var(--olive);font-size:36px;margin:12px 0 22px}
 .login .tag{text-align:center;color:var(--wheat);font-weight:600;font-size:13px;margin:0 0 22px}
 .role{white-space:nowrap}
 .bars .tr{display:flex;justify-content:flex-start}
