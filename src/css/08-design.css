@@ -260,3 +260,9 @@ body.fabhide .fab{transform:translateY(24px) scale(.6);opacity:0;pointer-events:
 .top img{width:50px;height:50px;border-radius:0;box-shadow:none;background:none;padding:0}
 .ptile .h{padding-inline-end:28px;flex-wrap:wrap;justify-content:flex-start;row-gap:1px;column-gap:6px}
 .ptile .h small,.ptile .h small.t{margin-inline-end:0}
+
+/* الطير الذهبي كبير وخفيف بزاوية البطاقة تحت، والنقطة ترجع فوق */
+.ptile::after{inset:auto;bottom:-10px;inset-inline-end:-10px;top:auto;width:58px;height:58px;background:url(/mark-gold.png) center/contain no-repeat;opacity:.2;transform:rotate(-8deg)}
+:root[data-mode=light] .ptile::after{opacity:.28}
+.ptile::before{top:14px;bottom:auto;inset-inline-end:14px}
+.ptile .h{padding-inline-end:18px}
