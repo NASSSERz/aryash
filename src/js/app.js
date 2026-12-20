@@ -30,19 +30,20 @@ const ico=k=>`<svg class="ico" viewBox="0 0 24 24">${I[k]}</svg>`;
 const SI={egg:'<path d="M12 3.5c3.6 0 6 5.4 6 9.4a6 6 0 0 1-12 0c0-4 2.4-9.4 6-9.4z"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',out:'<path d="M12 3.5v11M7.5 10 12 14.5 16.5 10"/><path d="M4.5 15.5v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/>',db:'<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',tag:'<path d="M12 3.5 20.5 8v8L12 20.5 3.5 16V8z"/><path d="M12 12V20M3.8 8.2 12 12l8.2-3.8"/>',seed:'<path d="M12 20.5V11"/><path d="M12 11c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5zM12 14c0-3-2.4-5-5.5-5 0 3 2.4 5 5.5 5z"/>',user:'<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',team:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6M17.5 14.2a6.5 6.5 0 0 1 4 5.8"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'};
 const sico=k=>`<span class="sicon"><svg viewBox="0 0 24 24">${SI[k]}</svg></span>`;
 const T={
- pair:{n:'أزواج',f:[['count','عدد الأزواج','number'],['male','حلقة الذكر','text'],['female','حلقة الأنثى','text']]},
  egg:{n:'بيض',f:[['count','عدد البيض','number']]},
  hatch:{n:'فقس',f:[['count','عدد الفروخ','number'],['bad','بيض ما فقس (خربان) · اختياري','number']]},
  pull:{n:'سحب',f:[['count','عدد الفروخ المسحوبة','number'],['dest','الوجهة','select',['بيع','ذبح','تربية','أخرى']],['price','سعر الحبة (ر.س)','number']]},
- add:{n:'إضافة',f:[['count','عدد الطيور','number'],['amount','سعر الشراء (ر.س)','number']]},
  death:{n:'نفوق',f:[['count','العدد','number'],['who','من','select',['كبار','فروخ']],['reason','السبب','text']]},
  sale:{n:'بيع',f:[['count','العدد','number'],['who','من','select',['كبار','فروخ']],['amount','المبلغ (ر.س)','number']]},
  vaccine:{n:'تطعيم',f:[['med','الدواء / التطعيم','text'],['next','الموعد القادم','date']]},
- expense:{n:'مصروف',f:[['cat','البند','select',['علف','علاج','معدات','عمالة','أخرى']],['amount','المبلغ (ر.س)','number']]}
+ expense:{n:'مصروف',f:[['cat','البند','select',['علف','علاج','معدات','عمالة','أخرى']],['amount','المبلغ (ر.س)','number']]},
+ pair:{n:'أزواج',f:[['count','عدد الأزواج','number'],['male','حلقة الذكر','text'],['female','حلقة الأنثى','text']]},
+ add:{n:'شراء طيور',f:[['count','عدد الطيور','number'],['amount','سعر الشراء (ر.س)','number']]}
 };
 let ROLE='owner',TEAM=[];const OWN_T=['add','sale','expense'];const ISW=()=>ROLE==='worker';
 const SKINS=[['ariash','أرياش','#00924a','#f6c445','#f3f5f1'],['night','ليلي','#0f1a14','#f2b51c','#2fbf72'],['sand','رملي','#8a5a1f','#00824a','#f6f0e4'],['sky','أزرق','#173f6e','#d08a00','#eef3f8'],['slate','رمادي داكن','#181d24','#4fb3a0','#e7b54a']];
 const $=s=>document.querySelector(s);
+const lastPen=()=>{try{return localStorage.getItem('ar.lastPen')||''}catch(_){return ''}};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -149,7 +150,7 @@ function grouped(rs,showPen,fold){
  if(!rs.length)return '<div class="card empty">لا توجد سجلات</div>';
  if(fold){const S=sorted(rs),days=[];S.forEach(x=>{const l=days[days.length-1];if(l&&l.d===x.date)l.r.push(x);else days.push({d:x.date,r:[x]})});
   const ctx=fold===true?'log':String(fold),fk=ctx==='log'?(logType||'')+'|'+(logPen||''):'|';let F=FOLD[ctx];if(!F||F.k!==fk)F=FOLD[ctx]={k:fk,o:new Set(),c:new Set()};
-  const dflt=d=>fk!=='|'||d===days[0].d;
+  const dflt=d=>fk!=='|'||days.findIndex(x=>x.d===d)<3;
   const ch='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>';
   return days.map(g=>{const on=F.o.has(g.d)||(dflt(g.d)&&!F.c.has(g.d)),lb=rel(g.d)==='اليوم'||rel(g.d)==='أمس'?rel(g.d)+' · '+fd(g.d):fd(g.d)+' '+parse(g.d).getFullYear();
    return `<button class="dayb${on?' on':''}" data-day="${g.d}" data-ctx="${esc(ctx)}" aria-expanded="${on}"><span class="t">${esc(lb)}</span><span class="c">${fmt(g.r.length)} عملية</span>${ch}</button><div class="card rows daybody"${on?'':' hidden'}>${g.r.map(x=>recRow(x,showPen)).join('')}</div>`}).join('')}
@@ -175,7 +176,7 @@ function vHome(){
  <div class="sec kpis home4">
   <div class="card kpi hero"><div class="l">الأزواج</div><div class="v num">${fmt(pairs)}</div><div class="d">في ${fmt(A.filter(i=>i.pairs).length)} ${hasCages()?'عشة ومحكر':'عشة'}</div></div>
   <div class="card kpi" style="--kc:var(--olive-2)"><div class="l">الطيور الكبار</div><div class="v num">${fmt(birds)}</div><div class="d">+ <b class="num" style="color:var(--pri)">${fmt(chicks)}</b> فرخ</div></div>
-  <div class="card kpi" style="--kc:var(--vio)"><div class="l">بيض في الحضانة</div><div class="v num" style="color:var(--vio)">${fmt(eggs)}</div><div class="d">${(()=>{const n=A.flatMap(i=>i.eggs).sort((a,b)=>a.due<b.due?-1:1)[0];return n?'أقرب فقس '+esc(rel(n.due))+' · '+esc(fd(n.due)):'لا يوجد'})()}</div></div>
+  <div class="card kpi" style="--kc:var(--vio)"><div class="l">بيض في الحضانة</div><div class="v num" style="color:var(--vio)">${fmt(eggs)}</div><div class="d">${(()=>{const n=A.flatMap(i=>i.eggs).sort((a,b)=>a.due<b.due?-1:1)[0];const lt=A.filter(i=>i.eggs.some(e=>e.late)).length;if(lt)return `<span style="color:var(--bad);font-weight:700">بيض متأخر في ${fmt(lt)} ${hasCages()?'وحدة':'عشة'}</span>`;const f=A.flatMap(i=>i.eggs).filter(e=>!e.late).sort((a,b)=>a.due<b.due?-1:1)[0];return f?'أقرب فقس '+esc(rel(f.due))+' · '+esc(fd(f.due)):n?'':'لا يوجد'})()}</div></div>
   <a class="card kpi wk" href="#pens" style="color:inherit;text-decoration:none"><div class="l">الفروخ</div><div class="v num" style="color:var(--pri)">${fmt(all().reduce((t,i)=>t+i.chicks,0))}</div><div class="d">غير مسحوبة</div></a><a class="card kpi own" href="#money" style="color:inherit;text-decoration:none;--kc:var(--wheat)"><div class="l">صافي ${MN[new Date().getMonth()]}</div><div class="v num" style="color:${net<0?'var(--bad)':'var(--pri)'}">${fmt(net)}</div><div class="d">ريال</div></a>
  </div>
  <div class="sec"><div class="sh"><h2>السحب</h2><span class="chip ${np&&np.k===0?'warn':''}">${!np?'حدّد أيام السحب من الإعدادات':np.k===0?'اليوم يوم سحب':np.k===1?'بكرة ('+dn+')':'القادم: '+dn}</span></div>
@@ -259,8 +260,11 @@ function vSettings(){
  const cur=document.body.dataset.skin;
  const doc=(f,t,d)=>{const n=sheetCols(f).filter(c=>c.on).length;return `<div class="shrow"><span class="sicon"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><div class="grow"><div class="t">${t}</div><div class="s">${d} · ${fmt(n)} ${n>10?'عمود':'أعمدة'}</div></div>
   <div class="shbtns"><button class="pbtn" data-print="${f}"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>طباعة / PDF</button>${ISW()?'':`<button class="pbtn ghost" data-cols="${f}"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>الأعمدة</button>`}</div></div>`};
- $('#v-settings').innerHTML=`<div class="sec"><h2>أوراق العمال</h2><div class="card rows">${doc('daily','ورقة المتابعة اليومية','A4 عرضي')}${doc('pull','ورقة السحب','A4 طولي'+(cfg.pullDays.length?' · '+[...cfg.pullDays].sort((a,b)=>a-b).map(d=>DAYS3[d][0]).join('، '):''))}</div><p class="s" style="color:var(--mute);font-size:13px;margin:8px 4px 0">تطلع لك شاشة الطباعة: اطبعها مباشرة، أو اضغط زر المشاركة فيها عشان تحفظها PDF أو ترسلها للعامل بالواتساب.</p></div>
- <div class="sec"><h2>المظهر</h2><div class="card mode">${[['auto','تلقائي','حسب الجوال'],['light','فاتح',''],['dark','داكن','']].map(([k,n])=>`<button data-mode="${k}" class="${(document.documentElement.dataset.mode||'auto')===k?'on':''}"><div class="pv" style="${k==='dark'?'background:#171a12':k==='light'?'background:#f6f1e5':'background:linear-gradient(90deg,#f6f1e5 50%,#171a12 50%)'}"><i></i><b><span style="background:${k==='dark'?'#20251a':'#fffcf5'}"></span><span style="background:${k==='dark'?'#c9d39c':'#3d4a2a'}"></span></b></div>${n}</button>`).join('')}</div></div>
+ $('#v-settings').innerHTML=`<div class="sec"><h2>المزرعة</h2><div class="card rows">
+ <div class="row own">${sico('egg')}<div class="grow"><div class="t">مدة الحضانة</div><div class="s">الأيام من وضع البيض إلى الفقس</div></div><input id="hd" type="number" inputmode="numeric" min="10" max="30" value="${cfg.hatchDays}" style="width:80px;height:46px;border:0;border-radius:14px;text-align:center;background:var(--card2);font-size:16px;font-weight:700;color:var(--ink)"></div>
+ <div class="row own" style="flex-wrap:wrap">${sico('cal')}<div class="grow"><div class="t">أيام السحب</div><div class="s">تطلع في ورقة السحب وفي تنبيه الرئيسية</div></div><div style="flex-basis:100%;height:0"></div><div style="display:flex;flex-wrap:wrap;gap:6px">${[0,1,2,3,4,5,6].map(d=>`<button class="chip${cfg.pullDays.includes(d)?' pdon':''}" data-pday="${d}" aria-pressed="${cfg.pullDays.includes(d)}" style="min-height:38px;padding:0 12px;font-size:14px;cursor:pointer">${DAYS3[d][0]}</button>`).join('')}</div></div>
+ <div class="row own">${sico('clock')}<div class="grow"><div class="t">عمر السحب</div><div class="s">الأيام من الفقس إلى أن يصير الفرخ جاهز للسحب</div></div><input id="pa" type="number" inputmode="numeric" min="14" max="45" value="${cfg.pullAge}" style="width:80px;height:46px;border:0;border-radius:14px;text-align:center;background:var(--card2);font-size:16px;font-weight:700;color:var(--ink)"></div></div></div>
+ <div class="sec"><h2>أوراق العمال</h2><div class="card rows">${doc('daily','ورقة المتابعة اليومية','A4 عرضي')}${doc('pull','ورقة السحب','A4 طولي'+(cfg.pullDays.length?' · '+[...cfg.pullDays].sort((a,b)=>a-b).map(d=>DAYS3[d][0]).join('، '):''))}</div><p class="s" style="color:var(--mute);font-size:13px;margin:8px 4px 0">تطلع لك شاشة الطباعة: اطبعها مباشرة، أو اضغط زر المشاركة فيها عشان تحفظها PDF أو ترسلها للعامل بالواتساب.</p></div>
  ${ISW()?'':`<div class="sec"><h2>العمال</h2><div class="card rows">
  <div class="team-hd">${sico('team')}<div class="grow"><b class="num">${fmt(TEAM.length)}</b> <span style="color:var(--mute);font-weight:600">${TEAM.length===1?'عامل':'عمال'}</span><div class="s" style="color:var(--mute);font-size:13px">العامل يسجّل العشش بس · ما يحذف ولا يشوف المالية</div></div><span class="role">أنت المالك</span></div>
  ${TEAM.map(m=>`<div class="row"><span class="avatar">${esc(m[0])}</span><div class="grow"><div class="t" dir="ltr" style="text-align:right">${esc(m)}</div><div class="s"><span class="role">عامل</span></div></div><button class="link" data-rmw="${esc(m)}" style="color:var(--bad)">إزالة</button></div>`).join('')}
@@ -268,10 +272,8 @@ function vSettings(){
  <input id="wEmail" type="email" dir="ltr" placeholder="worker@gmail.com" autocomplete="off" style="flex:1 1 180px;height:48px;border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:14px;padding:0 14px;background:var(--card);color:var(--ink);font:inherit">
  <input id="wPass" type="text" dir="ltr" placeholder="كلمة المرور" autocomplete="off" style="flex:1 1 120px;height:48px;border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:14px;padding:0 14px;background:var(--card);color:var(--ink);font:inherit">
  <button class="btn" id="wBtn" style="width:auto;height:48px;padding:0 22px">إضافة</button><div id="wErr" style="flex-basis:100%;color:var(--bad);font-size:13px"></div></form></div></div>`}
- <div class="sec"><h2>الإعدادات</h2><div class="card rows">
- <div class="row own">${sico('egg')}<div class="grow"><div class="t">مدة الحضانة</div><div class="s">الأيام من وضع البيض إلى الفقس</div></div><input id="hd" type="number" inputmode="numeric" min="10" max="30" value="${cfg.hatchDays}" style="width:80px;height:46px;border:0;border-radius:14px;text-align:center;background:var(--card2);font-size:16px;font-weight:700;color:var(--ink)"></div>
- <div class="row own" style="flex-wrap:wrap">${sico('cal')}<div class="grow"><div class="t">أيام السحب</div><div class="s">تطلع في ورقة السحب وفي تنبيه الرئيسية</div></div><div style="flex-basis:100%;height:0"></div><div style="display:flex;flex-wrap:wrap;gap:6px">${[0,1,2,3,4,5,6].map(d=>`<button class="chip${cfg.pullDays.includes(d)?' warn':''}" data-pday="${d}" aria-pressed="${cfg.pullDays.includes(d)}" style="min-height:38px;padding:0 12px;font-size:14px;cursor:pointer">${DAYS3[d][0]}</button>`).join('')}</div></div>
- <div class="row own">${sico('clock')}<div class="grow"><div class="t">عمر السحب</div><div class="s">الأيام من الفقس إلى أن يصير الفرخ جاهز للسحب</div></div><input id="pa" type="number" inputmode="numeric" min="14" max="45" value="${cfg.pullAge}" style="width:80px;height:46px;border:0;border-radius:14px;text-align:center;background:var(--card2);font-size:16px;font-weight:700;color:var(--ink)"></div>
+ <div class="sec"><h2>المظهر</h2><div class="card mode">${[['auto','تلقائي','حسب الجوال'],['light','فاتح',''],['dark','داكن','']].map(([k,n])=>`<button data-mode="${k}" class="${(document.documentElement.dataset.mode||'auto')===k?'on':''}"><div class="pv" style="${k==='dark'?'background:#171a12':k==='light'?'background:#f6f1e5':'background:linear-gradient(90deg,#f6f1e5 50%,#171a12 50%)'}"><i></i><b><span style="background:${k==='dark'?'#20251a':'#fffcf5'}"></span><span style="background:${k==='dark'?'#c9d39c':'#3d4a2a'}"></span></b></div>${n}</button>`).join('')}</div></div>
+ <div class="sec"><h2>البيانات والحساب</h2><div class="card rows">
  <div class="row">${sico('out')}<div class="grow"><div class="t">تصدير البيانات</div><div class="s">نسخ كل السجلات بصيغة CSV للصقها في إكسل</div></div><button class="link" id="csv2">نسخ</button></div>
  <div class="row">${sico('db')}<div class="grow"><div class="t">عدد السجلات</div></div><b class="num">${fmt(recs.length)}</b></div>
   <div class="row">${sico('tag')}<div class="grow"><div class="t">رقم النسخة</div></div><b class="num" dir="ltr">${APP_VER}</b></div>
@@ -325,13 +327,9 @@ addEventListener('popstate',()=>{closeMenu();if(ignorePop){ignorePop=false;retur
 function penSheet(p,keep){sheetPen=p;const i=penInfo(p);
  const html=`<div class="shd"><h2>${unitN(p)} <span dir="ltr">${p}</span></h2><div style="display:flex;align-items:center;gap:8px"><button class="x own" data-editpen="${p}" aria-label="تعديل العشة" style="color:var(--pri)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>${X}</div></div>
  ${(()=>{const f=INFO[p],pr=isKid(p)?INFO[parentOf(p)]:null,b=f&&f.breed||pr&&pr.breed||'',d=f&&f.desc||'';return b||d?`<div class="pdesc">${b?`<span class="brd big">${esc(b)}</span>`:''}${d?`<span class="dsc">${esc(d)}</span>`:''}</div>`:ISW()?'':`<button class="pdesc add own" data-editpen="${p}">+ أضف النوع أو وصف للطيور</button>`})()}
- <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px">
- <div class="card kpi hero" style="grid-column:1/-1"><div class="l">الأزواج</div><div class="v num">${fmt(i.pairs)}</div></div>
- <div class="card kpi"><div class="l">الطيور الكبار</div><div class="v num">${fmt(i.birds)}</div></div>
- <div class="card kpi"><div class="l">الفروخ</div><div class="v num" style="color:var(--pri)">${fmt(i.chicks)}</div><div class="d">${i.ready?fmt(i.ready)+' جاهز للسحب':''}</div></div>
- <div class="card kpi"><div class="l">الفقس القادم</div><div class="v" style="font-size:18px">${i.eggs[0]?esc(fd(i.eggs[0].due)):'—'}</div><div class="d">${i.eggs[0]?fmt(i.eggN)+' بيضة':''}</div></div>
- <div class="card kpi"><div class="l">التطعيم القادم</div><div class="v" style="font-size:18px">${i.vac?esc(fd(i.vac)):'—'}</div><div class="d">${i.vac?esc(rel(i.vac)):''}</div></div></div>
- ${i.kids?`<div class="sh"><h3>المحاكر <span class="chip">${fmt(i.kids.length)}</span></h3></div><div class="cgrid" style="margin-bottom:14px">${i.kids.map((c,k)=>{const st=cageStatus(i.kidInfo[k]);return `${cageCell(c,(c.slice(p.length+1)))}`}).join('')}</div>`:''}
+ <div class="sum penb psum"><span><b class="num">${fmt(i.pairs)}</b> زوج</span><span><b class="num">${fmt(i.birds)}</b> طير</span><span><b class="num" style="color:var(--chk)">${fmt(i.chicks)}</b> فرخ</span><span><b class="num" style="color:var(--vio)">${fmt(i.eggN)}</b> بيض</span></div>
+ ${(()=>{const x=[];if(i.ready)x.push(['var(--warn)',fmt(i.ready)+' جاهز للسحب']);if(i.eggs[0]){const late=i.eggs.some(e=>e.late);x.push(late?['var(--bad)','بيض متأخر']:['var(--vio)','الفقس '+rel(i.eggs[0].due)+' · '+fd(i.eggs[0].due)])}if(i.vac)x.push([daysTo(i.vac)<0?'var(--bad)':'var(--chk)','التطعيم '+rel(i.vac)]);return x.length?`<div class="pinfo">${x.map(([c,t])=>`<span style="--sc:${c}"><i></i>${esc(t)}</span>`).join('')}</div>`:''})()}
+ ${i.kids?`<div class="sh"><h3>المحاكر <span class="chip">${fmt(i.kids.length)}</span></h3></div><div class="cgrid k5" style="margin-bottom:14px">${i.kids.map((c,k)=>{const st=cageStatus(i.kidInfo[k]);return `${cageCell(c,(c.slice(p.length+1)))}`}).join('')}</div>`:''}
  <div class="qa">${['pull','egg','hatch','death','vaccine','sale'].filter(t=>!ISW()||!OWN_T.includes(t)).map(t=>`<button data-quick="${t}">${ico(t)}${T[t].n}</button>`).join('')}</div>
  <h3 style="margin:0 4px 4px">السجل</h3>${grouped(i.r,!!i.kids,'pen:'+p)}`;
  if(keep&&bg.classList.contains('on')&&sh.querySelector('.qa')){const st=sh.scrollTop,wy=scrollY;sh.innerHTML=SBAR+html;sh.scrollTop=st;if(document.body.classList.contains('paged'))scrollTo(0,wy)}else openSheet(html)}
@@ -341,7 +339,7 @@ function penOpts(){const sel=$('#fPen');if(!sel)return;const cur=sel.value,bulk=
  const G=groupsOf(TOP()),U=hasCages()?'وحدة':'عشة';
  const ownOpen=p=>{const o=rawInfo(p);return o.eggs.length>0||o.chicks>0},extra=editRec&&editRec.pen!=='عام'&&!PENS.includes(editRec.pen)?`<option>${esc(editRec.pen)}</option>`:'';
  sel.innerHTML=(bulk?`<optgroup label="تسجيل للجميع"><option value="*">الكل (${fmt(TOP().length)} ${U})</option>${G.length>1?G.map(g=>`<option value="*:${g.k}">كل ${KINDS[g.k]==='cage'?'محاكر':'عشش'} ${g.k} (${fmt(g.pens.length)})</option>`).join(''):''}</optgroup><optgroup label="وحدة">`:'')+TOP().map(p=>{const k=kidsOf(p);return k.length?`${BULK_T.includes(formType)||ownOpen(p)||(editRec&&editRec.pen===p)?`<option>${p}</option>`:''}</optgroup><optgroup label="محاكر ${p}">${k.map(c=>`<option>${c}</option>`).join('')}</optgroup><optgroup label="${bulk?'وحدة':'—'}">`:`<option>${p}</option>`}).join('')+'<option value="عام">عام</option>'+extra+(bulk?'</optgroup>':'');
- const has=v=>[...sel.options].some(o=>o.value===v),fb=formPen&&has(formPen)?formPen:formPen&&kidsOf(formPen).length?kidsOf(formPen)[0]:(formType==='expense'?'عام':leaves()[0]);
+ const has=v=>[...sel.options].some(o=>o.value===v),fb=formPen&&has(formPen)?formPen:formPen&&kidsOf(formPen).length?kidsOf(formPen)[0]:(formType==='expense'?'عام':(PENS.includes(lastPen())||leaves().includes(lastPen())?lastPen():leaves()[0]));
  if(editRec&&has(editRec.pen))sel.value=editRec.pen;else if(has(cur))sel.value=cur;else sel.value=fb;syncPick();bulkHint()}
 const bulkTargets=v=>{const all=v==='*'?TOP():TOP().filter(p=>penGroup(p)===v.slice(2));const occ=all.filter(p=>penInfo(p).pairs>0);return {all,occ,tg:occ.length?occ:all}};
 function bestKid(p){const ks=kidsOf(p).filter(c=>[...$('#fPen').options].some(o=>o.value===c));if(!ks.length)return p;
@@ -382,7 +380,7 @@ function formSheet(pen,type,rec){if(ISW()&&rec)return;kidMulti=[];formParent=bg.
  <div id="fields"></div>
  <div class="f"><label for="fNote">ملاحظة</label><input id="fNote" placeholder="اختياري"></div>
  <div class="err" id="err"></div><button class="btn" type="submit">${rec?'حفظ التعديل':'حفظ'}</button></form>`);
- penOpts();{const want=rec?rec.pen:pen&&(PENS.includes(pen)||pen==='عام')?pen:(formType==='expense'?'عام':leaves()[0]),sel=$('#fPen');if([...sel.options].some(o=>o.value===want))sel.value=want;else if(!rec&&kidsOf(want).length)sel.value=bestKid(want)}syncPick();bulkHint();drawFields();if(rec)fillRec(rec);
+ penOpts();{const want=rec?rec.pen:pen&&(PENS.includes(pen)||pen==='عام')?pen:(formType==='expense'?'عام':(PENS.includes(lastPen())||leaves().includes(lastPen())?lastPen():leaves()[0])),sel=$('#fPen');if([...sel.options].some(o=>o.value===want))sel.value=want;else if(!rec&&kidsOf(want).length)sel.value=bestKid(want)}syncPick();bulkHint();drawFields();if(rec)fillRec(rec);
 }
 function fillRec(rec){for(const [k,,t] of T[formType].f){const el=$('#x_'+k);if(!el)continue;const v=rec[k];
   if(t==='select'){if(v==null||v===''){el.insertAdjacentHTML('afterbegin','<option value="">—</option>');el.value=''}else{if(![...el.options].some(o=>o.value===String(v)))el.insertAdjacentHTML('beforeend',`<option>${esc(v)}</option>`);el.value=String(v)}}
@@ -835,6 +833,8 @@ document.addEventListener('change',async e=>{const id=e.target.id;if(id==='fPen'
  if(id==='pa'){const n=Math.round(+e.target.value);if(n>=14&&n<=45){cfg.pullAge=n;if(db){try{await db.doc('settings/main').set({pullAge:n},{merge:true})}catch(err){toast(why(err));return}}toast('تم الحفظ')}}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bg.classList.contains("on"))closeSheet()});
+document.addEventListener('submit',e=>{if(e.target&&e.target.id==='form'){const v=$('#fPen')&&$('#fPen').value;if(v&&v!=='عام'&&v[0]!=='*')try{localStorage.setItem('ar.lastPen',v)}catch(_){}}},true);
+{let ly=0;addEventListener('scroll',()=>{const y=scrollY;if(y>ly+6&&y>80)document.body.classList.add('fabhide');else if(y<ly-6||y<80)document.body.classList.remove('fabhide');ly=y},{passive:true})}
 $('#fab').onclick=()=>formSheet(sheetPen||null,cfg.pullDays.includes(new Date().getDay())?'pull':null);
 
 {const d=new Date();$('#today').textContent=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][d.getDay()]+' '+d.getDate()+' '+MN[d.getMonth()]}

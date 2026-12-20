@@ -311,3 +311,21 @@ body.fabhide .fab{transform:translateY(24px) scale(.6);opacity:0;pointer-events:
 .kf button.on{background:color-mix(in srgb,var(--sc) 18%,var(--card));border-color:var(--sc)}
 .cage[style*="--sc:var(--mute)"]::after{opacity:.35}
 .cage:not(.hot)::after{opacity:.35}
+
+/* إعدادات: أيام السحب زيتوني */
+.chip.pdon{background:color-mix(in srgb,var(--pri) 18%,var(--card));color:var(--pri);border-color:color-mix(in srgb,var(--pri) 45%,transparent)}
+/* زر + يختفي وأنت نازل */
+.fab{transition:transform .25s ease,opacity .25s ease}
+body.fabhide .fab{transform:translateY(150px);opacity:0;pointer-events:none}
+/* صفحة العشة بنفس تصميم الملخص */
+.psum{margin:0 0 10px}
+.pinfo{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.pinfo span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--sc);background:color-mix(in srgb,var(--sc) 12%,var(--card));border-radius:99px;padding:5px 12px}
+.pinfo i{width:7px;height:7px;border-radius:50%;background:var(--sc)}
+.cgrid.k5{grid-template-columns:repeat(5,1fr);gap:6px}
+/* أنواع التسجيل ٣×٣ أفقية، وأزرار العشة أصغر */
+.types{grid-template-columns:repeat(3,minmax(0,1fr))}
+.types button{flex-direction:row;gap:7px;height:52px;font-size:14px;white-space:nowrap}
+.qa button{height:58px;flex-direction:row;gap:8px;font-size:14.5px;border-radius:18px}
+.qa button .ico{width:32px!important;height:32px!important;padding:7px;border-radius:11px}
+.psum::after{width:76px;height:76px;opacity:.22}
