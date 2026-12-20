@@ -395,3 +395,16 @@ body.fabhide .fab{transform:translateY(150px);opacity:0;pointer-events:none}
 .pgrid.g2>.pkids .cage{min-height:52px;padding:6px 2px 8px;border-radius:13px}
 .pgrid.g2 .ptile.open{outline:2px solid var(--olive-2);outline-offset:-2px}
 .pgrid.g2{grid-auto-flow:row}
+
+/* إضافة أزواج: خيار المحاكر الجديدة */
+.pnew{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--pri) 10%,var(--card));border:1px solid color-mix(in srgb,var(--pri) 30%,transparent);font-weight:700;cursor:pointer}
+.pnew input{width:20px;height:20px;accent-color:var(--olive-2);flex:none}
+.pnew small{color:var(--mute);font-weight:600}
+.pnh{color:var(--mute);font-size:12.5px;margin:6px 4px 12px}
+
+/* العشة المفتوحة تنزل وتلتحم بالمحاكر مثل اللسان */
+.pgrid.g2 .ptile.open{outline:0;margin-bottom:-11px;border-bottom-color:transparent;border-end-start-radius:0;border-end-end-radius:0;z-index:2;box-shadow:none;background:var(--card)}
+.pgrid.g2 .ptile.open::before{display:none}
+.pgrid.g2>.pkids{box-shadow:none}
+.pgrid.g2>.pkids.ts{border-start-start-radius:0}
+.pgrid.g2>.pkids.te{border-start-end-radius:0}

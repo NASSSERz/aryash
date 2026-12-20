@@ -37,7 +37,7 @@ const T={
  sale:{n:'بيع',f:[['count','العدد','number'],['who','من','select',['كبار','فروخ']],['amount','المبلغ (ر.س)','number']]},
  vaccine:{n:'تطعيم',f:[['med','الدواء / التطعيم','text'],['next','الموعد القادم','date']]},
  expense:{n:'مصروف',f:[['cat','البند','select',['علف','علاج','معدات','عمالة','أخرى']],['amount','المبلغ (ر.س)','number']]},
- pair:{n:'أزواج',f:[['count','عدد الأزواج','number'],['male','حلقة الذكر','text'],['female','حلقة الأنثى','text']]},
+ pair:{n:'إضافة أزواج',f:[['count','العدد','number'],['unit','أزواج أو طيور','select',['أزواج','طيور']],['src','المصدر','select',['شراء','من إنتاجي']],['amount','المبلغ الإجمالي (ر.س)','number'],['male','حلقة الذكر','text'],['female','حلقة الأنثى','text']]},
  add:{n:'شراء طيور',f:[['count','عدد الطيور','number'],['amount','سعر الشراء (ر.س)','number']]}
 };
 let ROLE='owner',TEAM=[];const OWN_T=['add','sale','expense'];const ISW=()=>ROLE==='worker';
@@ -128,7 +128,7 @@ function money(month){
  let sales=0,cost=0;const cats={};
  for(const x of recs){if(month&&!(x.date||'').startsWith(month))continue;const a=+x.amount||0;
   if(x.type==='sale'||(x.type==='pull'&&a))sales+=a;
-  if(x.type==='add'&&a){cost+=a;cats['شراء طيور']=(cats['شراء طيور']||0)+a}
+  if((x.type==='add'||x.type==='pair')&&a){cost+=a;cats['شراء طيور']=(cats['شراء طيور']||0)+a}
   if(x.type==='expense'){cost+=a;const c=x.cat||'أخرى';cats[c]=(cats[c]||0)+a}}
  return {sales,cost,cats}
 }
@@ -136,7 +136,7 @@ function desc(x){const p=[];
  if(x.count)p.push(fmt(x.count)+' '+({egg:'بيضة',hatch:'فرخ',pull:'فرخ',pair:'زوج'}[x.type]||'طير'));
  if(x.male||x.female)p.push((x.male||'—')+' × '+(x.female||'—'));
  if(+x.bad>0)p.push(fmt(x.bad)+' بيضة خربانة');
- if(x.med)p.push(x.med);if(x.next)p.push('القادم '+fd(x.next));if(x.cat)p.push(x.cat);if(x.dest)p.push(x.dest);if(x.who==='فروخ')p.push('فروخ');if(x.price)p.push('الحبة '+fmt(x.price)+' ر.س');if(x.reason)p.push(x.reason);
+ if(x.med)p.push(x.med);if(x.next)p.push('القادم '+fd(x.next));if(x.cat)p.push(x.cat);if(x.dest)p.push(x.dest);if(x.who==='فروخ')p.push('فروخ');if(x.price)p.push('الحبة '+fmt(x.price)+' ر.س');if(x.reason)p.push(x.reason);if(x.src)p.push(x.src);
  if(x.type==='egg')p.push('فقس متوقع '+fd(addDays(x.date,cfg.hatchDays)));
  if(x.note)p.push(x.note);return p.join(' · ')}
 function recRow(x,showPen){
@@ -191,7 +191,7 @@ let penOpen='',kidF='',penView=(()=>{try{return localStorage.getItem('ar.penView
 /* بالمربعات: المحاكر تنفتح تحت الصف كامل، والعشش تبقى بمكانها */
 function placeOpen(H){if(penView==='list')return H.join('');const oi=H.findIndex(h=>h.startsWith('<div class="popen">'));if(oi<0)return H.join('');
  const h=H[oi].slice('<div class="popen">'.length,-'</div>'.length),m=h.match(/^<button class="ptile[\s\S]*?<\/button>/);if(!m)return H.join('');
- const out=H.slice();out[oi]=m[0];const at=Math.min(oi|1,out.length-1);out[at]+=h.slice(m[0].length);return out.join('')}
+ const out=H.slice();out[oi]=m[0];const at=Math.min(oi|1,out.length-1);out[at]+=h.slice(m[0].length).replace('<div class="pkids"','<div class="pkids '+(oi%2?'te':'ts')+'"');return out.join('')}
 function prow(i,st,k,op){const x=[];if(i.ready)x.push(['var(--warn)',fmt(i.ready)+' جاهز']);if(i.eggs.some(e=>e.late))x.push(['var(--bad)','متأخر']);if(i.chicks)x.push(['var(--chk)',fmt(i.chicks)+' فرخ']);if(i.eggN)x.push(['var(--vio)',fmt(i.eggN)+' بيض']);
  return `<button class="prow ${k?'pen-x':'pen-go'}${op?' open':''}" data-p="${i.p}" style="--stc:${st.n?st.c:'transparent'}"><span class="rc"><b dir="ltr">${i.p}</b>${k?`<small aria-label="${fmt(k)} محكر">${fmt(k)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></small>`:''}</span><span class="rb"><span class="rv"><b class="num">${fmt(i.pairs)}</b> زوج · ${fmt(i.birds)} طير</span>${x.length?`<span class="rp">${x.slice(0,2).map(([c,t])=>`<em style="--c:${c}">${t}</em>`).join('')}</span>`:''}</span></button>`}
 const KC={ready:'var(--warn)',late:'var(--bad)',chicks:'var(--chk)',eggs:'var(--vio)',pair:'var(--ink)',empty:'var(--mute)'};
@@ -224,7 +224,7 @@ const LOGF=[['','الكل'],['pull','سحب'],['egg','بيض'],['hatch','فقس'
 const isInit=x=>x.type==='pair'&&x.note==='العدد الأولي';
 function vLog(){
  const mt=t=>t==='sale'||t==='expense';
- const rs=recs.filter(x=>(logType==='money'?(mt(x.type)||((x.type==='add'||x.type==='pull')&&x.amount)):!logType||x.type===logType)&&(!logPen||x.pen===logPen||parentOf(x.pen)===logPen)&&!(ISW()&&(mt(x.type)||logType==='money')));
+ const rs=recs.filter(x=>(logType==='money'?(mt(x.type)||((x.type==='add'||x.type==='pull'||x.type==='pair')&&x.amount)):!logType||x.type===logType)&&(!logPen||x.pen===logPen||parentOf(x.pen)===logPen)&&!(ISW()&&(mt(x.type)||logType==='money')));
  const hidden=0;
  $('#v-log').innerHTML=`<div class="sh"><h2>السجل</h2><button class="link own" id="csv">نسخ CSV</button></div>
  <div class="chips" role="group" aria-label="النوع">${LOGF.filter(([k])=>!ISW()||k!=='money').map(([k,n])=>`<button class="chip${logType===k?' on':''}" data-logt="${k}" aria-pressed="${logType===k}">${n}</button>`).join('')}</div>
@@ -379,7 +379,7 @@ let formPen=null;
 let formParent=null;
 function formSheet(pen,type,rec){if(ISW()&&rec)return;kidMulti=[];formParent=bg.classList.contains('on')&&sheetPen?sheetPen:null;sheetPen=null;formPen=pen||null;editRec=rec||null;formType=(rec&&rec.type)||type||formType;if(ISW()&&OWN_T.includes(formType))formType='egg';
  openSheet(`<div class="shd"><h2>${rec?'تعديل السجل':'تسجيل جديد'}</h2>${X}</div><form id="form" novalidate>
- <div class="f"><label>النوع</label><div class="types">${Object.entries(T).filter(([k])=>!ISW()||!OWN_T.includes(k)).map(([k,v])=>`<button type="button" data-type="${k}" class="${k===formType?'on':''}">${ico(k)}${v.n}</button>`).join('')}</div></div>
+ <div class="f"><label>النوع</label><div class="types">${Object.entries(T).filter(([k])=>(!ISW()||!OWN_T.includes(k))&&(k!=='add'||formType==='add')).map(([k,v])=>`<button type="button" data-type="${k}" class="${k===formType?'on':''}">${ico(k)}${v.n}</button>`).join('')}</div></div>
  <div class="g2"><div class="f"><label for="fTop">العشة</label><select id="fTop"></select><select id="fPen" hidden aria-hidden="true">${PENS.map(p=>`<option>${p}</option>`).join('')}<option value="عام">عام</option>${rec&&rec.pen!=='عام'&&!PENS.includes(rec.pen)?`<option>${esc(rec.pen)}</option>`:''}</select></div>
  <div class="f"><label for="fDate">التاريخ</label><input id="fDate" type="date" value="${rec?esc(rec.date||today()):today()}"></div></div>
  <div id="kidPick"></div>
@@ -397,7 +397,16 @@ function drawFields(){const f=T[formType].f;let h='',row=[];
  for(const [k,l,t,o] of f){const inp=t==='select'?`<select id="x_${k}">${o.map(v=>`<option>${v}</option>`).join('')}</select>`:`<input id="x_${k}" type="${t==='number'?'text':t}" ${t==='number'?'inputmode="decimal"':''}>`;row.push(`<div class="f" data-k="${k}"><label for="x_${k}">${l}</label>${inp}</div>`)}
  for(let j=0;j<row.length;j+=2)h+=row[j+1]?`<div class="g2">${row[j]}${row[j+1]}</div>`:row[j];
  if(formType==='pull')h+='<div class="sum" id="pAmt" style="justify-content:center;font-size:15px;margin:-2px 0 12px"></div><p id="pHint" style="color:var(--mute);font-size:13px;margin:-4px 4px 12px">إذا كتبت السعر، السحب ينحسب بيع ويدخل المالية، فلا تسجّل «بيع» منفصل له.</p>';
- $('#fields').innerHTML=h;if(formType==='pull')pullUI();const first=$('#fields input');first&&setTimeout(()=>first.focus(),60)}
+ if(formType==='pair')h+='<div id="pNewBox" style="display:none"><label class="pnew"><input type="checkbox" id="pNew" checked><span>حطها بمحاكر جديدة <small>(كل زوج بمحكر)</small></span></label><p id="pNewHint" class="pnh"></p></div>';
+ $('#fields').innerHTML=h;if(formType==='pull')pullUI();if(formType==='pair')pairUI();const first=$('#fields input');first&&setTimeout(()=>first.focus(),60)}
+function pairUI(){if(formType!=='pair')return;const g=k=>$('#fields [data-k='+k+']'),v=k=>{const e=$('#x_'+k);return e?e.value:''};
+ const birds=v('unit')==='طيور',buy=v('src')==='شراء'&&!ISW(),n=toNum(v('count'))||0;
+ const show=(k,on)=>{const e=g(k);if(e)e.style.display=on?'':'none'};
+ show('src',!ISW());show('amount',buy);show('male',!birds&&n<=1);show('female',!birds&&n<=1);
+ const top=$('#fTop'),par=top?top.value:'',ks=par?kidsOf(par):[],box=$('#pNewBox'),kp=$('#kidPick');
+ const can=!editRec&&!birds&&ks.length>0;if(box)box.style.display=can?'':'none';
+ const on=can&&$('#pNew')&&$('#pNew').checked;if(kp)kp.style.display=on?'none':'';
+ if(can){const mx=Math.max(0,...ks.map(c=>+c.slice(par.length+1)||0)),k=Math.max(1,Math.min(50,Math.floor(n)||1));$('#pNewHint').textContent=on?'بيضيف '+(k>1?'المحاكر من '+(mx+1)+' إلى '+(mx+k):'المحكر '+(mx+1))+' في '+par+'، وبكل واحد زوج':'تختار المحكر من فوق'}}
 function pullUI(){const d=$('#x_dest'),pf=$('#fields [data-k=price]'),out=$('#pAmt');if(!d||!pf)return;const sale=d.value==='بيع'&&!ISW();
  pf.style.display=sale?'':'none';const ht=$('#pHint');if(ht)ht.style.display=sale?'':'none';const c=toNum($('#x_count').value),pr=toNum($('#x_price').value);
  out.style.display=sale&&c>0&&pr>0?'':'none';if(sale&&c>0&&pr>0)out.innerHTML=`${fmt(c)} × ${fmt(pr)} = <b class="num">${fmt(Math.round(c*pr*100)/100)}</b> ر.س`}
@@ -405,9 +414,19 @@ async function save(e){e.preventDefault();
  const r={pen:$('#fPen').value,type:formType,date:$('#fDate').value||today(),ts:Date.now()};if(!r.pen){$('#err').textContent='اختر العشة';return}const note=$('#fNote').value.trim();if(note)r.note=note;
  for(const [k,,t] of T[formType].f){if(formType==='pull'&&k==='price'&&($('#x_dest').value!=='بيع'||ISW()))continue;const v=digits($('#x_'+k).value).trim();if(v==='')continue;
   if(t==='number'){const n=toNum(v);if(!isFinite(n)||n<0){$('#err').textContent='رقم غير صحيح';return}r[k]=n}else r[k]=v}
- if(['egg','hatch','add','death','sale','pull'].includes(formType)&&!r.count&&!(formType==='hatch'&&r.bad>0)){$('#err').textContent='اكتب العدد';return}
+ if(['egg','hatch','add','pair','death','sale','pull'].includes(formType)&&!r.count&&!(formType==='hatch'&&r.bad>0)){$('#err').textContent='اكتب العدد';return}
  if((formType==='sale'||formType==='expense')&&!r.amount){$('#err').textContent='اكتب المبلغ';return}
  if(formType==='pull'){if(r.dest!=='بيع'||!r.price)delete r.price;else r.amount=Math.round(r.count*r.price*100)/100}
+ if(formType==='pair'){if(ISW()){delete r.src;delete r.amount}if(r.src!=='شراء')delete r.amount;if(r.unit==='طيور'){r.type='add';delete r.male;delete r.female}else if(r.count>1){delete r.male;delete r.female}delete r.unit;
+  const par=$('#fTop')?$('#fTop').value:'',ks=kidsOf(par);
+  if(!editRec&&r.type==='pair'&&ks.length&&$('#pNew')&&$('#pNew').checked){const k=Math.floor(r.count);if(k<1||k>50||k!==r.count){$('#err').textContent='العدد لازم يكون رقم صحيح من 1 إلى 50';return}
+   const btn0=e.target.querySelector('[type=submit]');if(btn0.disabled)return;btn0.disabled=true;
+   const mx=Math.max(0,...ks.map(c=>+c.slice(par.length+1)||0)),nk=Array.from({length:k},(_,j)=>par+'-'+(mx+1+j));
+   if(!await savePens(nk,null,'تمت إضافة '+fmt(k)+' محكر لـ '+par)){btn0.disabled=false;return}
+   const now=Date.now(),cents=Math.round((r.amount||0)*100),base=Math.floor(cents/k);
+   const docs=nk.map((c,j)=>{const o={...r,pen:c,count:1,ts:now};if(r.amount)o.amount=(base+(j<cents-base*k?1:0))/100;return {id:'p'+now.toString(36)+j.toString(36)+Math.random().toString(36).slice(2,5),o}});
+   if(db){const b=db.batch();docs.forEach(d=>b.set(db.doc('records/'+d.id),d.o));b.commit().catch(err=>toast(why(err)))}else{docs.forEach(d=>recs.push({id:d.id,...d.o}));render()}
+   kidMulti=[];closeSheet();toast('تمت إضافة '+fmt(k)+' زوج بمحاكر جديدة');penSheet(par);return}}
  const btn=e.target.querySelector('[type=submit]');if(btn.disabled)return;btn.disabled=true;
  const ed=editRec;
  if(!ed&&kidMulti.length>1&&MULTI_T.includes(formType)&&kidMulti.includes(r.pen)){const tg=kidMulti.slice(),now=Date.now(),docs=[];
@@ -832,7 +851,8 @@ document.addEventListener('click',e=>{
  if(t.closest('#seed')){seed();return}
 });
 document.addEventListener('submit',e=>{if(e.target.id==='wForm'){addWorker(e);return}if(e.target.id==='penForm'){addPens(e);return}if(e.target.id==='editForm'){editPen(e);return}if(e.target.id==='form')save(e);if(e.target.id==='bulk')saveBulk(e)});
-document.addEventListener('input',e=>{if(e.target.id==='x_count'||e.target.id==='x_price'){pullUI()}if(e.target.id==='bPrice'||(e.target.dataset&&e.target.dataset.bp!==undefined)){setTimeout(bulkAmt,0)}if(e.target.id==='pNest'){const n=e.target.checked;$('#pNestBox').style.display=n?'grid':'none';$('#pPairsF').style.display=n?'none':'';penPreview();return}if(['pPre','pFrom','pTo','pPairs','pFull','pKids','pKFull'].includes(e.target.id)){penPreview();return}if(e.target.dataset&&e.target.dataset.bp!==undefined){$('#bTot').textContent=fmt([...sh.querySelectorAll('[data-bp]')].reduce((a,n)=>a+(Number.isFinite(num(n.value))?num(n.value):0),0));return}if(e.target.id==='penQ'){penQ=e.target.value;const pos=e.target.selectionStart;vPens();const n=$('#penQ');n.focus();n.setSelectionRange(pos,pos)}});
+document.addEventListener('change',e=>{if(formType==='pair'&&e.target.closest&&e.target.closest('#form'))setTimeout(pairUI)});
+document.addEventListener('input',e=>{if(e.target.id==='x_count'&&formType==='pair')pairUI();if(e.target.id==='x_count'||e.target.id==='x_price'){pullUI()}if(e.target.id==='bPrice'||(e.target.dataset&&e.target.dataset.bp!==undefined)){setTimeout(bulkAmt,0)}if(e.target.id==='pNest'){const n=e.target.checked;$('#pNestBox').style.display=n?'grid':'none';$('#pPairsF').style.display=n?'none':'';penPreview();return}if(['pPre','pFrom','pTo','pPairs','pFull','pKids','pKFull'].includes(e.target.id)){penPreview();return}if(e.target.dataset&&e.target.dataset.bp!==undefined){$('#bTot').textContent=fmt([...sh.querySelectorAll('[data-bp]')].reduce((a,n)=>a+(Number.isFinite(num(n.value))?num(n.value):0),0));return}if(e.target.id==='penQ'){penQ=e.target.value;const pos=e.target.selectionStart;vPens();const n=$('#penQ');n.focus();n.setSelectionRange(pos,pos)}});
 document.addEventListener('change',async e=>{const id=e.target.id;if(id==='fPen'){bulkHint();return}if(id==='fTop'){kidMulti=[];const v=e.target.value,sel=$('#fPen');sel.value=kidsOf(v).length&&!(BULK_T.includes(formType)&&[...sel.options].some(o=>o.value===v)&&!formType.match(/^(pull|egg|hatch)$/))?bestKid(v):v;syncPick();bulkHint();pullUI();return}if(id==='pNest'){const n=e.target.checked;$('#pNestBox').style.display=n?'grid':'none';$('#pPairsF').style.display=n?'none':'';penPreview();return}if(id==='pFull'||id==='pKFull'){penPreview();return}if(id==='x_dest'){pullUI();return}if(id==='bDest'){bulkAmt();return}
  if(id==='penSort'){penSort=e.target.value;store.set('ar.sort',penSort);vPens()}
  if(id==='logPen'){logPen=e.target.value;vLog()}
