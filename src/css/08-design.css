@@ -421,10 +421,7 @@ body.fabhide .fab{transform:translateY(150px);opacity:0;pointer-events:none}
 .pgrid.g2>.popen.pfull{overflow:visible;position:relative}
 .pgrid.g2>.popen.pfull>.ptile.phd{border-radius:22px 22px 0 0}
 .pgrid.g2>.popen.pfull>.pkids{border-radius:0 0 22px 22px}
-/* رقبة منحنية بنفس اللون تربط العشة بالمحاكر */
-.pgrid.g2>.popen.pfull::before{content:"";position:absolute;top:-12px;width:46px;height:14px;background:var(--card);z-index:3;transform:translateX(50%);
- -webkit-mask:radial-gradient(circle at 0 50%,#0000 7px,#000 7.5px) left/50.5% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 7px,#000 7.5px) right/50.5% 100% no-repeat;
- mask:radial-gradient(circle at 0 50%,#0000 7px,#000 7.5px) left/50.5% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 7px,#000 7.5px) right/50.5% 100% no-repeat}
-.pgrid.g2>.popen.pfull.ts::before{right:25%}
-.pgrid.g2>.popen.pfull.te::before{right:75%}
-.pgrid.g2 .ptile.open:not(.phd){outline:0;border-color:color-mix(in srgb,var(--olive-2) 55%,transparent)}
+/* بدون سهم: العشة المفتوحة ومحاكرها بنفس الإطار الزيتوني عشان يبانون مرتبطين */
+.pgrid.g2>.popen.pfull::before{display:none}
+.pgrid.g2 .ptile.open:not(.phd){outline:2px solid var(--olive-2);outline-offset:-2px;border-color:transparent}
+.pgrid.g2>.popen.pfull{border:2px solid var(--olive-2)}
