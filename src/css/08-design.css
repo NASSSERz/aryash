@@ -408,20 +408,17 @@ body.fabhide .fab{transform:translateY(150px);opacity:0;pointer-events:none}
 .pgrid.g2>.popen.pfull .ptile.phd{outline:0}
 .pgrid.g2>.popen.pfull .ptile.phd::after{display:block;top:50%;bottom:auto;inset-inline-end:22px;width:56px;height:56px;transform:translateY(-40%)}
 
-/* إدخال ورقة السحب: كل عشة تنطوي */
-#bulk .bhd{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;font:inherit;color:var(--ink);padding:2px 2px 10px;cursor:pointer;text-align:start}
+/* إدخال ورقة السحب: تختار العشة من فوق وتطلع محاكرها */
+.bpk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.bpk button{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;border-radius:14px;border:1px solid color-mix(in srgb,var(--line) 60%,transparent);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.bpk button b{font-size:15px;color:var(--olive)}
+.bpk button small{font-size:10.5px;color:var(--mute);font-weight:600;white-space:nowrap}
+.bpk button.on{background:var(--olive);border-color:var(--olive)}.bpk button.on b{color:var(--gold)}.bpk button.on small{color:color-mix(in srgb,var(--gold) 75%,transparent)}
+.bpk .bt{position:absolute;top:-6px;inset-inline-start:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--warn);color:#fff;font-style:normal;font-size:11px;font-weight:700;display:grid;place-items:center}
+#bulk .bpk .bx{display:none}#bulk.showall .bpk .bx{display:flex}
+#bulk .bsec.bhide{display:none!important}
+#bulk .bhd{display:flex;align-items:center;gap:8px;padding:2px 2px 10px}
 #bulk .bhd b{font-size:16px;color:var(--olive)}
 #bulk .bhd span{color:var(--mute);font-size:12.5px;font-weight:600}
 #bulk .bhd .bs{margin-inline-start:auto;font-style:normal;font-size:13px;font-weight:700;color:var(--warn)}
-#bulk .bhd svg{width:16px;height:16px;flex:none;transition:transform .2s;transform:rotate(180deg)}
-#bulk .fold .bhd{padding-bottom:2px}#bulk .fold .bhd svg{transform:none}
-#bulk .fold .bgrid{display:none}
-
-/* سهم صغير تحت العشة المفتوحة يوصلها بالمحاكر */
-.pgrid.g2>.popen.pfull{overflow:visible;position:relative}
-.pgrid.g2>.popen.pfull>.ptile.phd{border-radius:22px 22px 0 0}
-.pgrid.g2>.popen.pfull>.pkids{border-radius:0 0 22px 22px}
-/* بدون سهم: العشة المفتوحة ومحاكرها بنفس الإطار الزيتوني عشان يبانون مرتبطين */
-.pgrid.g2>.popen.pfull::before{display:none}
-.pgrid.g2 .ptile.open:not(.phd){outline:2px solid var(--olive-2);outline-offset:-2px;border-color:transparent}
-.pgrid.g2>.popen.pfull{border:2px solid var(--olive-2)}
+.bpk button.on b,.bpk button.on small{color:var(--pri-ink)!important}
