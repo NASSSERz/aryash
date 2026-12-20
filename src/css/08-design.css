@@ -402,9 +402,8 @@ body.fabhide .fab{transform:translateY(150px);opacity:0;pointer-events:none}
 .pnew small{color:var(--mute);font-weight:600}
 .pnh{color:var(--mute);font-size:12.5px;margin:6px 4px 12px}
 
-/* العشة المفتوحة تنزل وتلتحم بالمحاكر مثل اللسان */
-.pgrid.g2 .ptile.open{outline:0;margin-bottom:-11px;border-bottom-color:transparent;border-end-start-radius:0;border-end-end-radius:0;z-index:2;box-shadow:none;background:var(--card)}
-.pgrid.g2 .ptile.open::before{display:none}
-.pgrid.g2>.pkids{box-shadow:none}
-.pgrid.g2>.pkids.ts{border-start-start-radius:0}
-.pgrid.g2>.pkids.te{border-start-end-radius:0}
+/* المفتوحة: نسخة كاملة تحت الصف مثل الشكل الأول، والعشة بمكانها عليها إطار */
+.pgrid.g2 .ptile.open:not(.phd){outline:2px solid var(--olive-2);outline-offset:-2px}
+.pgrid.g2>.popen.pfull{grid-column:1/-1}
+.pgrid.g2>.popen.pfull .ptile.phd{outline:0}
+.pgrid.g2>.popen.pfull .ptile.phd::after{display:block;top:50%;bottom:auto;inset-inline-end:22px;width:56px;height:56px;transform:translateY(-40%)}
