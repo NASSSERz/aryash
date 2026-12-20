@@ -329,3 +329,6 @@ body.fabhide .fab{transform:translateY(150px);opacity:0;pointer-events:none}
 .qa button{height:58px;flex-direction:row;gap:8px;font-size:14.5px;border-radius:18px}
 .qa button .ico{width:32px!important;height:32px!important;padding:7px;border-radius:11px}
 .psum::after{width:76px;height:76px;opacity:.22}
+
+/* بطاقة العشة حيادية دايم، وحالتها خط لون تحت مثل المحاكر */
+.ptile::before{top:auto;bottom:0;inset-inline-end:auto;left:26%;right:26%;width:auto;height:3px;border-radius:3px 3px 0 0;box-shadow:none;background:var(--stc,transparent)}
