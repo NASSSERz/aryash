@@ -278,3 +278,7 @@ body.fabhide .fab{transform:translateY(24px) scale(.6);opacity:0;pointer-events:
 .ptile::after{top:10px;bottom:auto;inset-inline-end:10px;width:34px;height:34px;transform:none}
 .ptile::before{top:auto;bottom:14px;inset-inline-end:14px}
 .ptile .h{padding-inline-end:38px}
+/* الشعار فوق بنفس ارتفاع الاسم والتاريخ */
+.top img{width:auto;height:44px;margin-top:-2px}
+.top .nm{line-height:1.1}
+.top .sub{line-height:1.3;margin-top:2px}
