@@ -626,7 +626,7 @@ const SHEETS={daily:"\u003cdiv style=\"width:1123px;height:794px;box-sizing:bord
 const DAYTPL="\u003cspan style=\"display:flex;align-items:center;gap:6px\">\u003cspan style=\"display:inline-block;width:18px;height:18px;border:1.5px solid #1b1f1c;border-radius:4px;flex:none\">\u003c/span>\u003cdiv style=\"display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;gap:1px;text-align:start\">\u003cspan style=\"font-weight:800;font-size:14px\">%%AR%%\u003c/span>\u003cspan style=\"font-family:'Noto Naskh Arabic',serif;font-weight:600;font-size:10px;opacity:.9\" lang=\"ur\">%%UR%%\u003c/span>\u003cspan style=\"font-family:'Noto Sans Ethiopic',sans-serif;font-weight:600;font-size:9px;opacity:.9\" lang=\"am\">%%AM%%\u003c/span>\u003c/div>\u003c/span>";
 const DAYS3=[['الأحد','اتوار','እሑድ'],['الإثنين','پیر','ሰኞ'],['الثلاثاء','منگل','ማክሰኞ'],['الأربعاء','بدھ','ረቡዕ'],['الخميس','جمعرات','ሐሙስ'],['الجمعة','جمعہ','ዓርብ'],['السبت','ہفتہ','ቅዳሜ']];
 const PAL={ariash:['#00924a','#00733a','#eef6f0','#b78100','#fbf3dc','#8a6200'],night:['#16301f','#16301f','#eef2ef','#b38300','#fbf3dc','#8a6200'],sand:['#8a5a1f','#6e4718','#f7efe2','#00824a','#f4ead6','#6e4718'],sky:['#173f6e','#173f6e','#eaf1f8','#b07400','#fbf1dc','#8a5a00'],slate:['#2b333d','#2b333d','#eef1f4','#2f8f80','#e6f4f1','#24685d']};
-function palVars(){return '--ph:#173a2a;--pd:#173a2a;--pt:#eef3ee;--pg:#a7e3b4;--pfb:#e3f5e7;--pfi:#173a2a'} /* ألوان التصميم الجديد: أخضر غابة ونعناعي */
+function palVars(){return '--ph:#efe6d2;--pd:#3d4a2a;--pt:#f6f1e5;--pg:#b38a45;--pfb:#f3e7c9;--pfi:#6b5326'} /* ألوان الهوية: عاجي وزيتوني وقمحي */
 /* أعمدة الأوراق: الافتراضي من القالب، والمالك يقدر يغيّر الأسماء ويخفي ويضيف ويرتّب */
 const COLDEF={};
 function defCols(kind){if(COLDEF[kind])return COLDEF[kind];const th=SHEETS[kind].split('<thead>')[1].split('</thead>')[0].split('<th scope="col"').slice(2);
@@ -640,12 +640,12 @@ function applyCols(kind,html){const c=cfg.sheetCols&&cfg.sheetCols[kind];if(!Arr
  const nc=vis.length;html=html.replace(/<tbody>[\s\S]*?<\/tbody>/,m=>m.replace(/(<th scope="row">[^<]*<\/th>)(?:<td><br><\/td>)+/g,(_,a)=>a+'<td><br></td>'.repeat(nc)));
  return html}
 function sheetHTML(kind,pens){let html=applyCols(kind,SHEETS[kind].replace('color:#b78100','color:var(--pg,#b78100)'));
- /* الشريط العلوي: أخضر غابة بزوايا دائرية، والشعار داخل مربع أبيض */
- const band='background:#173a2a;color:#fff;border-radius:18px;padding:12px 18px;';
- html=html.replace(kind==='daily'?'<div style="display:flex;align-items:center;justify-content:space-between;gap:24px">':'<div style="display:flex;align-items:center;gap:12px">',m=>m.replace('style="','style="'+band))
-  .replace('style="width:58px;height:auto;display:block"','style="width:54px;height:auto;display:block;background:#fff;border-radius:14px;padding:6px;box-sizing:border-box"')
-  .replace('color:#4a554e','color:#cfe3d6');
- if(kind==='daily')html=html.replace(/border-bottom:1\.5px solid #1b1f1c;height:30px/g,'border-bottom:1.5px solid #ffffffcc;height:30px');
+ /* تصميم الهوية: عاجي وزيتوني وقمحي، خفيف على الحبر */
+ html=html.replace(/<svg viewBox="50 10 370 270"[\s\S]*?<\/svg>/,'<img src="logo.png" alt="" style="width:56px;height:56px;border-radius:14px;display:block;flex:none">')
+  .replace(kind==='daily'?'<div style="display:flex;align-items:center;justify-content:space-between;gap:24px">':'<div style="display:flex;align-items:center;gap:12px">',m=>m.replace('style="','style="padding:0 2px 12px;border-bottom:2px solid #b38a45;'))
+  .replace("font-weight:700;font-size:24px;line-height:1.1;color:var(--pg,#b78100)","font-weight:700;font-size:16px;line-height:1.1;color:#b38a45;letter-spacing:.3px")
+  .replace('<h1 style="margin:0;font-size:24px;font-weight:800;line-height:1.2">','<h1 style="margin:0;font-size:26px;font-weight:800;line-height:1.25;color:#2c371d">')
+  .replace('color:#4a554e','color:#7b7864').replace(/border-bottom:1\.5px solid #1b1f1c/g,'border-bottom:1.5px solid #3d4a2a').replace(/color:#1b1f1c/g,'color:#272e1d').replace(/color:#3f4a43/g,'color:#5c5a48');
  if(pens){const nc=(html.match(/<th scope="col"/g)||[]).length-1;html=html.replace(/<tbody>[\s\S]*?<\/tbody>/,'<tbody>'+pens.map(p=>`<tr><th scope="row">${esc(p)}</th>${'<td><br></td>'.repeat(nc)}</tr>`).join('')+'</tbody>')}
  if(pens&&pens.length&&isCage(pens[0]))html=html.replace('>العشة<','>المحكر<').replace('>باڑا<','>پنجرہ<').replace('>ክፍል<','>ጎጆ<');
  if(kind==='pull'){const ds=[...cfg.pullDays].sort((a,b)=>a-b);html=html.replace('%%DAYS%%',ds.map(d=>DAYTPL.replace('%%AR%%',DAYS3[d][0]).replace('%%UR%%',DAYS3[d][1]).replace('%%AM%%',DAYS3[d][2])).join(''))}
