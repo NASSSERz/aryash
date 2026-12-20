@@ -257,3 +257,6 @@ body.fabhide .fab{transform:translateY(24px) scale(.6);opacity:0;pointer-events:
 .sum.penb b{font-size:22px}
 .sum.penb em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--gold,#c9a45c);background:color-mix(in srgb,var(--gold,#c9a45c) 16%,transparent);border-radius:99px;padding:1px 9px;margin-top:3px}
 .sum.penb::after{inset:-10px auto auto -16px;width:96px;height:96px;-webkit-mask-image:none;mask-image:none;background:url(/mark-line.png) center/contain no-repeat;opacity:.35}
+.top img{width:50px;height:50px;border-radius:0;box-shadow:none;background:none;padding:0}
+.ptile .h{padding-inline-end:28px;flex-wrap:wrap;justify-content:flex-start;row-gap:1px;column-gap:6px}
+.ptile .h small,.ptile .h small.t{margin-inline-end:0}
