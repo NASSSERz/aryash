@@ -21,9 +21,10 @@
  --acc:var(--wheat);
  --gold:#c9a45c;
  --good:light-dark(#5b7a32,#a9cf78);
- --warn:light-dark(#b0661f,#efa95d);
- --bad:light-dark(#a8432f,#f08c76);
- --vio:light-dark(#7d5a8f,#c3a3d6);
+ --warn:light-dark(#bf6f16,#eda24c);
+ --bad:light-dark(#a24a2c,#d98a6a);
+ --vio:light-dark(#a58a52,#e6d3a3);
+ --chk:light-dark(#5b7a32,#a3b878);
  --bar:light-dark(#f6f1e5,#171a12);
  --dark:light-dark(#3d4a2a,#2c3420);
  --topbg:var(--ivory);
@@ -289,3 +290,24 @@ body.fabhide .fab{transform:translateY(24px) scale(.6);opacity:0;pointer-events:
 .farmhero .s{font-size:13px;margin:0;max-width:none;color:var(--mute)!important}
 .farmhero .g,.farmhero .s{display:block}
 .farmhero>div:first-of-type{flex:none}
+
+/* ألوان الحالات من الهوية، والمحكر حيادي مع خط لون تحت */
+.cage,.cage.hot{background:var(--card);box-shadow:var(--sh);border:1px solid color-mix(in srgb,var(--line) 60%,transparent);position:relative;overflow:hidden}
+.cage::after{content:"";position:absolute;bottom:0;left:22%;right:22%;height:3px;border-radius:3px 3px 0 0;background:var(--sc);opacity:.95}
+.cage span i{display:none}
+.cage span{color:var(--mute)}.cage.hot span{color:var(--sc)}
+/* العشة المفتوحة تتمدد والمحاكر داخلها */
+.popen{grid-column:1/-1;border-radius:22px;background:var(--card);box-shadow:var(--sh2);border:1px solid color-mix(in srgb,var(--line) 60%,transparent);overflow:hidden;animation:popin .22s ease}
+@keyframes popin{from{opacity:.4;transform:scale(.98)}to{opacity:1;transform:none}}
+.popen .ptile{width:100%;min-height:0;border:0!important;box-shadow:none;border-radius:0;outline:0;background:transparent!important}
+.popen .ptile::before{display:none}
+.popen .pkids{border-radius:0;background:color-mix(in srgb,var(--card2) 70%,var(--card));padding:12px 12px 14px;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.popen .cgrid{grid-template-columns:repeat(5,1fr);gap:6px}
+.popen .cage{min-height:52px;padding:6px 2px 8px;border-radius:13px}
+.popen .cage b{font-size:15px}
+.kf{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.kf button{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);background:var(--card);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:99px;padding:4px 10px;cursor:pointer}
+.kf button i{width:8px;height:8px;border-radius:50%;background:var(--sc)}
+.kf button.on{background:color-mix(in srgb,var(--sc) 18%,var(--card));border-color:var(--sc)}
+.cage[style*="--sc:var(--mute)"]::after{opacity:.35}
+.cage:not(.hot)::after{opacity:.35}
