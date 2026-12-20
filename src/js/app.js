@@ -171,7 +171,7 @@ function vHome(){
  const hr=new Date().getHours(),greet=hr<12?'صباح الخير':hr<18?'مساك الله بالخير':'مساء الخير',wk=A.flatMap(i=>i.eggs).filter(e=>daysTo(e.due)>=0&&daysTo(e.due)<=7).reduce((a,e)=>a+e.count,0);
  const hint=readyT?`${fmt(readyT)} فرخ جاهز للسحب`+(np?` · السحب ${np.k===0?'اليوم':np.k===1?'بكرة':'يوم '+dn}`:''):wk?`${fmt(wk)} بيضة تفقس هالأسبوع`:'كل شي تحت السيطرة';
  $('#v-home').innerHTML=`
- <div class="farmhero"><div class="g">${greet}</div><div class="s">${esc(hint)}</div></div>
+ <div class="farmhero"><div><div class="g">${greet}</div><div class="s">${esc(hint)}</div></div></div>
  <div class="sec kpis home4">
   <div class="card kpi hero"><div class="l">الأزواج</div><div class="v num">${fmt(pairs)}</div><div class="d">في ${fmt(A.filter(i=>i.pairs).length)} ${hasCages()?'عشة ومحكر':'عشة'}</div></div>
   <div class="card kpi" style="--kc:var(--olive-2)"><div class="l">الطيور الكبار</div><div class="v num">${fmt(birds)}</div><div class="d">+ <b class="num" style="color:var(--pri)">${fmt(chicks)}</b> فرخ</div></div>
