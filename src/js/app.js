@@ -59,7 +59,7 @@ const toNum=v=>{const t=digits(v).trim().replace(/٫/g,'.').replace(/[,،٬\s]/g
 const why=e=>e&&e.code==='permission-denied'?'ما انحفظ: حسابك ما له صلاحية لهذا':'تعذّر الحفظ، حاول مرة ثانية';
 const store={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
 
-let pensDoc=false,recsLoaded=false,userEmail='',recs=[],db=null,cfg={hatchDays:18,pullAge:25,pullDays:[1,4]},view='home',penSort=store.get('ar.sort')||'code',penMode=store.get('ar.mode')||'list',penQ='',penGrp='',logType='',logPen='',moneyMonth=today().slice(0,7);
+let pensDoc=false,recsLoaded=false,userEmail='',recs=[],db=null,cfg={hatchDays:18,pullAge:25,pullDays:[1,4],sheetCols:{}},view='home',penSort=store.get('ar.sort')||'code',penMode=store.get('ar.mode')||'list',penQ='',penGrp='',logType='',logPen='',moneyMonth=today().slice(0,7);
 
 let _byPen=null,_byPenSrc=null,_byPenLen=-1;
 function recsOf(p){if(_byPenSrc!==recs||_byPenLen!==recs.length){_byPen=new Map();for(const x of recs){const a=_byPen.get(x.pen);a?a.push(x):_byPen.set(x.pen,[x])}_byPenSrc=recs;_byPenLen=recs.length}return _byPen.get(p)||[]}
@@ -256,7 +256,7 @@ async function addWorker(e){e.preventDefault();if(ISW())return;const em=($('#wEm
 function vSettings(){
  const cur=document.body.dataset.skin;
  const doc=(f,t,d)=>`<button class="row" data-print="${f}" style="color:inherit;width:100%;border:0;background:none;text-align:start;cursor:pointer"><span class="sicon"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><div class="grow"><div class="t">${t}</div><div class="s">${d}</div></div><span class="link">طباعة / PDF</span></button>`;
- $('#v-settings').innerHTML=`<div class="sec"><h2>أوراق العمال</h2><div class="card rows">${doc('daily','ورقة المتابعة اليومية','A4 عرضي · بيض، فقس، نفوق، بيع، تطعيم')}${doc('pull','ورقة السحب','A4 طولي · '+(cfg.pullDays.length?'أيام السحب: '+[...cfg.pullDays].sort((a,b)=>a-b).map(d=>DAYS3[d][0]).join('، '):'ما فيه أيام سحب محددة'))}</div><p class="s" style="color:var(--mute);font-size:13px;margin:8px 4px 0">تطلع لك شاشة الطباعة: اطبعها مباشرة، أو اضغط زر المشاركة فيها عشان تحفظها PDF أو ترسلها للعامل بالواتساب.</p></div>
+ $('#v-settings').innerHTML=`<div class="sec"><h2>أوراق العمال</h2><div class="card rows">${doc('daily','ورقة المتابعة اليومية','A4 عرضي · بيض، فقس، نفوق، بيع، تطعيم')}${ISW()?'':`<button class="row" data-cols="daily" style="color:inherit;width:100%;border:0;background:none;text-align:start;cursor:pointer"><span class="sicon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><div class="grow"><div class="t">أعمدة الأوراق</div><div class="s">غيّر أسماء الأعمدة، أو أخفها، أو أضف أعمدة جديدة</div></div><span class="link">تعديل</span></button>`}${doc('pull','ورقة السحب','A4 طولي · '+(cfg.pullDays.length?'أيام السحب: '+[...cfg.pullDays].sort((a,b)=>a-b).map(d=>DAYS3[d][0]).join('، '):'ما فيه أيام سحب محددة'))}</div><p class="s" style="color:var(--mute);font-size:13px;margin:8px 4px 0">تطلع لك شاشة الطباعة: اطبعها مباشرة، أو اضغط زر المشاركة فيها عشان تحفظها PDF أو ترسلها للعامل بالواتساب.</p></div>
  <div class="sec"><h2>المظهر</h2><div class="card mode">${[['auto','تلقائي','حسب الجوال'],['light','فاتح',''],['dark','داكن','']].map(([k,n])=>`<button data-mode="${k}" class="${(document.documentElement.dataset.mode||'auto')===k?'on':''}"><div class="pv" style="${k==='dark'?'background:#171a12':k==='light'?'background:#f6f1e5':'background:linear-gradient(90deg,#f6f1e5 50%,#171a12 50%)'}"><i></i><b><span style="background:${k==='dark'?'#20251a':'#fffcf5'}"></span><span style="background:${k==='dark'?'#c9d39c':'#3d4a2a'}"></span></b></div>${n}</button>`).join('')}</div></div>
  ${ISW()?'':`<div class="sec"><h2>العمال</h2><div class="card rows">
  <div class="team-hd">${sico('team')}<div class="grow"><b class="num">${fmt(TEAM.length)}</b> <span style="color:var(--mute);font-weight:600">${TEAM.length===1?'عامل':'عمال'}</span><div class="s" style="color:var(--mute);font-size:13px">العامل يسجّل العشش بس · ما يحذف ولا يشوف المالية</div></div><span class="role">أنت المالك</span></div>
@@ -626,7 +626,19 @@ const DAYTPL="\u003cspan style=\"display:flex;align-items:center;gap:6px\">\u003
 const DAYS3=[['الأحد','اتوار','እሑድ'],['الإثنين','پیر','ሰኞ'],['الثلاثاء','منگل','ማክሰኞ'],['الأربعاء','بدھ','ረቡዕ'],['الخميس','جمعرات','ሐሙስ'],['الجمعة','جمعہ','ዓርብ'],['السبت','ہفتہ','ቅዳሜ']];
 const PAL={ariash:['#00924a','#00733a','#eef6f0','#b78100','#fbf3dc','#8a6200'],night:['#16301f','#16301f','#eef2ef','#b38300','#fbf3dc','#8a6200'],sand:['#8a5a1f','#6e4718','#f7efe2','#00824a','#f4ead6','#6e4718'],sky:['#173f6e','#173f6e','#eaf1f8','#b07400','#fbf1dc','#8a5a00'],slate:['#2b333d','#2b333d','#eef1f4','#2f8f80','#e6f4f1','#24685d']};
 function palVars(){return '--ph:#173a2a;--pd:#173a2a;--pt:#eef3ee;--pg:#a7e3b4;--pfb:#e3f5e7;--pfi:#173a2a'} /* ألوان التصميم الجديد: أخضر غابة ونعناعي */
-function sheetHTML(kind,pens){let html=SHEETS[kind].replace('color:#b78100','color:var(--pg,#b78100)');
+/* أعمدة الأوراق: الافتراضي من القالب، والمالك يقدر يغيّر الأسماء ويخفي ويضيف ويرتّب */
+const COLDEF={};
+function defCols(kind){if(COLDEF[kind])return COLDEF[kind];const th=SHEETS[kind].split('<thead>')[1].split('</thead>')[0].split('<th scope="col"').slice(2);
+ return COLDEF[kind]=th.map((h,i)=>({id:'d'+i,ar:(/font-weight:800;font-size:\d+px">([^<]*)</.exec(h)||[])[1]||'',ur:(/lang="ur">([^<]*)</.exec(h)||[])[1]||'',am:(/lang="am">([^<]*)</.exec(h)||[])[1]||'',w:+(/width:(\d+)%/.exec(h)||[])[1]||12,on:true}))}
+function sheetCols(kind){const c=cfg.sheetCols&&cfg.sheetCols[kind];return Array.isArray(c)&&c.length?c:defCols(kind)}
+function applyCols(kind,html){const c=cfg.sheetCols&&cfg.sheetCols[kind];if(!Array.isArray(c)||!c.length)return html;
+ const vis=c.filter(x=>x.on&&x.ar),first=/<th scope="col" style="width:(\d+)%">[\s\S]*?<\/th>/.exec(html),fw=+first[1],tot=vis.reduce((a,x)=>a+(+x.w||12),0)||1,sz=kind==='daily'?13:14;
+ const TH=x=>`<th scope="col" style="width:${((100-fw)*(+x.w||12)/tot).toFixed(1)}%"><div style="display:flex;flex-direction:column;align-items:center;line-height:1.15;gap:1px;text-align:center"><span style="font-weight:800;font-size:${sz}px">${esc(x.ar)}</span>${x.ur?`<span style="font-family:'Noto Naskh Arabic',serif;font-weight:600;font-size:12px;opacity:.9" lang="ur">${esc(x.ur)}</span>`:''}${x.am?`<span style="font-family:'Noto Sans Ethiopic',sans-serif;font-weight:600;font-size:11px;opacity:.9" lang="am">${esc(x.am)}</span>`:''}</div></th>`;
+ html=html.replace(/<thead><tr>[\s\S]*?<\/tr><\/thead>/,'<thead><tr>'+first[0]+vis.map(TH).join('')+'</tr></thead>');
+ html=html.replace(/(<tfoot><tr><th[\s\S]*?<\/th>)(?:<td><br><\/td>)+(<\/tr><\/tfoot>)/,(m,a,b)=>a+'<td><br></td>'.repeat(vis.length)+b);
+ const nc=vis.length;html=html.replace(/<tbody>[\s\S]*?<\/tbody>/,m=>m.replace(/(<th scope="row">[^<]*<\/th>)(?:<td><br><\/td>)+/g,(_,a)=>a+'<td><br></td>'.repeat(nc)));
+ return html}
+function sheetHTML(kind,pens){let html=applyCols(kind,SHEETS[kind].replace('color:#b78100','color:var(--pg,#b78100)'));
  /* الشريط العلوي: أخضر غابة بزوايا دائرية، والشعار داخل مربع أبيض */
  const band='background:#173a2a;color:#fff;border-radius:18px;padding:12px 18px;';
  html=html.replace(kind==='daily'?'<div style="display:flex;align-items:center;justify-content:space-between;gap:24px">':'<div style="display:flex;align-items:center;gap:12px">',m=>m.replace('style="','style="'+band))
@@ -653,6 +665,33 @@ function pickHTML(){const sel=new Set(selPens()),n=sel.size,on='background:var(-
  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">${TOP().map(p=>`<button class="chip" data-selpen="${p}" dir="ltr" aria-pressed="${sel.has(p)}" style="min-height:40px;min-width:52px;justify-content:center;padding:0 10px;font-size:14px;font-weight:700;cursor:pointer;${sel.has(p)?on:''}">${p}</button>`).join('')}</div>
  <div class="sum" style="justify-content:center;margin-bottom:10px">المحدد: <b class="num">${fmt(n)}</b> من ${fmt(TOP().length)} وحدة</div>
  <button class="btn" id="pickGo" ${n?'':'disabled'}>تجهيز الورقة</button>`}
+let colDraft=null,colKind='daily';
+function colsSheet(kind){colKind=kind;colDraft=JSON.parse(JSON.stringify(sheetCols(kind)));sheetPen=null;
+ openSheet(`<div class="shd"><h2>أعمدة الأوراق</h2>${X}</div><div class="seg" id="colSeg" style="display:grid;grid-template-columns:1fr 1fr;margin-bottom:12px"><button data-ck="daily" class="${kind==='daily'?'on':''}">ورقة المتابعة</button><button data-ck="pull" class="${kind==='pull'?'on':''}">ورقة السحب</button></div><div id="colsBox"></div>`);
+ colsRender();
+ sh.querySelector('#colSeg').addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(b&&b.dataset.ck!==colKind)colsSheet(b.dataset.ck)});
+ const box=sh.querySelector('#colsBox');
+ box.addEventListener('input',e=>{const r=e.target.closest('[data-ci]');if(!r)return;const c=colDraft[+r.dataset.ci],k=e.target.dataset.k;if(k)c[k]=e.target.type==='checkbox'?e.target.checked:e.target.value.slice(0,40)});
+ box.addEventListener('change',e=>{if(e.target.type==='checkbox')colsRender()});
+ box.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const r=b.closest('[data-ci]'),i=r?+r.dataset.ci:-1;
+  if(b.dataset.a==='up'&&i>0){[colDraft[i-1],colDraft[i]]=[colDraft[i],colDraft[i-1]];colsRender()}
+  else if(b.dataset.a==='dn'&&i<colDraft.length-1){[colDraft[i+1],colDraft[i]]=[colDraft[i],colDraft[i+1]];colsRender()}
+  else if(b.dataset.a==='rm'){colDraft.splice(i,1);colsRender()}
+  else if(b.dataset.a==='add'){if(colDraft.length>=10)return toast('أقصى شي ١٠ أعمدة');colDraft.push({id:'u'+Date.now().toString(36),ar:'',ur:'',am:'',w:12,on:true});colsRender();const ins=box.querySelectorAll('input[data-k=ar]');ins[ins.length-1].focus()}
+  else if(b.dataset.a==='reset'){if(!confirm('ترجع أعمدة '+(colKind==='daily'?'ورقة المتابعة':'ورقة السحب')+' مثل الأصل؟'))return;await colsSave(null)}
+  else if(b.dataset.a==='save'){const v=colDraft.filter(c=>c.on&&c.ar.trim());if(!v.length)return toast('لازم عمود واحد ظاهر على الأقل');if(colDraft.some(c=>c.on&&!c.ar.trim()))return toast('اكتب اسم كل عمود ظاهر');
+   await colsSave(colDraft.map(c=>({id:c.id,ar:c.ar.trim(),ur:(c.ur||'').trim(),am:(c.am||'').trim(),w:+c.w||12,on:!!c.on})))}})}
+function colsRender(){const box=sh.querySelector('#colsBox');if(!box)return;const inp='height:42px;border:0;border-radius:12px;padding:0 12px;background:var(--card2);color:var(--ink);font:inherit;width:100%;min-width:0';
+ box.innerHTML=`<p style="color:var(--mute);font-size:13px;margin:0 4px 10px">عمود «العشة» ثابت أول عمود. اكتب الاسم بالعربي، والأردو والإثيوبي اختياري.</p>`+colDraft.map((c,i)=>`<div class="card" data-ci="${i}" style="padding:12px;margin-bottom:8px;${c.on?'':'opacity:.55'}">
+  <div style="display:flex;align-items:center;gap:8px"><label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);flex:none"><input type="checkbox" data-k="on" ${c.on?'checked':''} style="width:20px;height:20px">ظاهر</label>
+  <input data-k="ar" value="${esc(c.ar)}" placeholder="اسم العمود" maxlength="30" style="${inp};font-weight:700">
+  <button class="x" data-a="up" aria-label="فوق" style="width:36px;height:36px;flex:none" ${i?'':'disabled'}>▲</button><button class="x" data-a="dn" aria-label="تحت" style="width:36px;height:36px;flex:none" ${i<colDraft.length-1?'':'disabled'}>▼</button></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><input data-k="ur" value="${esc(c.ur||'')}" placeholder="بالأردو" lang="ur" style="${inp}"><input data-k="am" value="${esc(c.am||'')}" placeholder="بالإثيوبي" lang="am" style="${inp}"></div>
+  ${String(c.id).startsWith('u')?'<button class="link" data-a="rm" style="padding:6px 0 0;color:var(--bad)">حذف العمود</button>':''}</div>`).join('')+
+ `<button class="btn ghost" data-a="add" style="margin:4px 0 10px">+ إضافة عمود</button><button class="btn" data-a="save">حفظ</button><button class="link" data-a="reset" style="display:block;margin:14px auto 0;color:var(--mute)">رجّع الأعمدة مثل الأصل</button>`}
+async function colsSave(list){const sc={...(cfg.sheetCols||{})};if(list)sc[colKind]=list;else delete sc[colKind];cfg.sheetCols=sc;
+ if(db){try{await db.doc('settings/main').set({sheetCols:{[colKind]:list||firebase.firestore.FieldValue.delete()}},{merge:true})}catch(err){toast(why(err));return}}
+ toast(list?'تم حفظ الأعمدة':'رجعت الأعمدة للأصل');closeSheet()}
 function printSheet(kind){pickKind=kind;sheetPen=null;
  const name=kind==='daily'?'ورقة المتابعة اليومية':'ورقة السحب';
  openSheet(`<div class="shd"><h2>${name}</h2>${X}</div><h3 style="margin:0 4px 10px;font-size:15px">اختر العشش اللي تبيها في الورقة</h3><div id="pickBox">${pickHTML()}</div>`)}
@@ -774,6 +813,7 @@ document.addEventListener('click',e=>{
  const gb=t.closest('[data-grp]');if(gb){penGrp=gb.dataset.grp;vPens();return}
  const pd=t.closest('[data-pday]');if(pd){const d=+pd.dataset.pday;const set=new Set(cfg.pullDays);set.has(d)?set.delete(d):set.add(d);cfg.pullDays=[...set].sort();vSettings();if(db){db.doc('settings/main').set({pullDays:cfg.pullDays},{merge:true}).catch(err=>toast(why(err)))}return}
  const pr=t.closest('[data-print]');if(pr){printSheet(pr.dataset.print);return}
+ const cl=t.closest('[data-cols]');if(cl&&!ISW()){colsSheet(cl.dataset.cols);return}
  if(pickClick(t))return;
  if(t.closest('#pdfShare')){sharePdf();return}
  if(t.closest('#logout')){if(!confirm('تسجيل الخروج؟ بيتمسح النسخ المحفوظ من البيانات على هذا الجهاز.'))return;
@@ -819,7 +859,7 @@ else{
   unsub.push(fs.doc('settings/team').onSnapshot(s=>{const w=s.exists&&Array.isArray(s.data().workers)?s.data().workers.filter(x=>typeof x==='string').map(x=>x.toLowerCase()):[];
    const r=w.includes((userEmail||'').toLowerCase())?'worker':'owner';store.set('ar.role.'+userEmail,r);const ch=r!==ROLE||w.join()!==TEAM.join();TEAM=w;ROLE=r;document.body.dataset.role=r;
    if(ch){if(r==='worker'&&view==='money'){location.hash='#home';return}liveRender()}},()=>{ROLE='owner';document.body.dataset.role='owner';liveRender()}));
-  unsub.push(fs.doc('settings/main').onSnapshot(s=>{if(s.exists){const d=s.data(),h=+d.hatchDays,a=+d.pullAge;let ch=false;if(h>=10&&h<=30&&h!==cfg.hatchDays){cfg.hatchDays=h;ch=true}if(a>=14&&a<=45&&a!==cfg.pullAge){cfg.pullAge=a;ch=true}if(Array.isArray(d.pullDays)){const pd=d.pullDays.filter(x=>x>=0&&x<=6).sort();if(pd.join()!==cfg.pullDays.join()){cfg.pullDays=pd;ch=true}}if(ch)liveRender()}},()=>{}));
+  unsub.push(fs.doc('settings/main').onSnapshot(s=>{if(s.exists){const d=s.data(),h=+d.hatchDays,a=+d.pullAge;let ch=false;if(h>=10&&h<=30&&h!==cfg.hatchDays){cfg.hatchDays=h;ch=true}if(a>=14&&a<=45&&a!==cfg.pullAge){cfg.pullAge=a;ch=true}if(d.sheetCols&&typeof d.sheetCols==='object'&&JSON.stringify(d.sheetCols)!==JSON.stringify(cfg.sheetCols)){cfg.sheetCols=d.sheetCols;ch=true}if(Array.isArray(d.pullDays)){const pd=d.pullDays.filter(x=>x>=0&&x<=6).sort();if(pd.join()!==cfg.pullDays.join()){cfg.pullDays=pd;ch=true}}if(ch)liveRender()}},()=>{}));
   unsub.push(fs.collection('records').onSnapshot({includeMetadataChanges:true},snap=>{clearTimeout(timer);if(!snap.metadata.fromCache)recsLoaded=true;if(recs.length&&!snap.docChanges().length)return;recs=snap.docs.map(d=>({id:d.id,...d.data()}));
    st.textContent=recs.length||snap.metadata.fromCache?'':'ما فيه بيانات بعد — من الإعدادات اضغط «الأعداد الأولية» لإضافة أزواج العشش';liveRender()},
    err=>{clearTimeout(timer);st.textContent=err.code==='permission-denied'?'حسابك ما له صلاحية — كلّم صاحب المشروع':'تعذّر تحميل البيانات'}));
