@@ -772,3 +772,21 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 .types.tpill button.on{background:color-mix(in srgb,var(--tc) 22%,var(--card));border-color:var(--tc);color:var(--ink)}
 .types.tpill button.on .ico{background:var(--tc);color:var(--card);animation:ficpop .4s cubic-bezier(.3,1.5,.5,1)}
 .types.tpill button:active{transform:scale(.94)}
+/* 3.26 خانة المحكر موحّدة بكل الصفحات (نفس شكل صفحة العشة) */
+.kp,#bulk .btap{position:relative;overflow:visible;background:var(--card);border:1px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:16px;box-shadow:var(--sh);min-height:60px;padding:6px 2px 9px;gap:3px;transition:transform .12s,background .15s,border-color .15s}
+.kp b,#bulk .btap b{font-size:17px;font-weight:800;color:var(--ink);line-height:1}
+.kp span,#bulk .btap small{font-size:11px;font-weight:600;color:var(--mute);opacity:1}
+.kp.hot span,#bulk .btap.bh small{color:var(--sc)}
+.kp i{display:none}
+.kp::before,#bulk .btap::before{content:"";position:absolute;bottom:0;left:22%;right:22%;height:3px;border-radius:3px 3px 0 0;background:var(--sc,var(--mute));opacity:.35}
+.kp.hot::before,#bulk .btap.bh::before{opacity:.95}
+#bulk .btap.b0{border-style:solid;opacity:.6;box-shadow:none;background:var(--card)}
+#bulk .btap.b0 b{color:var(--ink);font-weight:800}
+#bulk .btap.bh,#bulk .btap.br{background:var(--card);border-color:color-mix(in srgb,var(--line) 60%,transparent)}
+.kp.on,#bulk .btap.on{background:color-mix(in srgb,var(--pri) 13%,var(--card));border:2px solid var(--pri);opacity:1}
+.kp.on b,#bulk .btap.on b{color:var(--ink)}
+.kp.on span{color:var(--mute)!important;opacity:1}
+.kp.on.hot span,#bulk .btap.on small{color:var(--sc)!important}
+.kp.on::after{content:'✓';position:absolute;top:-7px;inset-inline-start:-5px;width:20px;height:20px;border-radius:99px;background:var(--pri);color:var(--pri-ink);display:grid;place-items:center;font-size:11px;font-weight:800;box-shadow:0 0 0 2px var(--bg)}
+#bulk .btap.on .bv{background:var(--pri);color:var(--pri-ink);box-shadow:0 0 0 2px var(--bg)}
+.kp:active,#bulk .btap:active{transform:scale(.95)}
