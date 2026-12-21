@@ -537,3 +537,8 @@ body.fabhide .fab{transform:translateY(150px);opacity:0;pointer-events:none}
 .ffoot{position:sticky;bottom:0;z-index:5;margin:12px -16px -16px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
 .fsum{text-align:center;font-size:14px;color:var(--mute);margin-bottom:6px;min-height:0}.fsum:empty{display:none}.fsum b{color:var(--ink);font-size:16px}
 .kp.dim.on{opacity:1}
+
+/* الأنواع ٤ بالصف، الأيقونة فوق الاسم */
+.types.t4{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.types.t4 button{flex-direction:column;height:68px;gap:4px;font-size:12.5px;padding:6px 2px;border-radius:16px}
+.types.t4 button svg{width:22px;height:22px}

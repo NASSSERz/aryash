@@ -469,7 +469,7 @@ let formPen=null;
 let formParent=null;
 function formSheet(pen,type,rec){if(ISW()&&rec)return;kidMulti=[];formParent=bg.classList.contains('on')&&sheetPen?sheetPen:null;sheetPen=null;formPen=pen||null;editRec=rec||null;formType=(rec&&rec.type)||type||formType;if(ISW()&&OWN_T.includes(formType))formType='egg';
  openSheet(`<div class="shd"><h2>${rec?'تعديل السجل':'تسجيل جديد'}</h2>${X}</div><form id="form" novalidate>
- <div class="f"><label>النوع</label><div class="types hs">${Object.entries(T).filter(([k])=>(!ISW()||!OWN_T.includes(k))&&(k!=='add'||formType==='add')).map(([k,v])=>`<button type="button" data-type="${k}" class="${k===formType?'on':''}">${ico(k)}${v.n}</button>`).join('')}</div></div>
+ <div class="f"><label>النوع</label><div class="types t4">${Object.entries(T).filter(([k])=>(!ISW()||!OWN_T.includes(k))&&(k!=='add'||formType==='add')).map(([k,v])=>`<button type="button" data-type="${k}" class="${k===formType?'on':''}">${ico(k)}${v.n}</button>`).join('')}</div></div>
  <div class="g2"><div class="f"><label for="fTop">العشة</label><select id="fTop"></select><select id="fPen" hidden aria-hidden="true">${PENS.map(p=>`<option>${p}</option>`).join('')}<option value="عام">عام</option>${rec&&rec.pen!=='عام'&&!PENS.includes(rec.pen)?`<option>${esc(rec.pen)}</option>`:''}</select></div>
  <div class="f"><label for="fDate">التاريخ</label><input id="fDate" type="date" value="${rec?esc(rec.date||today()):today()}"></div></div>
  <div class="dq"><button type="button" data-dq="0">اليوم</button><button type="button" data-dq="1">أمس</button></div>
@@ -478,7 +478,7 @@ function formSheet(pen,type,rec){if(ISW()&&rec)return;kidMulti=[];formParent=bg.
  <div id="fields"></div>
  <div class="f"><label for="fNote">ملاحظة</label><input id="fNote" placeholder="اختياري"></div>
  <div class="ffoot"><div class="fsum" id="fSum"></div><div class="err" id="err"></div><button class="btn" type="submit">${rec?'حفظ التعديل':'حفظ'}</button></div></form>`);
- penOpts();{const want=rec?rec.pen:pen&&(PENS.includes(pen)||pen==='عام')?pen:(formType==='expense'?'عام':(PENS.includes(lastPen())||leaves().includes(lastPen())?lastPen():leaves()[0])),sel=$('#fPen');if([...sel.options].some(o=>o.value===want))sel.value=want;else if(!rec&&kidsOf(want).length)sel.value=bestKid(want)}syncPick();bulkHint();drawFields();if(rec)fillRec(rec);dqSync();fSum();setTimeout(()=>{const o=sh.querySelector('.types .on');if(o)try{o.scrollIntoView({inline:'center',block:'nearest'})}catch(_){}},50)
+ penOpts();{const want=rec?rec.pen:pen&&(PENS.includes(pen)||pen==='عام')?pen:(formType==='expense'?'عام':(PENS.includes(lastPen())||leaves().includes(lastPen())?lastPen():leaves()[0])),sel=$('#fPen');if([...sel.options].some(o=>o.value===want))sel.value=want;else if(!rec&&kidsOf(want).length)sel.value=bestKid(want)}syncPick();bulkHint();drawFields();if(rec)fillRec(rec);dqSync();fSum()
 }
 const FU={egg:'بيض',hatch:'فرخ',pull:'فرخ',death:'طير',sale:'طير',pair:'زوج',add:'طير'};
 function fSum(){const o=$('#fSum');if(!o)return;const c=$('#x_count'),n=c?toNum(c.value):0,k=kidMulti.length>1?kidMulti.length:1,u=FU[formType];
