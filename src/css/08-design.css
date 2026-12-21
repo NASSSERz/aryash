@@ -904,3 +904,13 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 .cage::after{height:4px;left:20%;right:20%}
 .cage:not(.hot)::after,.cage[style*="--sc:var(--mute)"]::after{opacity:.6}
 @media(max-width:899px){body[data-view=pens] main{padding-bottom:calc(140px + env(safe-area-inset-bottom))}}
+/* 3.35 زر الإضافة دائرة زجاجية جنب شريط التنقل (مثل زر البحث بمتجر أبل) بدل ما يغطي المحتوى */
+@media (max-width:899px){
+ .nav{transition:inset .35s cubic-bezier(.2,.8,.2,1)}
+ body[data-view=home] .nav,body[data-view=log] .nav{inset-inline-end:91px}
+ .fab{inset-inline-start:auto;inset-inline-end:21px;bottom:calc(max(env(safe-area-inset-bottom),var(--vpad,0px)) + 6px - var(--vgap,0px))!important;width:62px;height:62px;border-radius:50%;
+  background:light-dark(#fffdf861,#1c201859);-webkit-backdrop-filter:blur(20px) saturate(1.9);backdrop-filter:blur(20px) saturate(1.9);border:1px solid light-dark(#ffffffb3,#ffffff1f);
+  box-shadow:0 14px 34px -12px light-dark(#2c371d4d,#000c),0 1px 2px light-dark(#2c371d1a,#0008),inset 0 1px 0 light-dark(#ffffffe6,#ffffff2e),inset 0 0 14px light-dark(#ffffff73,#ffffff0f);color:light-dark(#3d4a2a,#e3c88a)}
+ .fab svg{width:26px;height:26px;stroke:currentColor;stroke-width:2.4}
+ body.fabhide .fab{transform:none;opacity:1;pointer-events:auto}
+}
