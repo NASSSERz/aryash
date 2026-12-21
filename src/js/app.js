@@ -90,13 +90,13 @@ function rawInfo(p){
  const live=hq.filter(h=>h.left>0&&-daysTo(h.date)<=cfg.pullAge+SQ_KEEP);
  const ready=live.filter(h=>-daysTo(h.date)>=cfg.pullAge).reduce((a,h)=>a+h.left,0);
  const soon=live.filter(h=>-daysTo(h.date)<cfg.pullAge).reduce((a,h)=>a+h.left,0);
- return {p,birds,chicks,pairs,eggs,vac,dead,r,ready,soon,lastPull,eggN:eggs.reduce((a,e)=>a+e.count,0)}
+ return {p,birds,chicks,pairs,eggs,vac,dead,r,ready,soon,lastPull,eggN:eggs.reduce((a,e)=>a+e.count,0),bat:live.filter(h=>-daysTo(h.date)<cfg.pullAge).map(h=>({rd:addDays(h.date,cfg.pullAge),n:h.left}))}
 }
 function penInfo(p){const o=rawInfo(p);if(isKid(p))return o;const ks=kidsOf(p);if(!ks.length)return o;
  const kis=ks.map(rawInfo),sum=k=>o[k]+kis.reduce((a,i)=>a+i[k],0),mx=a=>a.filter(Boolean).sort().pop()||(a.includes('')?'':null);
  return {...o,pairs:sum('pairs'),birds:sum('birds'),chicks:sum('chicks'),dead:sum('dead'),ready:sum('ready'),soon:sum('soon'),eggN:sum('eggN'),
   eggs:[...o.eggs,...kis.flatMap(i=>i.eggs)].sort((a,b)=>a.due<b.due?-1:1),vac:kis.map(i=>[i.vac,o.vac].filter(Boolean).sort().pop()||null).filter(Boolean).sort()[0]||null,lastPull:mx([o.lastPull,...kis.map(i=>i.lastPull)])||'',
-  r:[...o.r,...kis.flatMap(i=>i.r)],kids:ks,kidInfo:kis}}
+  r:[...o.r,...kis.flatMap(i=>i.r)],bat:[...o.bat,...kis.flatMap(i=>i.bat)],kids:ks,kidInfo:kis}}
 const all=()=>TOP().map(penInfo);
 function penStatus(i){
  const lateV=i.vac&&daysTo(i.vac)<0,lateE=i.eggs.some(e=>e.late);
@@ -169,33 +169,43 @@ function grouped(rs,showPen,fold){
  return out+'</div>'}
 
 function nextPull(){const d=parse(today());for(let k=0;k<8;k++){if(cfg.pullDays.includes(d.getDay()))return {k,date:iso(d)};d.setDate(d.getDate()+1)}return null}
+function weekSum(a,b){const o={egg:0,hatch:0,pull:0};for(const x of recs){if(x.date<a||x.date>b||!(x.type in o))continue;o[x.type]+=+x.count||0}return o}
+function lazyUnits(){const cut=addDays(today(),-30),out=[];for(const p of leaves()){const x=penInfo(p);if(!x.pairs||x.eggN||x.chicks)continue;const r=recsOf(p);if(!r.length)continue;const first=r.reduce((m,y)=>y.date<m?y.date:m,'9');if(first>cut)continue;const le=r.filter(y=>y.type==='egg').reduce((m,y)=>y.date>m?y.date:m,'');if(le&&le>cut)continue;out.push({p,le})}return out}
 function vHome(){
- const A=all(),mo=today().slice(0,7),m=money(mo),net=m.sales-m.cost;
+ const A=all(),mo=today().slice(0,7),m=money(mo),net=m.sales-m.cost,t0=today();
  const pairs=A.reduce((s,i)=>s+i.pairs,0),birds=A.reduce((s,i)=>s+i.birds,0),chicks=A.reduce((s,i)=>s+i.chicks,0),eggs=A.reduce((s,i)=>s+i.eggN,0);
  const up=A.flatMap(i=>i.eggs).filter(e=>daysTo(e.due)<=14).sort((a,b)=>a.due<b.due?-1:1);
  const vac=A.filter(i=>i.vac&&daysTo(i.vac)<=7).sort((a,b)=>a.vac<b.vac?-1:1);
  const np=nextPull(),readyT=A.reduce((s,i)=>s+i.ready,0),readyP=A.filter(i=>i.ready).sort((a,b)=>b.ready-a.ready);
  const pulls=recs.filter(x=>x.type==='pull'),lastD=pulls.reduce((m,x)=>x.date>m?x.date:m,''),lastN=pulls.filter(x=>x.date===lastD).reduce((s,x)=>s+(+x.count||0),0);
- const dn=np?DAYS3[parse(np.date).getDay()][0]:'';
- const todo=[...vac.map(i=>({k:i.vac,html:`<button class="row pen-go" data-p="${i.p}" style="width:100%;border:0;background:none;text-align:start;cursor:pointer"><span class="pill">${i.p}</span><div class="grow"><div class="t">تطعيم</div><div class="s">${esc(fd(i.vac))}</div></div><span class="chip ${daysTo(i.vac)<0?'bad':'warn'}">${daysTo(i.vac)<0?'متأخر · ':''}${esc(rel(i.vac))}</span></button>`})),
-  ...up.map(e=>({k:e.due,html:`<button class="row pen-go" data-p="${esc(e.pen)}" style="width:100%;border:0;background:none;text-align:start;cursor:pointer"><span class="pill">${esc(e.pen)}</span><div class="grow"><div class="t">فقس · ${fmt(e.count)} بيضة</div><div class="s">${esc(fd(e.due))}</div></div><span class="chip ${e.late?'bad':'egg'}">${e.late?'متأخر · ':''}${esc(rel(e.due))}</span></button>`}))].sort((a,b)=>a.k<b.k?-1:1);
- const hr=new Date().getHours(),greet=hr<12?'صباح الخير':hr<18?'مساك الله بالخير':'مساء الخير',wk=A.flatMap(i=>i.eggs).filter(e=>daysTo(e.due)>=0&&daysTo(e.due)<=7).reduce((a,e)=>a+e.count,0);
- const hint=readyT?`${fmt(readyT)} فرخ جاهز للسحب`+(np?` · السحب ${np.k===0?'اليوم':np.k===1?'بكرة':'يوم '+dn}`:''):wk?`${fmt(wk)} بيضة تفقس هالأسبوع`:'كل شي تحت السيطرة';
+ const dn=np?DAYS3[parse(np.date).getDay()][0]:'',dayTxt=!np?'':np.k===0?'اليوم':np.k===1?'بكرة':'يوم '+dn;
+ const hr=new Date().getHours(),greet=hr<12?'صباح الخير':hr<18?'مساك الله بالخير':'مساء الخير';
+ /* مهام اليوم */
+ const T_=[];
+ if(readyT)T_.push(`<button class="task warn" id="bulkPull2"><span class="ti">${ico('pull')}</span><span class="tt"><b>سحب · ${fmt(readyT)} فرخ جاهز</b><small>${np&&np.k===0?'اليوم يوم سحب':'السحب الجاي '+esc(dayTxt)} · ${fmt(readyP.length)} عشة</small></span><i>›</i></button>`);
+ const dueEg=up.filter(e=>daysTo(e.due)<=0),byP={};dueEg.forEach(e=>{const k=isKid(e.pen)?parentOf(e.pen):e.pen;const o=byP[k]=byP[k]||{n:0,late:false};o.n+=e.count;o.late=o.late||e.late});
+ Object.entries(byP).slice(0,4).forEach(([p,o])=>T_.push(`<button class="task ${o.late?'bad':'egg'} pen-go" data-p="${esc(p)}"><span class="ti">${ico('hatch')}</span><span class="tt"><b>${o.late?'بيض متأخر':'فقس متوقع اليوم'} · <span dir="ltr">${esc(p)}</span></b><small>${fmt(o.n)} بيضة${o.late?' · تأكد منها':''}</small></span><i>›</i></button>`));
+ vac.filter(i=>daysTo(i.vac)<=0).slice(0,3).forEach(i=>T_.push(`<button class="task bad pen-go" data-p="${i.p}"><span class="ti">${ico('vaccine')}</span><span class="tt"><b>تطعيم · <span dir="ltr">${i.p}</span></b><small>${daysTo(i.vac)<0?'متأخر '+esc(rel(i.vac)):'اليوم'}</small></span><i>›</i></button>`));
+ /* توقع السحب */
+ const bat=A.flatMap(i=>i.bat||[]),nextN=np?bat.filter(b=>b.rd<=np.date).reduce((a,b)=>a+b.n,0):0,soonB=bat.slice().sort((a,b)=>a.rd<b.rd?-1:1)[0];
+ /* إنتاج الأسبوع */
+ const w1=weekSum(addDays(t0,-6),t0),w0=weekSum(addDays(t0,-13),addDays(t0,-7));
+ const wk=(k,l)=>{const c=w1[k],p=w0[k],d=c-p;return `<div><b class="num">${fmt(c)}</b><span>${l}</span>${p||c?`<em class="${d>0?'up':d<0?'dn':''}">${d>0?'↑ '+fmt(d):d<0?'↓ '+fmt(-d):'='}</em>`:''}</div>`};
+ const lazy=lazyUnits(),lzT={};lazy.forEach(x=>{const k=isKid(x.p)?parentOf(x.p):x.p;lzT[k]=(lzT[k]||0)+1});
  $('#v-home').innerHTML=`
- <div class="farmhero"><div><div class="g">${greet}</div><div class="s">${esc(hint)}</div></div></div>
- <div class="sec kpis home4">
-  <div class="card kpi hero"><div class="l">الأزواج</div><div class="v num">${fmt(pairs)}</div><div class="d">في ${fmt(A.filter(i=>i.pairs).length)} ${hasCages()?'عشة ومحكر':'عشة'}</div></div>
-  <div class="card kpi" style="--kc:var(--olive-2)"><div class="l">الطيور الكبار</div><div class="v num">${fmt(birds)}</div><div class="d">+ <b class="num" style="color:var(--pri)">${fmt(chicks)}</b> فرخ</div></div>
-  <div class="card kpi" style="--kc:var(--vio)"><div class="l">بيض في الحضانة</div><div class="v num" style="color:var(--vio)">${fmt(eggs)}</div><div class="d">${(()=>{const n=A.flatMap(i=>i.eggs).sort((a,b)=>a.due<b.due?-1:1)[0];const lt=A.filter(i=>i.eggs.some(e=>e.late)).length;if(lt)return `<span style="color:var(--bad);font-weight:700">بيض متأخر في ${fmt(lt)} ${hasCages()?'وحدة':'عشة'}</span>`;const f=A.flatMap(i=>i.eggs).filter(e=>!e.late).sort((a,b)=>a.due<b.due?-1:1)[0];return f?'أقرب فقس '+esc(rel(f.due))+' · '+esc(fd(f.due)):n?'':'لا يوجد'})()}</div></div>
-  <a class="card kpi wk" href="#pens" style="color:inherit;text-decoration:none"><div class="l">الفروخ</div><div class="v num" style="color:var(--pri)">${fmt(all().reduce((t,i)=>t+i.chicks,0))}</div><div class="d">غير مسحوبة</div></a><a class="card kpi own" href="#money" style="color:inherit;text-decoration:none;--kc:var(--wheat)"><div class="l">صافي ${MN[new Date().getMonth()]}</div><div class="v num" style="color:${net<0?'var(--bad)':'var(--pri)'}">${fmt(net)}</div><div class="d">ريال</div></a>
- </div>
+ <div class="card tasks"><div class="th"><div><div class="g">${greet}</div><div class="s">${T_.length?'عندك '+fmt(T_.length)+' '+(T_.length===1?'شي':'أشياء')+' اليوم':'ما عندك شي اليوم 👌'}</div></div><img src="mark-gold.png" alt=""></div>${T_.join('')}</div>
+ <div class="card hstat"><a href="#pens"><b class="num">${fmt(pairs)}</b><span>زوج</span></a><a href="#pens"><b class="num">${fmt(birds)}</b><span>طير${chicks?` · <i class="num" style="color:var(--chk)">${fmt(chicks)}</i> فرخ`:''}</span></a><a href="#pens"><b class="num" style="color:var(--vio)">${fmt(eggs)}</b><span>بيض</span></a><a href="#money" class="own"><b class="num" style="color:${net<0?'var(--bad)':'var(--pri)'}">${fmt(net)}</b><span>صافي ${MN[new Date().getMonth()]}</span></a></div>
  <div class="sec"><div class="sh"><h2>السحب</h2><span class="chip ${np&&np.k===0?'warn':''}">${!np?'حدّد أيام السحب من الإعدادات':np.k===0?'اليوم يوم سحب':np.k===1?'بكرة ('+dn+')':'القادم: '+dn}</span></div>
  <div class="card" style="padding:0 0 14px">
-  <div class="pullc"><span class="ic">${ico('pull')}</span><div style="display:flex;align-items:baseline;gap:8px"><span class="num" style="font-size:32px;font-weight:700;color:var(--warn);line-height:1">${fmt(readyT)}</span><span style="font-weight:600">فرخ جاهز للسحب</span></div><span class="s" style="color:var(--mute);font-size:13px">${lastD?'آخر سحب '+fmt(lastN)+' · '+esc(fd(lastD)):'ما فيه سحب مسجّل'}</span></div><div style="padding:0 16px">
-  ${readyP.length?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">'+readyP.map(i=>`<button class="chip warn pen-go" data-p="${i.p}" style="cursor:pointer;min-height:30px" dir="ltr">${i.p} · ${fmt(i.ready)}</button>`).join('')+'</div>':''}
-  <button class="btn" id="bulkPull" style="margin-top:12px">إدخال ورقة السحب</button></div></div></div>
- <div class="sec"><div class="sh"><h2>يحتاج متابعة</h2><span class="chip">خلال أسبوعين</span></div>
- <div class="card rows">${todo.length?todo.slice(0,10).map(x=>x.html).join(''):'<div class="empty">ما فيه شي مستحق 👌</div>'}</div></div>`;
+  ${readyT?`<div class="pullc"><span class="ic">${ico('pull')}</span><div style="display:flex;align-items:baseline;gap:8px"><span class="num" style="font-size:32px;font-weight:700;color:var(--warn);line-height:1">${fmt(readyT)}</span><span style="font-weight:600">فرخ جاهز للسحب</span></div><span class="s" style="color:var(--mute);font-size:13px">${lastD?'آخر سحب '+fmt(lastN)+' · '+esc(fd(lastD)):'ما فيه سحب مسجّل'}</span></div>`
+  :`<div class="pullc fc"><span class="ic">${ico('pull')}</span><div><div style="font-weight:700;font-size:16px">${np&&nextN?`${esc(dayTxt==='اليوم'?'اليوم':'السحب الجاي '+dayTxt)} يصير <span class="num" style="color:var(--warn)">${fmt(nextN)}</span> فرخ جاهز`:soonB?`أقرب <span class="num" style="color:var(--warn)">${fmt(bat.filter(b=>b.rd===soonB.rd).reduce((a,b)=>a+b.n,0))}</span> فرخ يجهزون ${esc(rel(soonB.rd))}`:'ما فيه فروخ ماشية الحين'}</div><span class="s" style="color:var(--mute);font-size:13px">ما فيه جاهز الحين${lastD?' · آخر سحب '+fmt(lastN)+' · '+esc(fd(lastD)):''}</span></div></div>`}
+  <div style="padding:0 16px">${readyP.length?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">'+readyP.map(i=>`<button class="chip warn pen-go" data-p="${i.p}" style="cursor:pointer;min-height:30px" dir="ltr">${i.p} · ${fmt(i.ready)}</button>`).join('')+'</div>':''}
+  <button class="btn ${readyT?'':'ghost'}" id="bulkPull" style="margin-top:12px">إدخال ورقة السحب</button></div></div></div>
+ <div class="sec"><div class="sh"><h2>إنتاج الأسبوع</h2><span class="chip">آخر ٧ أيام</span></div><div class="card wkp">${wk('egg','بيض')}${wk('hatch','فقس')}${wk('pull','سحب')}</div></div>
+ ${lazy.length?`<div class="sec"><div class="sh"><h2>عشش ما باضت</h2><span class="chip bad">من ٣٠ يوم أو أكثر</span></div><div class="card lazy"><p>${fmt(lazy.length)} ${hasCages()?'وحدة':'عشة'} فيها أزواج وما سجّلت فيها بيض من شهر. يمكن تحتاج تغيّر الأزواج أو تتأكد منها.</p><div class="lzc">${Object.entries(lzT).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,n])=>`<button class="chip pen-go" data-p="${esc(k)}" dir="ltr">${esc(k)}${n>1?' · '+fmt(n):''}</button>`).join('')}${Object.keys(lzT).length>10?`<span class="chip">+${fmt(Object.keys(lzT).length-10)}</span>`:''}</div></div></div>`:''}
+ <div class="sec"><div class="sh"><h2>القادم</h2><span class="chip">خلال أسبوعين</span></div>
+ <div class="card rows">${(()=>{const todo=[...vac.filter(i=>daysTo(i.vac)>0).map(i=>({k:i.vac,html:`<button class="row pen-go" data-p="${i.p}" style="width:100%;border:0;background:none;text-align:start;cursor:pointer"><span class="pill">${i.p}</span><div class="grow"><div class="t">تطعيم</div><div class="s">${esc(fd(i.vac))}</div></div><span class="chip warn">${esc(rel(i.vac))}</span></button>`})),
+  ...up.filter(e=>daysTo(e.due)>0).map(e=>({k:e.due,html:`<button class="row pen-go" data-p="${esc(e.pen)}" style="width:100%;border:0;background:none;text-align:start;cursor:pointer"><span class="pill">${esc(e.pen)}</span><div class="grow"><div class="t">فقس · ${fmt(e.count)} بيضة</div><div class="s">${esc(fd(e.due))}</div></div><span class="chip egg">${esc(rel(e.due))}</span></button>`}))].sort((a,b)=>a.k<b.k?-1:1);return todo.length?todo.slice(0,10).map(x=>x.html).join(''):'<div class="empty">ما فيه شي جاي 👌</div>'})()}</div></div>`;
 }
 let penOpen='',kidF='',penView=(()=>{try{return localStorage.getItem('ar.penView')||'g2'}catch(_){return 'g2'}})();
 /* بالمربعات: المحاكر تنفتح تحت الصف كامل، والعشش تبقى بمكانها */
@@ -937,7 +947,7 @@ document.addEventListener('click',e=>{
  const na=t.closest('.nav a');if(na&&na.dataset.v==='log'){logType='';logPen='';logQ='';logRange=''}
  const md=t.closest('[data-mode]');if(md&&md.closest('.mode')){setMode(md.dataset.mode);return}
  if(t.closest('#csv')||t.closest('#csv2')){csv();return}
- if(t.closest('#bulkPull')){bulkSheet();return}
+ if(t.closest('#bulkPull')||t.closest('#bulkPull2')){bulkSheet();return}
  if(t.closest('#addPens')){addPensSheet();return}
  const pk=t.closest('[data-pkind]');if(pk){const nst=pk.dataset.pkind==='nest';pKind=nst?'pen':pk.dataset.pkind;sh.querySelectorAll('[data-pkind]').forEach(b=>b.classList.toggle('on',b===pk));const c=pKind==='cage';$('#pNest').checked=nst;$('#pNestBox').style.display=nst?'grid':'none';$('#pPairsF').style.display=c||$('#pNest').checked?'none':'';$('#pFullF').style.display=c?'flex':'none';$('#pTip').textContent=c?'لمحكر واحد (مثل M7): اكتب 7 في «من» وامسح «إلى».':'لعشة وحدة (مثل B7): اكتب 7 في «من» وامسح «إلى».';if(c&&$('#pTo').value==='20')$('#pTo').value='100';penPreview();return}
  const rw=t.closest('[data-rmw]');if(rw){rmWorker(rw.dataset.rmw);return}
