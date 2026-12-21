@@ -469,3 +469,10 @@ body.ro .navadd{display:none!important}
 .dayb.mon .t{color:var(--olive)}
 .dsub{font-size:12px;font-weight:700;color:var(--mute);padding:10px 16px 2px;border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
 .dsub:first-child{border-top:0}
+/* زر + دائري ذهبي ومرفوع شوي عشان ما يشبه التبويب المختار */
+@media(max-width:899px){
+ .navadd{overflow:visible}
+ .navadd span{width:52px;height:52px;border-radius:50%;background:linear-gradient(160deg,#d9b872,#b38a45);color:#2c371d;transform:translateY(-12px);box-shadow:0 10px 20px -8px #2c371d88,0 0 0 5px var(--bg)}
+ .navadd svg{stroke-width:2.8}
+ .navadd:active span{transform:translateY(-12px) scale(.94)}
+}
