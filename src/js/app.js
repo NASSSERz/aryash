@@ -430,9 +430,9 @@ const HAP=(()=>{try{const l=document.createElement('label'),i=document.createEle
 function haptic(ms){try{if(navigator.vibrate&&navigator.vibrate(ms||8))return}catch(_){}try{HAP&&HAP.click()}catch(_){}}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#nav a');if(a&&!a.classList.contains('on'))haptic(8)},true)
 function navInd(still,moved){const a=navEl.querySelector('a.on');if(!a||!a.offsetWidth){navI.style.opacity='0';return}
- if(still)navI.classList.add('still');navI.style.opacity='';const sv=a.querySelector('svg'),sh_=sv?parseFloat(getComputedStyle(sv).height)||22:22,pt=parseFloat(getComputedStyle(a).paddingTop)||0,W=Math.min(58,a.offsetWidth-8),H=32;navI.style.width=W+'px';navI.style.height=H+'px';navI.style.transform=`translate(${a.offsetLeft+(a.offsetWidth-W)/2}px,${a.offsetTop+pt+(sh_-H)/2}px)`;
+ if(still)navI.classList.add('still');navI.style.opacity='';const W=a.offsetWidth,H=a.offsetHeight;navI.style.width=W+'px';navI.style.height=H+'px';navI.style.transform=`translate(${a.offsetLeft}px,${a.offsetTop}px)`;
  if(still){void navI.offsetWidth;navI.classList.remove('still')}
- else if(moved&&navI.animate&&!RM())navI.animate([{scale:'1 1'},{scale:'1.32 .84',offset:.35},{scale:'.94 1.06',offset:.7},{scale:'1 1'}],{duration:480,easing:'ease-out'})}
+ else if(moved&&navI.animate&&!RM()){const dk=matchMedia('(prefers-color-scheme:dark)').matches&&document.documentElement.dataset.mode!=='light'||document.documentElement.dataset.mode==='dark',g=dk?'#ffffff2e':'#ffffffee',bs=dk?'0 8px 22px -6px #000c,inset 0 0 0 1px #ffffff30':'0 10px 26px -8px #2c371d55,inset 0 0 0 1px #ffffff,inset 0 -2px 6px #c9bfa955';navI.animate([{scale:'1 1'},{scale:'1.2 1.18',background:g,boxShadow:bs,offset:.3},{scale:'1.16 1.14',background:g,boxShadow:bs,offset:.6},{scale:'1 1'}],{duration:560,easing:'cubic-bezier(.3,.7,.4,1)'})}}
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>navInd(true));ro.observe(navEl);navEl.querySelectorAll('a').forEach(a=>ro.observe(a))}addEventListener('resize',()=>navInd(true));if(document.fonts)document.fonts.ready.then(()=>navInd(true));
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 /* التبويبات ما تنحسب خطوات رجوع (مثل التطبيقات): السحب للرجوع والزر يسكّرون الصفحات الداخلية بس */

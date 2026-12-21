@@ -796,19 +796,12 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 #bulk .btap small{line-height:1.5}
 .ptile .sl,.dayb .c,.daybody .rbtn .s,.dsub,.prd .pt,.brd,.colr .ct small,.colpv span,.sbar .sb-t,.prow .rp,.cage span{line-height:1.6}
 .sh h2,.sh h3{line-height:1.5;padding-bottom:2px}
-/* 3.26 شريط التنقل: حبة صغيرة خلف الأيقونة بدل الزر الغامق الكبير */
+/* 3.28 شريط التنقل مثل iOS: شريط زجاجي فاتح، المختار كبسولة رمادية تغطي الزر، وأثناء الانتقال فقاعة زجاج تكبر */
 @media (max-width:899px){
- .nav{background:color-mix(in srgb,var(--card) 90%,transparent);box-shadow:0 10px 30px -14px #2c371d44,0 1px 3px #2c371d12;border-color:color-mix(in srgb,var(--line) 70%,transparent)}
- .nav-ind{border-radius:99px;background:color-mix(in srgb,var(--olive) 20%,transparent);box-shadow:none;transition:transform .45s cubic-bezier(.34,1.35,.55,1),width .3s ease,opacity .2s}
- .nav a{gap:4px;padding:7px 0 6px}
- .nav a.on{color:var(--olive)}
- .nav a.on svg{stroke-width:2.2}
- .nav a span{transition:color .25s}
-}
-/* 3.26.1 شريط التنقل كله بلون الزيتوني، والمختار ذهبي */
-@media (max-width:899px){
- .nav{background:light-dark(#3d4a2a,#2c371d)!important;border:1px solid light-dark(#3d4a2a,#3d4a2a)!important;box-shadow:0 14px 32px -12px #1d2512aa,0 2px 6px #1d251233!important;-webkit-backdrop-filter:none;backdrop-filter:none}
- .nav a,.nav a span{color:color-mix(in srgb,#f6f1e5 62%,transparent)!important}
- .nav a.on,.nav a.on span{color:#e3c88a!important}
- .nav-ind{background:color-mix(in srgb,#e3c88a 20%,transparent)!important}
+ .nav{background:light-dark(color-mix(in srgb,#fffdf8 86%,transparent),color-mix(in srgb,#23281d 86%,transparent));border:1px solid light-dark(#d9d0bd,#3a4130);border-radius:99px;padding:5px;box-shadow:0 12px 30px -12px light-dark(#2c371d40,#000a),0 1px 2px light-dark(#2c371d14,#0006),inset 0 1px 0 light-dark(#fff,#ffffff10);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+ .nav a{gap:3px;padding:7px 0 6px;border-radius:99px;color:light-dark(#1f2318,#e9e3d3)}
+ .nav a span{color:inherit}
+ .nav a.on{color:light-dark(#1f2318,#f6f1e5)}
+ .nav a.on svg{color:light-dark(#3d4a2a,#e3c88a);stroke:currentColor;fill:color-mix(in srgb,currentColor 22%,transparent);stroke-width:2.2}
+ .nav-ind{border-radius:99px;background:light-dark(#e9e3d7,#ffffff1c);box-shadow:none;transition:transform .5s cubic-bezier(.3,1.3,.5,1),width .3s ease,opacity .2s}
 }
