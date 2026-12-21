@@ -285,3 +285,17 @@ def test_tab_motion_counts_up_and_leaves_nothing_hidden(app):
     app.click('.nav a[data-v="money"]'); app.wait_for_timeout(300)
     app.click('.nav a[data-v="pens"]'); app.wait_for_timeout(300)
     assert app.evaluate("()=>[...document.querySelectorAll('.sr')].every(e=>e.getBoundingClientRect().top>innerHeight)")
+
+
+def test_sheet_columns_per_page_cut_pages(app):
+    """الورقة المطبوعة: نختار كم عمود بالصفحة، وعدد الصفحات ينقص"""
+    pens = ['A1', 'B1']
+    lst = pens + [f'A1-{i}' for i in range(1, 31)] + [f'B1-{i}' for i in range(1, 31)]
+    seed(app, {'settings/pens': {'list': lst, 'kinds': {p: 'pen' for p in pens}, 'info': {}}})
+    go(app, 'settings')
+    app.evaluate("()=>document.querySelector('[data-print=\"pull\"]').click()"); app.wait_for_timeout(300)
+    txt = lambda c: app.inner_text(f'#pkCols [data-pkc="{c}"]')
+    assert '4' in txt(1) and '2' in txt(2) and '1' in txt(3)
+    app.click('#pkCols [data-pkc="3"]'); app.wait_for_timeout(200)
+    assert app.evaluate("()=>document.querySelector('#pkCols [data-pkc=\"3\"]').classList.contains('on')")
+    assert app.evaluate("()=>localStorage.getItem('ar.sk.pull')") == '3'
