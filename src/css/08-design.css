@@ -761,3 +761,7 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 @keyframes ficpop{from{transform:scale(.4) rotate(-12deg);opacity:0}}
 .sheet.smo>*:not(.sbar){animation:rise .42s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--si,0)*40ms)}
 .sheet.smo .cgrid>*{animation:rise .38s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(120ms + var(--ci,0)*14ms)}
+/* 3.25.1 المحاكر المختارة مقروءة بالليلي */
+.kp.on span{color:var(--pri-ink)!important;opacity:.78}
+.kp.on i{box-shadow:none;background:var(--pri-ink)!important;opacity:.7}
+.kp span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
