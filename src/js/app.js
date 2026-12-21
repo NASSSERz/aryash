@@ -399,8 +399,7 @@ function workerSheet(){
  <input id="wPass" type="text" dir="ltr" placeholder="كلمة المرور" autocomplete="off">
  <div id="wErr"></div><button class="btn" id="wBtn">إضافة</button></form>`,true);setTimeout(()=>{const i=$('#wEmail');i&&i.focus()},350)}
 const V={home:vHome,pens:vPens,log:vLog,money:vMoney,settings:vSettings};
-function paintWho(){const w=$('#who');if(!w)return;w.innerHTML=userEmail?`${ISW()?'عامل':'المالك'}<i>${esc(userEmail[0])}</i>`:''}
-function render(){setTimeout(applyRecurring,0);paintWho();V[view]();if(!render.did&&typeof motion==='function'){render.did=1;motion($('#v-'+view))}if(sheetPen)penSheet(sheetPen,true);flashShow()}
+function render(){setTimeout(applyRecurring,0);V[view]();if(!render.did&&typeof motion==='function'){render.did=1;motion($('#v-'+view))}if(sheetPen)penSheet(sheetPen,true);flashShow()}
 /* تحديثات مباشرة: لا نعيد الرسم والمستخدم يكتب في الصفحة، نأجلها لين يخلص */
 let renderLater=false;
 function liveRender(){const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select')&&a.closest('#v-'+view)){renderLater=true;if(sheetPen)penSheet(sheetPen,true);return}render()}
