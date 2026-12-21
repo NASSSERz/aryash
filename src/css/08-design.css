@@ -447,3 +447,25 @@ body.fabhide .fab{transform:translateY(150px);opacity:0;pointer-events:none}
 #bulk .bhd .ball+.bs{margin-inline-start:8px}
 .bfoot{position:sticky;bottom:0;z-index:5;margin:14px -16px -16px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
 .bsum{text-align:center;font-size:15px;color:var(--mute);margin-bottom:8px}.bsum b{color:var(--ink);font-size:18px;margin:0 4px}
+
+/* زر + بنص الشريط اللي تحت بدل الزر العائم */
+.navadd{display:none}
+@media(max-width:899px){
+ .nav{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+ .navadd{display:grid;place-items:center;border:0;background:none;padding:0;cursor:pointer;min-height:54px}
+ .navadd span{width:48px;height:48px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(160deg,#56663a,#2c371d);color:#fbf7ec;box-shadow:0 8px 18px -8px #2c371d99}
+ .navadd svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+ .navadd:active span{transform:scale(.94)}
+ .fab{display:none!important}
+}
+body.ro .navadd{display:none!important}
+/* رسالة تم الحفظ فوق بدل ما تغطي الأزرار */
+.toast{top:calc(env(safe-area-inset-top) + 74px);bottom:auto!important}
+/* أزرار العشة ٤ بالصف */
+.qa.q4{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.qa.q4 button{flex-direction:column;height:72px;gap:4px;font-size:12.5px;border-radius:16px;padding:6px 2px}
+.qa.q4 button .ico{width:30px!important;height:30px!important;padding:6px}
+/* السجل: الأشهر القديمة */
+.dayb.mon .t{color:var(--olive)}
+.dsub{font-size:12px;font-weight:700;color:var(--mute);padding:10px 16px 2px;border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.dsub:first-child{border-top:0}
