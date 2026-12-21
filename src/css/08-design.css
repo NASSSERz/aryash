@@ -971,3 +971,10 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
  .bmenu button:active{background:light-dark(#2c371d14,#ffffff14)}
 }
 @keyframes bmIn{from{opacity:0;transform:scale(.25)}to{opacity:1;transform:none}}
+
+/* 3.38.1 — البار كامل مثل قبل، وزر الإضافة يطلع فوق أيقونة «الرئيسية» بالرئيسية بس */
+@media (max-width:899px){
+ body .nav,body[data-view=home] .nav,body[data-view=log] .nav{inset-inline-end:21px}
+ body[data-view] .fab{inset-inline:auto;left:calc(var(--fabx,85%) - 28px);width:56px;height:56px;bottom:calc(max(env(safe-area-inset-bottom),var(--vpad,0px)) + 6px + 62px + 12px - var(--vgap,0px))!important;transform-origin:50% 100%}
+ body:not([data-view=home]) .fab,body.fabhide:not([data-view=home]) .fab{transform:translateY(40px) scale(.3)}
+}
