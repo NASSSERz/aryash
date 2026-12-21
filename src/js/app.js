@@ -1240,7 +1240,8 @@ document.addEventListener('click',e=>{
  const sp=t.closest('[data-stp]');if(sp){const i=$('#'+sp.dataset.stp);if(i){const v=Math.max(+i.min,Math.min(+i.max,(+i.value||0)+ +sp.dataset.d));if(v!==+i.value){i.value=v;i.dispatchEvent(new Event('change',{bubbles:true}))}}return}
  if(pickClick(t))return;
  if(t.closest('#pdfShare')){sharePdf();return}
- if(t.closest('#logout')){if(!confirm('تسجيل الخروج؟ بيتمسح النسخ المحفوظ من البيانات على هذا الجهاز.'))return;
+ if(t.closest('#logout')){openSheet(`<div class="shd"><h2>تسجيل الخروج</h2>${X}</div><div class="lgo"><span class="avatar">${esc((userEmail||'?')[0].toUpperCase())}</span><b dir="ltr">${esc(userEmail)}</b><p>بياناتك محفوظة، وترجع كاملة أول ما تدخل بنفس الإيميل من أي جوال</p></div><div class="lgo-b"><button class="btn bad" id="logoutGo">خروج</button><button class="btn ghost" data-close>إلغاء</button></div>`,true);return}
+ if(t.closest('#logoutGo')){t.closest('#logoutGo').disabled=true;
   firebase.auth().signOut().then(()=>firebase.firestore().terminate()).then(()=>firebase.firestore().clearPersistence()).catch(()=>{}).finally(()=>location.reload());return}
  if(t.closest('#seed')){seed();return}
 });

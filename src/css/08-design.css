@@ -1116,3 +1116,11 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 .fnote b{color:var(--ink);font-weight:600}
 #farmForm .lhead{flex:0 0 auto;padding:6vh 0 26px}
 #fErr:empty{display:none}
+
+/* 3.43.2 نافذة تسجيل الخروج */
+.lgo{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:6px 8px 18px}
+.lgo .avatar{width:56px;height:56px;font-size:22px;margin-bottom:4px}
+.lgo b{font-size:15px;font-weight:600}
+.lgo p{margin:2px 0 0;color:var(--mute);font-size:13px;line-height:1.7;max-width:280px}
+.lgo-b{display:grid;gap:8px}
+.btn.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad);box-shadow:none}
