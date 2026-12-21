@@ -221,6 +221,16 @@ def test_nav_indicator_follows_tab(app):
     assert d < 2
 
 
+def test_tab_tap_gives_haptic_and_stretches_indicator(app):
+    """اختيار تبويب جديد يهزّ الجوال هزة خفيفة والعلامة تتمدد وترجع، والضغط على نفس التبويب ما يهز"""
+    app.evaluate("()=>{window.__vib=[];navigator.vibrate=ms=>{window.__vib.push(ms);return true}}")
+    app.click('.nav a[data-v=log]'); app.wait_for_timeout(60)
+    assert app.evaluate("()=>window.__vib") == [8]
+    assert app.evaluate("()=>document.querySelector('.nav-ind').getAnimations().some(a=>a.effect&&a.effect.getKeyframes().some(k=>k.scale&&k.scale!=='1 1'))")
+    app.click('.nav a[data-v=log]'); app.wait_for_timeout(60)
+    assert app.evaluate("()=>window.__vib") == [8]
+
+
 def test_tabs_do_not_stack_history(app):
     """تبديل التبويبات ما يزيد خطوات رجوع، والرجوع من صفحة العشة يسكّرها ويبقيك بنفس التبويب"""
     seed(app, RECS)
