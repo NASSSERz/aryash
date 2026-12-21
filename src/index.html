@@ -26,7 +26,7 @@
 <header class="top">
   <img src="logo-head.png" alt="شعار أرياش">
   <div><div class="nm">أرياش</div><div class="sub" id="today"></div></div>
-  <div class="sp"></div>
+  <div class="tt" id="tt" aria-hidden="true"></div><div class="sp"></div>
   <a class="who" id="who" href="#settings" style="text-decoration:none"></a>
 </header>
 
@@ -40,7 +40,7 @@
 
 
 <main>
-<div class="load" id="status">جاري التحميل…</div>
+<div class="load sk" id="status" role="status" aria-label="جاري التحميل…"><div class="skc sk1"></div><div class="skr"><i></i><i></i><i></i><i></i></div><div class="skh"></div><div class="skc sk2"></div><div class="skh"></div><div class="skc sk3"></div></div>
 <section id="v-home"></section>
 <section id="v-pens" hidden></section>
 <section id="v-log" hidden></section>
@@ -64,6 +64,7 @@
 
 <style id="pageSize"></style>
 <div id="printArea" dir="rtl"></div>
+<div class="sheet under" id="under" hidden inert aria-hidden="true"></div>
 <div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastB">تراجع</button></div>
 

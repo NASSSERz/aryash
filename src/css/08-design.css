@@ -570,3 +570,57 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-
 input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text}
 .nav a,.fab,button{touch-action:manipulation}
 .nav a{transition:background .18s,color .18s,transform .12s}.nav a:active{transform:scale(.94)}
+
+/* ورقة التسجيل من تحت (الجوال) */
+.sheet .noanim,.sheet.noanim{animation:none!important}
+#under{display:none}
+@media(max-width:699px){
+ body .sheet-bg.half.on{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:#0009;animation:fade .2s}
+ body .sheet-bg.half .sheet{width:100%;height:auto;min-height:0;max-height:92vh;max-height:92dvh;overflow-y:auto;border-radius:26px 26px 0 0;padding:0 16px 16px;box-shadow:0 -12px 40px #0006;animation:up .3s cubic-bezier(.2,.8,.2,1);will-change:transform}
+ .sheet-bg.half .sbar{display:none}
+ .sheet-bg.half .sheet .grab{display:block;width:42px;height:5px;margin:9px auto 8px;background:color-mix(in srgb,var(--mute) 45%,transparent)}
+ .sheet-bg.half .shd{padding-top:0}
+ .sheet-bg.half .shd .x[data-close]{display:grid}
+ .sheet-bg.half .ffoot{margin-bottom:calc(-16px - env(safe-area-inset-bottom));padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+ body.paged #under:not([hidden]){display:block;animation:none;pointer-events:none}
+ .sbar .sb-t{position:absolute;inset-inline:64px;text-align:center;font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s;pointer-events:none}
+ .sheet-bg.titled .sbar .sb-t{opacity:1;transform:none}
+ .sbar .sb-logo{transition:opacity .18s}.sheet-bg.titled .sbar .sb-logo{opacity:0}
+}
+/* عنوان التبويب يدخل الشريط مع النزول */
+.top .tt{position:absolute;inset-inline:84px;top:env(safe-area-inset-top);bottom:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:var(--ink);opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s;pointer-events:none}
+.top>img,.top>div:not(.tt):not(.sp){transition:opacity .18s}
+body.ttl .top .tt{opacity:1;transform:none}
+body.ttl .top>div:not(.tt):not(.sp){opacity:0}
+/* العملية اللي توها انحفظت */
+@keyframes flash{0%,35%{background:color-mix(in srgb,var(--warn) 24%,transparent)}100%{background:transparent}}
+.row.flash{animation:flash 2.2s ease}
+@media(max-width:699px){.under.titled .sbar .sb-t{opacity:1;transform:none}.under.titled .sbar .sb-logo{opacity:0}}
+/* أشكال التحميل بدل «جاري التحميل…» */
+.load.sk{background:none!important;padding:0;border-radius:0;display:grid;gap:12px}
+.load.sk~section{display:none!important}
+.load.sk>*{border-radius:22px;background:linear-gradient(100deg,var(--card) 30%,color-mix(in srgb,var(--card) 70%,var(--line)) 50%,var(--card) 70%) 0 0/300% 100%;animation:skm 1.3s linear infinite}
+.load.sk .sk1{height:150px}.load.sk .sk2{height:120px}.load.sk .sk3{height:200px}
+.load.sk .skh{height:20px;width:40%;border-radius:10px;margin-top:8px}
+.load.sk .skr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:none;animation:none}
+.load.sk .skr i{height:64px;border-radius:16px;background:inherit;background:linear-gradient(100deg,var(--card) 30%,color-mix(in srgb,var(--card) 70%,var(--line)) 50%,var(--card) 70%) 0 0/300% 100%;animation:skm 1.3s linear infinite}
+@keyframes skm{from{background-position:100% 0}to{background-position:0 0}}
+/* السجل: صف واحد للبحث والفلتر، يثبت فوق مع النزول */
+.lbar{position:sticky;top:calc(var(--toph,64px) - 1px);z-index:4;margin:0 -18px 6px;padding:8px 18px 10px;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.lrow{display:flex;gap:8px;align-items:center}
+.lrow .search{flex:1;min-width:0;margin:0}
+.fbtn{display:flex;align-items:center;gap:6px;height:48px;padding:0 14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer;flex:none;transition:background .15s,transform .12s}
+.fbtn:active{transform:scale(.96)}
+.fbtn svg{width:18px;height:18px}
+.fbtn.on{border-color:color-mix(in srgb,var(--olive) 50%,transparent)}
+.fbtn b{min-width:20px;height:20px;border-radius:10px;padding:0 6px;display:grid;place-items:center;background:var(--olive);color:var(--pri-ink);font-size:12px}
+.fbtn[aria-expanded=true]{background:var(--card2)}
+.lact{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.lact .chip{min-height:32px;cursor:pointer}
+.lfilt{margin-top:10px;animation:popin .18s ease}.lfilt .chips{margin-bottom:8px}.lfilt .tools{margin-bottom:8px}.lfilt .lrng{margin:0}
+/* الأيام عناوين بدل بطاقات */
+.dayb{background:none!important;border:0!important;box-shadow:none!important;border-radius:10px!important;padding:16px 6px 7px!important;margin:0!important;flex-wrap:nowrap!important;gap:8px}
+.dayb .t{flex:none!important;order:1;font-size:14.5px}
+.dayb .c{order:2!important;flex:1 1 auto!important;flex-basis:auto!important;min-width:0}
+.dayb>svg{order:3!important;width:16px;height:16px}
+.dayb:active{background:color-mix(in srgb,var(--card) 60%,transparent)!important}
+.daybody{border-radius:18px!important;margin-top:0!important}

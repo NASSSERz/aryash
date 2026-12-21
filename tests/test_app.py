@@ -166,3 +166,30 @@ def test_tab_keeps_scroll_and_retap_goes_top(app):
     assert app.evaluate("()=>scrollY") == y
     app.click('.nav a[data-v=pens]'); app.wait_for_timeout(900)
     assert app.evaluate("()=>scrollY") == 0
+
+
+def test_record_form_is_bottom_sheet_over_pen(app):
+    """التسجيل من صفحة العشة يطلع ورقة من تحت، والعشة باينة وراها، وبعد الحفظ ترجع للعشة والعملية تنوّر"""
+    seed(app, RECS)
+    go(app, 'pens')
+    app.locator('#v-pens .ptile, #v-pens .prow').first.click(); app.wait_for_timeout(400)
+    app.click('#sheet [data-quick=egg]'); app.wait_for_timeout(400)
+    cls = lambda c: app.evaluate(f"()=>document.querySelector('#sheetBg').classList.contains('{c}')")
+    assert cls('half') and not app.evaluate("()=>document.querySelector('#under').hidden")
+    app.click('#sheet [data-cq="3"]'); app.click('#sheet button[type=submit]'); app.wait_for_timeout(600)
+    assert cls('on') and not cls('half')
+    assert app.evaluate("()=>!!document.querySelector('#sheet .qa')")
+    assert app.evaluate("()=>document.querySelectorAll('#sheet .row.flash').length") == 1
+
+
+def test_log_filter_button(app):
+    """فلاتر السجل تحت زر «فلتر»، والفلتر المختار يطلع شارة تقدر تشيلها"""
+    seed(app, RECS)
+    go(app, 'log')
+    assert app.evaluate("()=>document.querySelector('.lfilt').hidden")
+    app.click('[data-lfilt]'); app.wait_for_timeout(200)
+    app.click('[data-logt=egg]'); app.wait_for_timeout(200)
+    app.click('[data-lfilt]'); app.wait_for_timeout(200)
+    assert 'بيض' in app.inner_text('.lact')
+    app.click('[data-lclr=t]'); app.wait_for_timeout(200)
+    assert app.locator('.lact').count() == 0
