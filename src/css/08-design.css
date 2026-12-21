@@ -542,3 +542,9 @@ body.fabhide .fab{transform:translateY(150px);opacity:0;pointer-events:none}
 .types.t4{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .types.t4 button{flex-direction:column;height:68px;gap:4px;font-size:12.5px;padding:6px 2px;border-radius:16px}
 .types.t4 button svg{width:22px;height:22px}
+
+.cq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 1.3fr;gap:6px;margin-top:0}
+.cq button{height:50px;font-size:18px;border-radius:14px}
+.cq input{height:50px!important;text-align:center;font-size:18px!important;font-weight:700;min-width:0;padding:0 6px!important}
+.klh{display:flex;align-items:center;gap:14px;margin-bottom:6px}.klh label{margin:0;flex:1}.klh .link{padding:0;font-size:13.5px}
+.cq input.on{box-shadow:inset 0 0 0 2px var(--olive-2)!important}
