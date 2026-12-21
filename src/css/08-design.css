@@ -471,3 +471,8 @@ body.fabhide .fab{transform:translateY(150px);opacity:0;pointer-events:none}
 .months .m .mn{display:block;font-size:11px;margin-top:2px;min-height:14px}
 .rcadd{display:grid;grid-template-columns:1fr 1fr 70px auto;gap:6px;padding:10px 12px}
 .rcadd select,.rcadd input{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:0 10px;min-width:0;text-align:center}
+
+.rchint{font-size:13px;color:var(--mute);margin:12px 14px 0;line-height:1.7}
+.rcadd{grid-template-columns:1fr 1fr 1fr;align-items:end;padding:12px}
+.rcadd label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--mute)}
+.rcadd .btn{grid-column:1/-1;height:46px}

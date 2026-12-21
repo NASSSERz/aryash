@@ -262,8 +262,9 @@ function vMoney(){
  <div class="sec"><div class="sh"><h2>أربح العشش</h2><span class="chip">من بيع الفروخ</span></div><div class="card bars" style="padding-block:8px">${tp.length?tp.map(([k,v],n)=>`<button class="br pen-go" data-p="${esc(k)}" style="width:100%;border:0;background:none;font:inherit;color:inherit;cursor:pointer"><span dir="ltr"><b>${n+1}</b> · ${esc(k)}</span><div class="tr"><i style="width:${v.a/tpm*100}%;background:var(--pri)"></i></div><b class="num">${fmt(v.a)}</b></button>`).join(''):'<div class="empty">ما فيه بيع مسجّل على عشش في هذه الفترة</div>'}</div></div>
  <div class="sec own"><div class="sh"><h2>مصاريف ثابتة</h2><span class="chip">تنضاف كل شهر لحالها</span></div><div class="card rows">
   ${RC.map(r=>`<div class="row"><div class="grow"><div class="t">${esc(r.cat)}${r.note?' · '+esc(r.note):''}</div><div class="s">يوم ${fmt(r.day)} من كل شهر</div></div><b class="num">${fmt(r.amount)}</b><button class="link" data-rcdel="${esc(r.id)}" style="color:var(--bad);padding:0 6px">حذف</button></div>`).join('')}
-  <div class="rcadd"><select id="rcCat" aria-label="البند">${cats.map(c=>`<option>${c}</option>`).join('')}</select><input id="rcAmt" inputmode="decimal" placeholder="المبلغ"><input id="rcDay" inputmode="numeric" placeholder="اليوم" value="1"><button class="btn" data-rcadd style="height:44px;width:auto;padding:0 14px">إضافة</button></div>
-  <div class="err" id="rcErr" style="padding:0 14px 10px"></div></div></div>
+  ${RC.length?'':'<p class="rchint">مصروف يتكرر كل شهر بنفس المبلغ، مثل العلف أو راتب العامل. تضيفه مرة، والتطبيق يسجّله لحاله كل شهر باليوم اللي تختاره.</p>'}
+  <div class="rcadd"><label><span>البند</span><select id="rcCat">${cats.map(c=>`<option>${c}</option>`).join('')}</select></label><label><span>المبلغ (ر.س)</span><input id="rcAmt" inputmode="decimal" placeholder="0"></label><label><span>يوم كم بالشهر</span><input id="rcDay" inputmode="numeric" value="1"></label><button class="btn" data-rcadd>إضافة</button></div>
+  <div class="err" id="rcErr" style="padding:0 14px"></div></div></div>
  ${mm?`<button class="btn" data-report style="margin-bottom:10px">تقرير ${monLbl(mm)} · PDF</button>`:''}
  <button class="btn ghost" data-golog style="margin-bottom:22px">عرض كل الحركات المالية في السجل</button>`;
  $('#mm').value=moneyMonth;
