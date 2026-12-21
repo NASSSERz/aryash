@@ -237,19 +237,33 @@ def test_tabs_do_not_stack_history(app):
 
 
 def test_pull_sheet_layout_and_save_gate(app):
-    """ورقة السحب: المحاكر داخل البطاقة بمسافة، وزر الحفظ مقفل لين تختار محكر"""
+    """ورقة السحب: الضغط يختار الجاهز، والفروخ الصغيرة تفتح مربع العدد مع تنبيه، وزر الحفظ يعرض المجموع"""
     docs = {'settings/pens': {'list': ['T1'] + [f'T1-{i}' for i in range(1, 9)], 'kinds': {'T1': 'pen'}, 'info': {}}}
     for i in range(1, 9):
         docs[f'records/c{i}'] = {'pen': f'T1-{i}', 'type': 'pair', 'count': 1, 'date': '2026-11-01', 'note': 'العدد الأولي', 'ts': i}
     docs['records/h1'] = {'pen': 'T1-2', 'type': 'hatch', 'count': 2, 'date': '2026-12-20', 'ts': 20}
+    docs['records/h2'] = {'pen': 'T1-3', 'type': 'hatch', 'count': 2, 'date': '2026-11-15', 'ts': 21}
     seed(app, docs)
     go(app, 'home')
     app.evaluate("()=>[...document.querySelectorAll('button')].find(x=>x.textContent.includes('إدخال ورقة السحب')).click()"); app.wait_for_timeout(400)
     assert app.evaluate("()=>document.querySelector('#bSave').disabled")
-    if app.locator('#bAll').count():
-        app.click('#bAll button'); app.wait_for_timeout(200)
-        assert not app.inner_text('#bulk .bnote').strip().endswith('·')
-    inside = app.evaluate("""()=>{const s=document.querySelector('#bulk .bsec:not(.bhide)'),g=s.querySelector('.btg').getBoundingClientRect(),c=s.getBoundingClientRect();return g.left-c.left>=8&&c.right-g.right>=8}""")
-    assert inside
-    app.click('#bulk [data-bt="T1-2"]'); app.wait_for_timeout(200)
+    cell = lambda c, js: app.evaluate(f"()=>{{const e=document.querySelector('#bulk [data-bt=\"{c}\"]');return {js}}}")
+    # المحكر الجاهز: ضغطة وحدة تختار الجاهز كله
+    app.click('#bulk [data-bt="T1-3"]'); app.wait_for_timeout(200)
+    assert cell('T1-3', "e.querySelector('[data-bp]').value") == '2'
     assert not app.evaluate("()=>document.querySelector('#bSave').disabled")
+    assert '2' in app.inner_text('#bSave')
+    # فروخ ما جهزت: ما ينختار، يطلع مربع العدد مع تنبيه
+    app.click('#bulk [data-bt="T1-2"]'); app.wait_for_timeout(200)
+    assert not app.evaluate("()=>document.querySelector('#bpop').hidden")
+    assert 'ما جهزت' in app.inner_text('#bpopW')
+    assert not cell('T1-2', "e.classList.contains('on')")
+    app.click('#bpop [data-bstep="-1"]'); app.click('#bpop [data-bpopok]'); app.wait_for_timeout(200)
+    assert app.evaluate("()=>document.querySelector('#bpop').hidden")
+    assert cell('T1-2', "e.querySelector('[data-bp]').value") == '1'
+    assert 'من' in app.inner_text('#bSave')
+    # المربع داخل الشاشة
+    app.click('#bAll'); app.wait_for_timeout(200)
+    app.click('#bulk [data-bt="T1-5"]'); app.wait_for_timeout(200)
+    assert 'ما فيه فروخ' in app.inner_text('#bpopW')
+    assert app.evaluate("()=>{const r=document.querySelector('#bpop').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0}")

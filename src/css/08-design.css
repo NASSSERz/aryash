@@ -653,3 +653,47 @@ body.ttl .top>div:not(.tt):not(.sp){opacity:0}
 #bulk .btap.on small{color:var(--warn)}
 #bulk .btap:active{transform:scale(.95)}
 #bulk .btn:disabled{opacity:.45;box-shadow:none}
+
+/* ورقة السحب — تصميم أهدأ: بدون بطاقات ثقيلة، العدد في زر الحفظ، ومربع −/+ فوق المحكر */
+#bulk .bset{justify-content:flex-start;gap:10px;padding:11px 14px;border-radius:14px;margin-bottom:12px;color:var(--ink)}
+#bulk .bset .bci{width:18px;height:18px;color:var(--olive-2)}
+#bulk .bset>svg:last-child{margin-inline-start:auto;color:var(--mute)}
+#bulk .bpk{gap:8px;padding:2px 2px 10px;margin-bottom:4px}
+#bulk .bpk button{min-width:0;flex-direction:row;gap:7px;padding:8px 14px;border-radius:99px;box-shadow:none;align-items:baseline}
+#bulk .bpk button b{font-size:15px}
+#bulk .bpk button small{font-size:11.5px}
+#bulk .bsec{padding:0;background:none;border:0;box-shadow:none}
+#bulk .bhd{padding:6px 2px 10px}
+#bulk .bsec .bhd b{font-size:17px}
+#bulk .btg{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media(max-width:360px){#bulk .btg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#bulk .btap{min-height:60px;border-radius:16px;gap:1px;transition:transform .12s,background .15s,border-color .15s}
+#bulk .btap b{font-size:18px}
+#bulk .btap small{font-size:11px}
+#bulk .btap.b0 small{opacity:.6}
+#bulk .btap.bh:not(.br){border-style:solid}
+#bulk .btap.br{border-color:color-mix(in srgb,var(--warn) 55%,transparent);background:color-mix(in srgb,var(--warn) 8%,var(--card))}
+#bulk .btap.br small{color:var(--warn)}
+#bulk .btap.on{background:var(--warn);border-color:var(--warn)}
+#bulk .btap.on b,#bulk .btap.on small{color:#fff}
+#bulk .btap.on .bv{background:var(--olive);color:var(--pri-ink);box-shadow:0 0 0 2px var(--bg)}
+#bulk .btap.pk{transform:scale(1.06);box-shadow:0 0 0 2px var(--olive)}
+#bulk .bnext{margin:14px auto 0;background:none;color:var(--olive-2);font-size:13.5px;padding:6px 12px}
+#bulk .bmore{display:block;width:100%;margin:12px 0 0;padding:12px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--line) 90%,transparent);background:none;color:var(--mute);font:inherit;font-weight:600;font-size:13.5px;cursor:pointer}
+#bulk .bfoot{margin-top:18px}
+#bulk .bfoot .btn{transition:opacity .2s,transform .12s}
+#bulk .btip{margin:8px 0 0;text-align:center;font-size:12px;color:var(--mute)}
+#bulk .bfoot.has .btip{display:none}
+.bpop{position:fixed;z-index:50;width:210px;padding:10px;border-radius:20px;background:var(--card);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 18px 40px -12px #0006,0 2px 8px #0002}
+.bpop.in{animation:bpin .2s cubic-bezier(.34,1.4,.55,1)}
+@keyframes bpin{from{opacity:0;transform:scale(.85)}}
+.bpw{font-size:12px;font-weight:700;color:var(--bad);text-align:center;margin:0 2px 8px;line-height:1.5}
+.bpr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bpr button{width:52px;height:46px;border-radius:14px;border:0;background:var(--card2);color:var(--ink);font:inherit;font-size:24px;font-weight:600;cursor:pointer;touch-action:manipulation}
+.bpr button:active{transform:scale(.92)}
+.bpr b{font-size:26px;min-width:44px;text-align:center}
+.bpa{display:flex;gap:8px;margin-top:10px}
+.bpa button{flex:1;height:40px;border-radius:12px;border:0;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.bpa .bpok{background:var(--olive);color:var(--pri-ink)}
+.bpa .bpx{background:none;color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 35%,transparent)}
+#bulk .bfoot .err:empty{display:none}
