@@ -224,11 +224,15 @@ def test_nav_indicator_follows_tab(app):
 def test_tab_tap_gives_haptic_and_stretches_indicator(app):
     """اختيار تبويب جديد يهزّ الجوال هزة خفيفة والعلامة تتمدد وترجع، والضغط على نفس التبويب ما يهز"""
     app.evaluate("()=>{window.__vib=[];navigator.vibrate=ms=>{window.__vib.push(ms);return true}}")
+    app.evaluate("()=>{window.__lz=new Set();const o=new MutationObserver(m=>m.forEach(x=>{if(x.target.classList.contains('lz'))window.__lz.add(x.target.dataset.v)}));document.querySelectorAll('.nav a').forEach(a=>o.observe(a,{attributes:true,attributeFilter:['class']}))}")
     app.click('.nav a[data-v=log]'); app.wait_for_timeout(60)
     assert app.evaluate("()=>window.__vib") == [8]
     assert app.evaluate("()=>document.querySelector('.nav-ind').getAnimations().some(a=>a.effect&&a.effect.getKeyframes().some(k=>k.scale&&k.scale!=='1 1'))")
     app.click('.nav a[data-v=log]'); app.wait_for_timeout(60)
     assert app.evaluate("()=>window.__vib") == [8]
+    app.click('.nav a[data-v=settings]'); app.wait_for_timeout(700)
+    assert {'money'} <= set(app.evaluate("()=>[...window.__lz]"))
+    assert app.evaluate("()=>document.querySelectorAll('.nav a.lz').length") == 0
 
 
 def test_tabs_do_not_stack_history(app):

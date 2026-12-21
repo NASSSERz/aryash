@@ -865,3 +865,9 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
  .nav svg{width:28px;height:28px;stroke-width:1.8}
  .nav a.on svg{stroke-width:2}
 }
+/* 3.31 انتقال أسرع مثل أبل (ربع ثانية)، فقاعة أصغر، والأيقونة اللي تحتها تكبر وتتلون */
+@media (max-width:899px){
+ .nav-ind{transition:transform .3s cubic-bezier(.25,1.15,.4,1),opacity .2s}
+ .nav a svg{transition:transform .14s ease,color .14s ease}
+ .nav a.lz svg{transition:none;transform:scale(1.16);color:light-dark(#3d4a2a,#e3c88a);fill:color-mix(in srgb,currentColor 22%,transparent)}
+}
