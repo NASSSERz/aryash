@@ -423,9 +423,9 @@ function vaxForm(name){formSheet(null,'vaccine');setTimeout(()=>{const s=$('#fPe
 /* ترتيب الأزواج بالإنتاج */
 let rankDays=90;
 function rankUnits(days){const from=addDays(today(),-days),by={};recs.forEach(x=>{if(x.date<from||!['egg','hatch'].includes(x.type))return;const o=by[x.pen]=by[x.pen]||{e:0,h:0};o[x.type==='egg'?'e':'h']+=+x.count||0});
- return leaves().map(p=>{const i=rawInfo(p);if(!i.pairs)return null;const o=by[p]||{e:0,h:0},first=recs.filter(x=>x.pen===p&&(x.type==='pair'||x.type==='add')).reduce((m,x)=>!m||x.date<m?x.date:m,'');
-  return {p,pairs:i.pairs,e:o.e,h:o.h,score:(o.h*2+o.e)/i.pairs,fresh:!!first&&-daysTo(first)<30}}).filter(Boolean).sort((a,b)=>b.score-a.score||b.h-a.h||penCmp(a.p,b.p))}
-const rankRow=(x,n)=>`<button class="row rkr pen-go" data-p="${esc(x.p)}"><span class="rkn num">${fmt(n)}</span><span class="pill" dir="ltr">${esc(x.p)}</span><div class="grow"><div class="t">${x.h?fmt(x.h)+' فرخ':'ما فقست'}${x.e?' · '+fmt(x.e)+' بيض':''}</div><div class="s">${x.pairs>1?fmt(x.pairs)+' زوج':'زوج واحد'}${x.fresh?' · جديد':''}</div></div>${!x.e&&!x.h&&!x.fresh?'<span class="chip bad">بدّلها؟</span>':''}</button>`;
+ return leaves().map(p=>{const i=rawInfo(p);if(!i.pairs)return null;const o=by[p]||{e:0,h:0},P0=recs.filter(x=>x.pen===p&&(x.type==='pair'||x.type==='add')),first=P0.reduce((m,x)=>!m||x.date<m.date?x:m,null),age=first&&!isInit(first)?-daysTo(first.date):null;
+  return {p,pairs:i.pairs,e:o.e,h:o.h,score:(o.h*2+o.e)/i.pairs,fresh:age!=null&&age<30,age}}).filter(Boolean).sort((a,b)=>b.score-a.score||b.h-a.h||penCmp(a.p,b.p))}
+const rankRow=(x,n)=>`<button class="row rkr pen-go" data-p="${esc(x.p)}"><span class="rkn num">${fmt(n)}</span><span class="pill" dir="ltr">${esc(x.p)}</span><div class="grow"><div class="t">${x.h?fmt(x.h)+' فرخ':'ما فقست'}${x.e?' · '+fmt(x.e)+' بيض':''}</div><div class="s">${x.pairs>1?fmt(x.pairs)+' زوج':'زوج واحد'}${x.fresh?' · انضاف '+(x.age?'قبل '+arN(x.age,'يوم','يومين','أيام','يوم'):'اليوم'):''}</div></div>${!x.e&&!x.h&&!x.fresh?'<span class="chip bad">بدّلها؟</span>':''}</button>`;
 function rankSheet(){const R=rankUnits(rankDays);
  openSheet(`<div class="shd"><h2>ترتيب الإنتاج</h2>${X}</div>
  <div class="seg rkd" role="group" aria-label="المدة">${[[30,'شهر'],[90,'٣ شهور'],[180,'٦ شهور']].map(([d,l])=>`<button data-rankd="${d}" class="${rankDays===d?'on':''}">${l}</button>`).join('')}</div>
