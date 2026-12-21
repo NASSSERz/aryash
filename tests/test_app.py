@@ -178,7 +178,7 @@ def test_record_form_is_bottom_sheet_over_pen(app):
     assert cls('half') and not app.evaluate("()=>document.querySelector('#under').hidden")
     app.click('#sheet [data-cq="3"]'); app.click('#sheet button[type=submit]'); app.wait_for_timeout(600)
     assert cls('on') and not cls('half')
-    assert app.evaluate("()=>!!document.querySelector('#sheet .qa')")
+    assert app.evaluate("()=>!!document.querySelector('#sheet .qp')")
     assert app.evaluate("()=>document.querySelectorAll('#sheet .row.flash').length") == 1
 
 
@@ -314,3 +314,22 @@ def test_sheet_columns_editor_hide_and_restore(app):
     app.locator('#colsBox .colo button').first.click(); app.wait_for_timeout(100)
     assert app.locator('#colsBox .colr').count() == n
     assert app.locator('#colsBox .colr').last.locator('.ct span').inner_text() == first
+
+
+def test_quick_action_from_cage_opens_focused_form(app):
+    """من صفحة المحكر: زر «بيض» يفتح فورم مركّز بدون اختيار النوع والعشة والمحاكر مرة ثانية"""
+    seed(app, {'settings/pens': {'list': ['A1', 'A1-1', 'A1-2'], 'kinds': {'A1': 'pen'}, 'info': {}},
+               'records/c1': {'pen': 'A1-1', 'type': 'pair', 'count': 1, 'date': '2026-11-01', 'note': 'العدد الأولي', 'ts': 1},
+               'records/c2': {'pen': 'A1-2', 'type': 'pair', 'count': 1, 'date': '2026-11-01', 'note': 'العدد الأولي', 'ts': 2}})
+    go(app, 'pens')
+    app.evaluate("()=>document.querySelector('.ptile[data-p=\"A1\"]').click()"); app.wait_for_timeout(400)
+    if app.locator('.pkids').count():
+        app.evaluate("()=>document.querySelector('.pkids .pen-go').click()"); app.wait_for_timeout(500)
+    app.evaluate("()=>[...document.querySelectorAll('#sheet .cgrid [data-p]')].find(e=>e.dataset.p==='A1-2').click()"); app.wait_for_timeout(500)
+    app.evaluate("()=>document.querySelector('#sheet [data-quick=\"egg\"]').click()"); app.wait_for_timeout(400)
+    assert app.evaluate("()=>document.querySelector('#form').classList.contains('focus')")
+    assert not app.locator('#form .ftypes').is_visible()
+    assert not app.locator('#kidPick').is_visible()
+    assert 'A1-2' in app.inner_text('#form .fhd')
+    app.click('#form [type=submit]'); app.wait_for_timeout(500)
+    assert app.evaluate("()=>Object.values(window.__store).some(r=>r.type==='egg'&&r.pen==='A1-2')")

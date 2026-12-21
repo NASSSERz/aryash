@@ -742,3 +742,22 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 .colo button{border:1px dashed color-mix(in srgb,var(--line) 90%,transparent);background:transparent;color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .colf{position:sticky;bottom:0;margin:14px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;gap:6px}
 .colf .link{color:var(--mute);font-size:13px;justify-self:center}
+/* 3.25 صفحة العشة: أزرار تسجيل خفيفة، وفورم مركّز بدون تكرار */
+.qp{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 16px;padding:2px 16px 4px;scrollbar-width:none;scroll-snap-type:x proximity}
+.qp::-webkit-scrollbar{display:none}
+.qp button{flex:none;display:flex;align-items:center;gap:7px;padding:7px 14px 7px 10px;border-radius:99px;border:1px solid color-mix(in srgb,var(--tc) 30%,transparent);background:color-mix(in srgb,var(--tc) 10%,var(--card));color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;scroll-snap-align:start;transition:transform .12s}
+.qp button .ico{width:28px!important;height:28px!important;padding:5px;border-radius:99px;background:color-mix(in srgb,var(--tc) 22%,transparent);color:var(--tc);stroke:currentColor}
+.qp button:active{transform:scale(.94)}
+#form.focus .ftypes,#form.focus .fpen{display:none}
+#form.focus .ftop{grid-template-columns:1fr}
+#form.one #kidPick{display:none}
+.fhd{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,var(--tc) 12%,var(--card));border:1px solid color-mix(in srgb,var(--tc) 28%,transparent);animation:fhin .35s cubic-bezier(.2,.8,.2,1)}
+.fhd .fic .ico{width:44px!important;height:44px!important;padding:10px;border-radius:14px;background:color-mix(in srgb,var(--tc) 24%,transparent);color:var(--tc);stroke:currentColor;animation:ficpop .5s cubic-bezier(.3,1.5,.5,1) .05s backwards}
+.fhd .fwh{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}
+.fhd .fwh b{font-size:17px}
+.fhd .fwh small{font-size:13px;color:var(--mute);font-weight:600}
+.fhd .link{font-size:13px;color:var(--mute);padding:6px}
+@keyframes fhin{from{opacity:0;transform:translateY(8px)}}
+@keyframes ficpop{from{transform:scale(.4) rotate(-12deg);opacity:0}}
+.sheet.smo>*:not(.sbar){animation:rise .42s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--si,0)*40ms)}
+.sheet.smo .cgrid>*{animation:rise .38s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(120ms + var(--ci,0)*14ms)}
