@@ -826,3 +826,33 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
  .nav a{min-height:0;height:51px;padding:5px 0 4px;gap:2px;font-size:10px;justify-content:center}
  .nav svg{width:22px;height:22px}
 }
+/* 3.30 الإعدادات مثل الآيفون: كرت الحساب فوق، سطور مرتبة بسهم، أيام السحب سطر واحد */
+#v-settings .prof{display:flex;align-items:center;gap:12px;padding:14px 16px;margin:4px 0 18px}
+#v-settings .prof .avatar{width:46px;height:46px;font-size:19px}
+#v-settings .prof .t{font-weight:700;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.6}
+#v-settings .prof .link{color:var(--bad);font-weight:600}
+#v-settings .srow{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:right;cursor:pointer}
+#v-settings .srow:active{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+#v-settings .chev{width:18px;height:18px;flex:none;fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+#v-settings .addw .t{color:var(--olive)}
+#v-settings .addw .sicon{color:var(--olive)}
+.stp{display:flex;align-items:center;background:var(--card2);border-radius:12px;height:36px;flex:none}
+.stp button{width:34px;height:36px;border:0;background:none;color:var(--olive);font-size:19px;font-weight:600;cursor:pointer;line-height:1}
+.stp button:active{transform:scale(.85)}
+.stp input{width:34px;height:36px;border:0;background:none;text-align:center;font:inherit;font-size:15px;font-weight:700;color:var(--ink);-moz-appearance:textfield;padding:0}
+.stp input::-webkit-inner-spin-button,.stp input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#v-settings .pdrow{border-bottom:0!important;padding-bottom:4px}
+#v-settings .dsel{display:flex;justify-content:space-between;gap:6px;padding:2px 16px 14px}
+#v-settings .dsel button{flex:1;max-width:40px;aspect-ratio:1;border:0;border-radius:99px;background:var(--card2);color:var(--mute);font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s,color .2s,transform .12s}
+#v-settings .dsel button.pdon{background:var(--olive);color:var(--pri-ink)}
+#v-settings .dsel button:active{transform:scale(.88)}
+#v-settings .foot,.docs .foot,.wform .foot{color:var(--mute);font-size:12.5px;margin:8px 6px 0;line-height:1.7}
+#v-settings .seg.mode{display:flex;grid-template-columns:none;padding:4px;gap:0;height:44px;background:var(--card2)}
+#v-settings .seg.mode button{flex:1;display:block;padding:0;border-radius:12px;background:none;color:var(--mute);font-size:14px;font-weight:600}
+#v-settings .seg.mode button.on{background:var(--card);color:var(--olive);box-shadow:var(--sh)}
+#v-settings .vfoot{text-align:center;color:var(--mute);font-size:12px;opacity:.75;margin:22px 0 8px}
+.docs,.wform{display:grid;gap:10px;padding:4px 16px 18px}
+.docs .foot,.wform .foot{margin:0 2px}
+.wform input{height:48px;border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:14px;padding:0 14px;background:var(--card);color:var(--ink);font:inherit}
+.wform #wErr{color:var(--bad);font-size:13px;min-height:0}
+.wform #wErr:empty{display:none}

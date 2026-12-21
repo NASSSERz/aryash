@@ -27,7 +27,7 @@ const I={
  expense:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/>'
 };
 const ico=k=>`<svg class="ico" viewBox="0 0 24 24">${I[k]}</svg>`;
-const SI={egg:'<path d="M12 3.5c3.6 0 6 5.4 6 9.4a6 6 0 0 1-12 0c0-4 2.4-9.4 6-9.4z"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',out:'<path d="M12 3.5v11M7.5 10 12 14.5 16.5 10"/><path d="M4.5 15.5v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/>',db:'<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',tag:'<path d="M12 3.5 20.5 8v8L12 20.5 3.5 16V8z"/><path d="M12 12V20M3.8 8.2 12 12l8.2-3.8"/>',seed:'<path d="M12 20.5V11"/><path d="M12 11c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5zM12 14c0-3-2.4-5-5.5-5 0 3 2.4 5 5.5 5z"/>',user:'<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',team:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6M17.5 14.2a6.5 6.5 0 0 1 4 5.8"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'};
+const SI={doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',egg:'<path d="M12 3.5c3.6 0 6 5.4 6 9.4a6 6 0 0 1-12 0c0-4 2.4-9.4 6-9.4z"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',out:'<path d="M12 3.5v11M7.5 10 12 14.5 16.5 10"/><path d="M4.5 15.5v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/>',db:'<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',tag:'<path d="M12 3.5 20.5 8v8L12 20.5 3.5 16V8z"/><path d="M12 12V20M3.8 8.2 12 12l8.2-3.8"/>',seed:'<path d="M12 20.5V11"/><path d="M12 11c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5zM12 14c0-3-2.4-5-5.5-5 0 3 2.4 5 5.5 5z"/>',user:'<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',team:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6M17.5 14.2a6.5 6.5 0 0 1 4 5.8"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'};
 const sico=k=>`<span class="sicon"><svg viewBox="0 0 24 24">${SI[k]}</svg></span>`;
 const T={
  egg:{n:'بيض',f:[['count','عدد البيض','number']]},
@@ -367,32 +367,37 @@ async function addWorker(e){e.preventDefault();if(ISW())return;const em=($('#wEm
     toast('الإيميل له حساب من قبل، يدخل بكلمة مروره القديمة')}
    await db.doc('settings/team').set({workers:firebase.firestore.FieldValue.arrayUnion(em)},{merge:true})}
   else{TEAM=[...TEAM,em];vSettings()}
-  toast('تمت إضافة '+em)}catch(x){err(why(x))}
+  toast('تمت إضافة '+em);closeSheet()}catch(x){err(why(x))}
  $('#wBtn').disabled=false}
 function vSettings(){
- const cur=document.body.dataset.skin;
- const doc=(f,t,d)=>{const n=sheetCols(f).filter(c=>c.on).length;return `<div class="shrow"><span class="sicon"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><div class="grow"><div class="t">${t}</div><div class="s">${d} · ${fmt(n)} ${n>10?'عمود':'أعمدة'}</div></div>
-  <div class="shbtns"><button class="pbtn" data-print="${f}"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>طباعة / PDF</button>${ISW()?'':`<button class="pbtn ghost" data-cols="${f}"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>الأعمدة</button>`}</div></div>`};
- $('#v-settings').innerHTML=`<div class="sec"><h2>المزرعة</h2><div class="card rows">
- <div class="row own">${sico('egg')}<div class="grow"><div class="t">مدة الحضانة</div><div class="s">الأيام من وضع البيض إلى الفقس</div></div><input id="hd" type="number" inputmode="numeric" min="10" max="30" value="${cfg.hatchDays}" style="width:80px;height:46px;border:0;border-radius:14px;text-align:center;background:var(--card2);font-size:16px;font-weight:700;color:var(--ink)"></div>
- <div class="row own" style="flex-wrap:wrap">${sico('cal')}<div class="grow"><div class="t">أيام السحب</div><div class="s">تطلع في ورقة السحب وفي تنبيه الرئيسية</div></div><div style="flex-basis:100%;height:0"></div><div style="display:flex;flex-wrap:wrap;gap:6px">${[0,1,2,3,4,5,6].map(d=>`<button class="chip${cfg.pullDays.includes(d)?' pdon':''}" data-pday="${d}" aria-pressed="${cfg.pullDays.includes(d)}" style="min-height:38px;padding:0 12px;font-size:14px;cursor:pointer">${DAYS3[d][0]}</button>`).join('')}</div></div>
- <div class="row own">${sico('clock')}<div class="grow"><div class="t">عمر السحب</div><div class="s">الأيام من الفقس إلى أن يصير الفرخ جاهز للسحب</div></div><input id="pa" type="number" inputmode="numeric" min="14" max="45" value="${cfg.pullAge}" style="width:80px;height:46px;border:0;border-radius:14px;text-align:center;background:var(--card2);font-size:16px;font-weight:700;color:var(--ink)"></div></div></div>
- <div class="sec"><h2>أوراق العمال</h2><div class="card rows">${doc('daily','ورقة المتابعة الأسبوعية','A4 عرضي')}${doc('pull','ورقة السحب','A4 طولي'+(cfg.pullDays.length?' · '+[...cfg.pullDays].sort((a,b)=>a-b).map(d=>DAYS3[d][0]).join('، '):''))}</div><p class="s" style="color:var(--mute);font-size:13px;margin:8px 4px 0">تطلع لك شاشة الطباعة: اطبعها مباشرة، أو اضغط زر المشاركة فيها عشان تحفظها PDF أو ترسلها للعامل بالواتساب.</p></div>
+ const chev='<svg class="chev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>';
+ const step=(id,v,mn,mx)=>`<div class="stp"><button type="button" data-stp="${id}" data-d="1" aria-label="زيادة">+</button><input id="${id}" type="number" inputmode="numeric" min="${mn}" max="${mx}" value="${v}"><button type="button" data-stp="${id}" data-d="-1" aria-label="نقص">−</button></div>`;
+ const DL=['ح','ن','ث','ر','خ','ج','س'];
+ const doc=(f,t,d)=>{const n=sheetCols(f).filter(c=>c.on).length;return `<button class="row srow" data-docs="${f}">${sico('doc')}<div class="grow"><div class="t">${t}</div><div class="s">${d} · ${fmt(n)} ${n>10?'عمود':'أعمدة'}</div></div>${chev}</button>`};
+ const pd=cfg.pullDays.length?[...cfg.pullDays].sort((a,b)=>a-b).map(d=>DAYS3[d][0]).join('، '):'';
+ $('#v-settings').innerHTML=`<div class="prof card"><span class="avatar">${esc((userEmail||'?')[0])}</span><div class="grow"><div class="t" dir="ltr">${esc(userEmail)}</div><div class="s"><span class="role">${ISW()?'عامل':'المالك'}</span></div></div><button class="link" id="logout">خروج</button></div>
+ <div class="sec"><h2>المزرعة</h2><div class="card rows">
+ <div class="row">${sico('egg')}<div class="grow"><div class="t">مدة الحضانة</div><div class="s">يوم من البيض للفقس</div></div>${step('hd',cfg.hatchDays,10,30)}</div>
+ <div class="row">${sico('clock')}<div class="grow"><div class="t">عمر السحب</div><div class="s">يوم من الفقس لين يجهز</div></div>${step('pa',cfg.pullAge,14,45)}</div>
+ <div class="row pdrow">${sico('cal')}<div class="grow"><div class="t">أيام السحب</div><div class="s">${pd||'ما فيه أيام'}</div></div></div>
+ <div class="dsel">${[0,1,2,3,4,5,6].map(d=>`<button class="${cfg.pullDays.includes(d)?'pdon':''}" data-pday="${d}" aria-pressed="${cfg.pullDays.includes(d)}" aria-label="${DAYS3[d]}" title="${DAYS3[d]}">${DL[d]}</button>`).join('')}</div></div></div>
+ <div class="sec"><h2>أوراق العمال</h2><div class="card rows">${doc('daily','ورقة المتابعة الأسبوعية','A4 عرضي')}${doc('pull','ورقة السحب','A4 طولي'+(pd?' · '+pd:''))}</div></div>
  ${ISW()?'':`<div class="sec"><h2>العمال</h2><div class="card rows">
- <div class="team-hd">${sico('team')}<div class="grow"><b class="num">${fmt(TEAM.length)}</b> <span style="color:var(--mute);font-weight:600">${TEAM.length===1?'عامل':'عمال'}</span><div class="s" style="color:var(--mute);font-size:13px">العامل يسجّل العشش بس · ما يحذف ولا يشوف المالية</div></div><span class="role">أنت المالك</span></div>
- ${TEAM.map(m=>`<div class="row"><span class="avatar">${esc(m[0])}</span><div class="grow"><div class="t" dir="ltr" style="text-align:right">${esc(m)}</div><div class="s"><span class="role">عامل</span></div></div><button class="link" data-rmw="${esc(m)}" style="color:var(--bad)">إزالة</button></div>`).join('')}
- <form id="wForm" class="row" style="flex-wrap:wrap;gap:8px" novalidate><div class="grow" style="flex-basis:100%"><div class="t">إضافة عامل</div><div class="s">اكتب إيميله وكلمة مرور يدخل فيها (٦ خانات أو أكثر)، وعطه رابط التطبيق</div></div>
- <input id="wEmail" type="email" dir="ltr" placeholder="worker@gmail.com" autocomplete="off" style="flex:1 1 180px;height:48px;border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:14px;padding:0 14px;background:var(--card);color:var(--ink);font:inherit">
- <input id="wPass" type="text" dir="ltr" placeholder="كلمة المرور" autocomplete="off" style="flex:1 1 120px;height:48px;border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:14px;padding:0 14px;background:var(--card);color:var(--ink);font:inherit">
- <button class="btn" id="wBtn" style="width:auto;height:48px;padding:0 22px">إضافة</button><div id="wErr" style="flex-basis:100%;color:var(--bad);font-size:13px"></div></form></div></div>`}
- <div class="sec"><h2>المظهر</h2><div class="card mode">${[['auto','تلقائي','حسب الجوال'],['light','فاتح',''],['dark','داكن','']].map(([k,n])=>`<button data-mode="${k}" class="${(document.documentElement.dataset.mode||'auto')===k?'on':''}"><div class="pv" style="${k==='dark'?'background:#171a12':k==='light'?'background:#f6f1e5':'background:linear-gradient(90deg,#f6f1e5 50%,#171a12 50%)'}"><i></i><b><span style="background:${k==='dark'?'#20251a':'#fffcf5'}"></span><span style="background:${k==='dark'?'#c9d39c':'#3d4a2a'}"></span></b></div>${n}</button>`).join('')}</div></div>
- <div class="sec"><h2>البيانات والحساب</h2><div class="card rows">
- <div class="row">${sico('out')}<div class="grow"><div class="t">تصدير البيانات</div><div class="s">نسخ كل السجلات بصيغة CSV للصقها في إكسل</div></div><button class="link" id="csv2">نسخ</button></div>
- <div class="row">${sico('db')}<div class="grow"><div class="t">عدد السجلات</div></div><b class="num">${fmt(recs.length)}</b></div>
-  <div class="row">${sico('tag')}<div class="grow"><div class="t">رقم النسخة</div></div><b class="num" dir="ltr">${APP_VER}</b></div>
- ${ISW()||recs.length||!DEF_PENS.every(p=>PENS.includes(p))?'':'<div class="row">'+sico('seed')+'<div class="grow"><div class="t">الأعداد الأولية</div><div class="s">إضافة أزواج العشش A1–A20 (664 زوج)</div></div><button class="link" id="seed">إضافة</button></div>'}
- <div class="row"><span class="avatar">${esc((userEmail||'?')[0])}</span><div class="grow"><div class="t">الحساب</div><div class="s" dir="ltr" style="text-align:right">${esc(userEmail)}</div></div><button class="link" id="logout" style="color:var(--bad)">خروج</button></div></div></div>`;
+ ${TEAM.map(m=>`<div class="row"><span class="avatar">${esc(m[0])}</span><div class="grow"><div class="t" dir="ltr" style="text-align:right">${esc(m)}</div></div><button class="link" data-rmw="${esc(m)}" style="color:var(--bad)">إزالة</button></div>`).join('')}
+ <button class="row srow addw" data-addw><span class="sicon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><div class="grow"><div class="t">إضافة عامل</div></div>${chev}</button></div><p class="foot">العامل يسجّل العشش بس، ما يحذف ولا يشوف المالية</p></div>`}
+ <div class="sec"><h2>المظهر</h2><div class="seg mode">${[['auto','تلقائي'],['light','فاتح'],['dark','داكن']].map(([k,n])=>`<button data-mode="${k}" class="${(document.documentElement.dataset.mode||'auto')===k?'on':''}">${n}</button>`).join('')}</div></div>
+ <div class="sec"><h2>البيانات</h2><div class="card rows">
+ <button class="row srow" id="csv2">${sico('out')}<div class="grow"><div class="t">نسخ البيانات لإكسل</div><div class="s">كل السجلات بصيغة CSV</div></div>${chev}</button>
+ ${ISW()||recs.length||!DEF_PENS.every(p=>PENS.includes(p))?'':'<div class="row">'+sico('seed')+'<div class="grow"><div class="t">الأعداد الأولية</div><div class="s">إضافة أزواج العشش A1–A20 (664 زوج)</div></div><button class="link" id="seed">إضافة</button></div>'}</div></div>
+ <p class="vfoot">أرياش · نسخة <span dir="ltr">${APP_VER}</span> · ${fmt(recs.length)} سجل</p>`;
 }
+function docSheet(f){const t=f==='daily'?'ورقة المتابعة الأسبوعية':'ورقة السحب';
+ openSheet(`${SBAR}<div class="sh"><h3>${t}</h3></div><div class="docs"><button class="btn" data-print="${f}">طباعة / PDF</button>${ISW()?'':`<button class="btn ghost" data-cols="${f}">ترتيب الأعمدة</button>`}<p class="foot">تطلع لك شاشة الطباعة: اطبعها، أو من زر المشاركة احفظها PDF أو أرسلها للعامل بالواتساب.</p></div>`,true)}
+function workerSheet(){
+ openSheet(`${SBAR}<div class="sh"><h3>إضافة عامل</h3></div><form id="wForm" class="wform" novalidate><p class="foot">اكتب إيميله وكلمة مرور يدخل فيها (٦ خانات أو أكثر)، وعطه رابط التطبيق</p>
+ <input id="wEmail" type="email" dir="ltr" placeholder="worker@gmail.com" autocomplete="off">
+ <input id="wPass" type="text" dir="ltr" placeholder="كلمة المرور" autocomplete="off">
+ <div id="wErr"></div><button class="btn" id="wBtn">إضافة</button></form>`,true);setTimeout(()=>{const i=$('#wEmail');i&&i.focus()},350)}
 const V={home:vHome,pens:vPens,log:vLog,money:vMoney,settings:vSettings};
 function paintWho(){const w=$('#who');if(!w)return;w.innerHTML=userEmail?`${ISW()?'عامل':'المالك'}<i>${esc(userEmail[0])}</i>`:''}
 function render(){setTimeout(applyRecurring,0);paintWho();V[view]();if(!render.did&&typeof motion==='function'){render.did=1;motion($('#v-'+view))}if(sheetPen)penSheet(sheetPen,true);flashShow()}
@@ -1112,6 +1117,9 @@ document.addEventListener('click',e=>{
  const pd=t.closest('[data-pday]');if(pd){const d=+pd.dataset.pday;const set=new Set(cfg.pullDays);set.has(d)?set.delete(d):set.add(d);cfg.pullDays=[...set].sort();vSettings();if(db){db.doc('settings/main').set({pullDays:cfg.pullDays},{merge:true}).catch(err=>toast(why(err)))}return}
  const pr=t.closest('[data-print]');if(pr){printSheet(pr.dataset.print);return}
  const cl=t.closest('[data-cols]');if(cl&&!ISW()){colsSheet(cl.dataset.cols);return}
+ const dc=t.closest('[data-docs]');if(dc){docSheet(dc.dataset.docs);return}
+ if(t.closest('[data-addw]')&&!ISW()){workerSheet();return}
+ const sp=t.closest('[data-stp]');if(sp){const i=$('#'+sp.dataset.stp);if(i){const v=Math.max(+i.min,Math.min(+i.max,(+i.value||0)+ +sp.dataset.d));if(v!==+i.value){i.value=v;i.dispatchEvent(new Event('change',{bubbles:true}))}}return}
  if(pickClick(t))return;
  if(t.closest('#pdfShare')){sharePdf();return}
  if(t.closest('#logout')){if(!confirm('تسجيل الخروج؟ بيتمسح النسخ المحفوظ من البيانات على هذا الجهاز.'))return;

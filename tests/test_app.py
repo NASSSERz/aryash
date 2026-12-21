@@ -303,6 +303,7 @@ def test_sheet_columns_per_page_cut_pages(app):
     lst = pens + [f'A1-{i}' for i in range(1, 31)] + [f'B1-{i}' for i in range(1, 31)]
     seed(app, {'settings/pens': {'list': lst, 'kinds': {p: 'pen' for p in pens}, 'info': {}}})
     go(app, 'settings')
+    app.evaluate("()=>document.querySelector('[data-docs=\"pull\"]').click()"); app.wait_for_timeout(400)
     app.evaluate("()=>document.querySelector('[data-print=\"pull\"]').click()"); app.wait_for_timeout(300)
     txt = lambda c: app.inner_text(f'#pkCols [data-pkc="{c}"]')
     assert '4' in txt(1) and '2' in txt(2) and '1' in txt(3)
@@ -315,6 +316,7 @@ def test_sheet_columns_editor_hide_and_restore(app):
     """أعمدة الأوراق: ✕ يخفي العمود وينزل تحت كزر، والضغط عليه يرجعه آخر الأعمدة"""
     seed(app, {'settings/pens': {'list': ['A1'], 'kinds': {}, 'info': {}}})
     go(app, 'settings')
+    app.evaluate("()=>document.querySelector('[data-docs=\"daily\"]').click()"); app.wait_for_timeout(400)
     app.evaluate("()=>document.querySelector('[data-cols=\"daily\"]').click()"); app.wait_for_timeout(300)
     n = app.locator('#colsBox .colr').count()
     first = app.locator('#colsBox .colr').first.locator('.ct span').inner_text()
@@ -343,3 +345,18 @@ def test_quick_action_from_cage_opens_focused_form(app):
     assert 'A1-2' in app.inner_text('#form .fhd')
     app.click('#form [type=submit]'); app.wait_for_timeout(500)
     assert app.evaluate("()=>Object.values(window.__store).some(r=>r.type==='egg'&&r.pen==='A1-2')")
+
+
+def test_settings_page_ios_layout(app):
+    """الإعدادات: كرت الحساب فوق، أزرار +/− تحفظ، أيام السحب سطر واحد، وإضافة عامل من نافذة"""
+    go(app, 'settings')
+    assert app.locator('#v-settings > .prof').count() == 1
+    app.click('[data-stp=hd][data-d="1"]'); app.wait_for_timeout(300)
+    assert app.evaluate("()=>window.__store['settings/main'].hatchDays") == 19
+    tops = app.evaluate("()=>[...document.querySelectorAll('.dsel button')].map(b=>Math.round(b.getBoundingClientRect().top))")
+    assert len(tops) == 7 and len(set(tops)) == 1
+    assert app.locator('#wEmail').count() == 0
+    app.click('[data-addw]'); app.wait_for_timeout(400)
+    assert app.locator('#sheet #wForm').count() == 1
+    app.fill('#wEmail', 'bad'); app.click('#wBtn'); app.wait_for_timeout(200)
+    assert 'الإيميل' in app.inner_text('#wErr')
