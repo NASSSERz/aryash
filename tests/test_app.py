@@ -511,3 +511,18 @@ def test_feed_expense_adds_to_stock(app):
     go(app, 'settings'); app.wait_for_timeout(500)
     txt = app.inner_text('#v-settings').replace('\u2066', '').replace('\u2069', '')
     assert 'باقي 13 كيس' in txt
+
+
+def test_log_initial_records_toggle_inside_filter(app):
+    """العدد الأولي يطلع من خيار داخل الفلتر، ويطلع شارة تقدر تشيلها"""
+    r = dict(RECS)
+    r['records/i1'] = {'pen': 'A9', 'type': 'pair', 'count': 5, 'date': '2026-11-01', 'note': 'العدد الأولي', 'ts': 40}
+    seed(app, r)
+    go(app, 'log'); app.wait_for_timeout(600)
+    app.click('[data-lfilt]'); app.wait_for_timeout(300)
+    app.click('.lini'); app.wait_for_timeout(400)
+    assert app.is_checked('[data-loginit]')
+    app.click('[data-lfilt]'); app.wait_for_timeout(300)
+    assert app.locator('[data-lclr=i]').count() == 1
+    app.click('[data-lclr=i]'); app.wait_for_timeout(300)
+    assert app.locator('[data-lclr=i]').count() == 0

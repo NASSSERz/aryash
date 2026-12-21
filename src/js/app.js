@@ -278,15 +278,16 @@ function logRecs(){const mt=t=>t==='sale'||t==='expense',q=logQ.trim().toUpperCa
  const ini=base.filter(isInit).length;return {rs:logInit?base:base.filter(x=>!isInit(x)),ini}}
 const RNG=[['','الكل'],['today','اليوم'],['week','الأسبوع'],['month','الشهر']];
 function vLog(){
- const act=[logType&&['t',(LOGF.find(f=>f[0]===logType)||['',logType])[1]],logPen&&['p',logPen],logRange&&['r',(RNG.find(r=>r[0]===logRange)||['',''])[1]]].filter(Boolean),nAct=act.length;
+ const act=[logType&&['t',(LOGF.find(f=>f[0]===logType)||['',logType])[1]],logPen&&['p',logPen],logRange&&['r',(RNG.find(r=>r[0]===logRange)||['',''])[1]],logInit&&['i','العدد الأولي']].filter(Boolean),nAct=act.length;
  const {rs,ini}=logRecs(),a=document.activeElement,keep=a&&a.id==='logQ'?[a.selectionStart,a.selectionEnd]:null;
  $('#v-log').innerHTML=`<div class="sh"><h2>السجل</h2><div style="display:flex;gap:10px;align-items:center"><button class="ibtn own" data-logexp aria-label="تصدير"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 8.5 12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg></button></div></div>
  <div class="lbar"><div class="lrow"><input class="search" id="logQ" type="search" dir="auto" placeholder="ابحث بالعشة أو المحكر" value="${esc(logQ)}" autocomplete="off"><button class="fbtn${nAct?' on':''}" data-lfilt aria-label="فلتر" aria-expanded="${logFO}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${nAct?`<b class="num">${fmt(nAct)}</b>`:''}</button></div>
  ${!logFO&&nAct?`<div class="lact">${act.map(([k,n])=>`<button class="chip on" data-lclr="${k}" aria-label="شيل ${esc(n)}">${esc(n)} <span aria-hidden="true">×</span></button>`).join('')}</div>`:''}
  <div class="lfilt"${logFO?'':' hidden'}><div class="chips" role="group" aria-label="النوع">${LOGF.filter(([k])=>!ISW()||k!=='money').map(([k,n])=>`<button class="chip${logType===k?' on':''}" data-logt="${k}" aria-pressed="${logType===k}">${n}</button>`).join('')}</div>
  <div class="tools"><select class="sel" id="logPen" aria-label="العشة" style="flex:1"><option value="">كل العشش</option>${TOP().map(p=>`<option>${p}</option>`).join('')}<option>عام</option></select></div>
- <div class="seg lrng" role="group" aria-label="الفترة">${RNG.map(([k,n])=>`<button class="${logRange===k?'on':''}" data-lrng="${k}">${n}</button>`).join('')}</div></div></div>
- <div class="sum"><span><b class="num">${fmt(rs.length)}</b> ${rs.length>2&&rs.length<11?'عمليات':'عملية'}</span>${ini?`<button class="link" data-loginit style="padding:0;margin-inline-start:auto">${logInit?'اخفِ التسجيلات الأولية':'عرض التسجيلات الأولية ('+fmt(ini)+')'}</button>`:''}</div>${grouped(rs,true,true)}`;
+ <div class="seg lrng" role="group" aria-label="الفترة">${RNG.map(([k,n])=>`<button class="${logRange===k?'on':''}" data-lrng="${k}">${n}</button>`).join('')}</div>
+ ${ini||logInit?`<label class="lini"><span>إظهار العدد الأولي<small>التسجيلات اللي انحفظت أول ما أضفت العشش (${fmt(ini)})</small></span><input type="checkbox" switch data-loginit${logInit?' checked':''}></label>`:''}</div></div>
+ <div class="sum"><span><b class="num">${fmt(rs.length)}</b> ${rs.length>2&&rs.length<11?'عمليات':'عملية'}</span></div>${grouped(rs,true,true)}`;
  $('#logPen').value=logPen;if(keep){const q=$('#logQ');q.focus();try{q.setSelectionRange(keep[0],keep[1])}catch(_){}}
 }
 async function makeLogReport(){const {rs}=logRecs(),S=sorted(rs);if(!S.length){toast('ما فيه عمليات تطلع بالتقرير');return}
@@ -1193,7 +1194,7 @@ document.addEventListener('click',e=>{
  const db_=t.closest('[data-delbulk]');if(db_){delBulk(db_.dataset.delbulk);return}
  const d=t.closest('[data-del]');if(d){del(d.dataset.del);return}
  if(t.closest('[data-lfilt]')){logFO=!logFO;vLog();return}
- const lc=t.closest('[data-lclr]');if(lc){const k=lc.dataset.lclr;if(k==='t')logType='';else if(k==='p')logPen='';else logRange='';vLog();return}
+ const lc=t.closest('[data-lclr]');if(lc){const k=lc.dataset.lclr;if(k==='t')logType='';else if(k==='p')logPen='';else if(k==='i')logInit=false;else logRange='';vLog();return}
  const lt=t.closest('[data-logt]');if(lt){logType=lt.dataset.logt;vLog();return}
  if(t.closest('[data-addexp]')){formSheet('عام','expense');return}
  if(t.closest('[data-report]')){makeReport(moneyMonth);return}

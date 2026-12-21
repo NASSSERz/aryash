@@ -1071,3 +1071,12 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
  body[data-view] .fab{width:50px;height:50px;left:calc(var(--fabx,85%) - 25px)}
  body[data-view] .fab svg{width:22px;height:22px}
 }
+
+/* 3.41.4 العدد الأولي صار خيار داخل الفلتر */
+.lini{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:18px;background:light-dark(#2c371d0a,#ffffff0a);cursor:pointer}
+.lini span{flex:1;font-weight:600;font-size:14px;display:flex;flex-direction:column;gap:2px}
+.lini small{font-weight:400;font-size:12px;color:var(--mute)}
+.lini input{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:99px;background:light-dark(#2c371d26,#ffffff26);position:relative;flex:none;margin:0;cursor:pointer;transition:background .2s}
+.lini input::before{content:'';position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.lini input:checked{background:var(--pri)}
+.lini input:checked::before{transform:translateX(-18px)}
