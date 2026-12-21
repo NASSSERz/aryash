@@ -136,3 +136,14 @@ def test_pen_breed_and_desc(app):
     assert 'زاجل للسباقات' in app.inner_text('#sheet')
     app.keyboard.press('Escape'); app.wait_for_timeout(300)
     assert 'هوملي' in app.inner_text('.ptile[data-p=A2]')
+
+
+def test_form_summary_follows_pen(app):
+    """تغيير العشة في التسجيل الجديد لازم يحدّث سطر الملخص فوق «حفظ»"""
+    seed(app, RECS)
+    go(app, 'home')
+    app.click('#fab'); app.wait_for_timeout(400)
+    s = app.locator('#sheet')
+    s.get_by_text('بيض', exact=True).click(); app.wait_for_timeout(200)
+    s.locator('#fTop').select_option('A3'); app.wait_for_timeout(200)
+    assert 'A3' in app.inner_text('#fSum')

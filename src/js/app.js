@@ -469,7 +469,7 @@ function syncPick(){const sel=$('#fPen'),top=$('#fTop'),kp=$('#kidPick');if(!sel
   const dim=formType==='egg'?i.eggN>0||!i.pairs:formType==='hatch'?!i.eggN:formType==='pull'?!(i.ready||i.chicks):false,due=formType==='hatch'&&i.eggs.some(e=>daysTo(e.due)<=0)||formType==='pull'&&i.ready>0;
   return `<button type="button" class="kp${S.has(c)?' on':''}${dim?' dim':''}${due?' due':''}" data-kp="${c}"><b dir="ltr">${c.slice(tv.length+1)}</b><span><i style="background:${st.k==='pair'||!st.k?'var(--mute)':st.c}"></i>${esc(tag||'—')}</span></button>`}).join('')}</div>
  </div>`;fSum()}
-function bulkHint(){const sel=$('#fPen'),h=$('#bulkHint');if(!sel||!h)return;const v=sel.value;
+function bulkHint(){fSum();const sel=$('#fPen'),h=$('#bulkHint');if(!sel||!h)return;const v=sel.value;
  if(!v.startsWith('*')){h.style.display='none';return}
  const b=bulkTargets(v),n=b.tg.length,skip=b.all.length-n;h.style.display='';
  h.textContent=(formType==='expense'?'المبلغ بيتقسم بالتساوي على '+fmt(n)+' وحدة فيها أزواج، وكل وحدة يصير لها سجل بحصتها.':'بينسجل التطعيم لـ '+fmt(n)+' وحدة فيها أزواج، كل وحدة في سجلها.')+(skip?' (الفاضية '+fmt(skip)+' ما تنحسب)':'')}
