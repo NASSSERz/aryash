@@ -299,3 +299,18 @@ def test_sheet_columns_per_page_cut_pages(app):
     app.click('#pkCols [data-pkc="3"]'); app.wait_for_timeout(200)
     assert app.evaluate("()=>document.querySelector('#pkCols [data-pkc=\"3\"]').classList.contains('on')")
     assert app.evaluate("()=>localStorage.getItem('ar.sk.pull')") == '3'
+
+
+def test_sheet_columns_editor_hide_and_restore(app):
+    """أعمدة الأوراق: ✕ يخفي العمود وينزل تحت كزر، والضغط عليه يرجعه آخر الأعمدة"""
+    seed(app, {'settings/pens': {'list': ['A1'], 'kinds': {}, 'info': {}}})
+    go(app, 'settings')
+    app.evaluate("()=>document.querySelector('[data-cols=\"daily\"]').click()"); app.wait_for_timeout(300)
+    n = app.locator('#colsBox .colr').count()
+    first = app.locator('#colsBox .colr').first.locator('.ct span').inner_text()
+    app.locator('#colsBox .colr').first.locator('[data-a=off]').click(); app.wait_for_timeout(100)
+    assert app.locator('#colsBox .colr').count() == n - 1
+    assert first in app.inner_text('#colsBox .colo')
+    app.locator('#colsBox .colo button').first.click(); app.wait_for_timeout(100)
+    assert app.locator('#colsBox .colr').count() == n
+    assert app.locator('#colsBox .colr').last.locator('.ct span').inner_text() == first

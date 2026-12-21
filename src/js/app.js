@@ -934,18 +934,25 @@ function colsSheet(kind){colKind=kind;colDraft=JSON.parse(JSON.stringify(sheetCo
  box.addEventListener('input',e=>{const r=e.target.closest('[data-ci]');if(!r)return;const c=colDraft[+r.dataset.ci],k=e.target.dataset.k;if(k)c[k]=e.target.type==='checkbox'?e.target.checked:e.target.value.slice(0,40)});
  box.addEventListener('change',e=>{if(e.target.type==='checkbox')colsRender()});
  box.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const r=b.closest('[data-ci]'),i=r?+r.dataset.ci:-1;
-  if(b.dataset.a==='up'&&i>0){[colDraft[i-1],colDraft[i]]=[colDraft[i],colDraft[i-1]];colsRender()}
-  else if(b.dataset.a==='dn'&&i<colDraft.length-1){[colDraft[i+1],colDraft[i]]=[colDraft[i],colDraft[i+1]];colsRender()}
+  const mv=d=>{const vis=colDraft.map((c,k)=>c.on?k:-1).filter(k=>k>=0),p=vis.indexOf(i),q=vis[p+d];if(q==null)return;[colDraft[q],colDraft[i]]=[colDraft[i],colDraft[q]];colsRender()};
+  if(b.dataset.a==='up')mv(-1);
+  else if(b.dataset.a==='dn')mv(1);
+  else if(b.dataset.a==='off'){if(colDraft.filter(c=>c.on).length<2)return toast('لازم عمود واحد ظاهر على الأقل');const [c]=colDraft.splice(i,1);c.on=false;colDraft.push(c);colsRender()}
+  else if(b.dataset.a==='on'){const [c]=colDraft.splice(i,1);c.on=true;const last=colDraft.map(x=>x.on).lastIndexOf(true);colDraft.splice(last+1,0,c);colsRender()}
   else if(b.dataset.a==='rm'){colDraft.splice(i,1);colsRender()}
   else if(b.dataset.a==='add'){if(colDraft.length>=10)return toast('أقصى شي ١٠ أعمدة');colDraft.push({id:'u'+Date.now().toString(36),ar:'',ur:'',am:'',w:12,on:true});colsRender();const ins=box.querySelectorAll('input[data-k=ar]');ins[ins.length-1].focus()}
   else if(b.dataset.a==='reset'){if(!confirm('ترجع أعمدة '+(colKind==='daily'?'ورقة المتابعة':'ورقة السحب')+' مثل الأصل؟'))return;await colsSave(null)}
   else if(b.dataset.a==='save'){const v=colDraft.filter(c=>c.on&&c.ar.trim());if(!v.length)return toast('لازم عمود واحد ظاهر على الأقل');
    await colsSave(colDraft.map(c=>({id:c.id,ar:c.ar.trim(),ur:(c.ur||'').trim(),am:(c.am||'').trim(),w:+c.w||12,on:!!c.on})))}})}
 function colsRender(){const box=sh.querySelector('#colsBox');if(!box)return;
- box.innerHTML=`<p style="color:var(--mute);font-size:13px;margin:0 4px 10px">شيل الصح عن العمود اللي ما تبيه، ورتّب الأعمدة بالأسهم. عمود «العشة» ثابت أول عمود.</p><div class="card rows">`+colDraft.map((c,i)=>`<div class="row" data-ci="${i}" style="gap:10px;${c.on?'':'opacity:.5'}">
-  <label style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer"><input type="checkbox" data-k="on" ${c.on?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--pri)"><span style="min-width:0"><span class="t" style="display:block">${esc(c.ar)}</span><span class="s" style="color:var(--mute);font-size:12px">${esc([c.ur,c.am].filter(Boolean).join(' · '))}</span></span></label>
-  <button class="x" data-a="up" aria-label="فوق" style="width:38px;height:38px;flex:none" ${i?'':'disabled'}>▲</button><button class="x" data-a="dn" aria-label="تحت" style="width:38px;height:38px;flex:none" ${i<colDraft.length-1?'':'disabled'}>▼</button></div>`).join('')+
- `</div><button class="btn" data-a="save" style="margin-top:14px">حفظ</button><button class="link" data-a="reset" style="display:block;margin:14px auto 0;color:var(--mute)">رجّع الأعمدة مثل الأصل</button>`}
+ const on=colDraft.map((c,i)=>({c,i})).filter(x=>x.c.on),off=colDraft.map((c,i)=>({c,i})).filter(x=>!x.c.on),tw=on.reduce((a,x)=>a+(+x.c.w||12),0)+8;
+ const chev=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="${d?'m6 9 6 6 6-6':'m6 15 6-6 6 6'}"/></svg>`;
+ box.innerHTML=`<div class="colpv" aria-hidden="true"><span class="k" style="flex:8">المحكر</span>${on.map(x=>`<span style="flex:${+x.c.w||12}">${esc(x.c.ar)}</span>`).join('')}</div>
+ <p class="colh">رتّب الأعمدة بالأسهم، واضغط ✕ عشان تخفي عمود. عمود «المحكر» ثابت أول عمود.</p>
+ <div class="card colsl">${on.map((x,n)=>`<div class="colr" data-ci="${x.i}"><b class="ci">${fmt(n+1)}</b><span class="ct"><span>${esc(x.c.ar)}</span><small>${esc([x.c.ur,x.c.am].filter(Boolean).join('  ·  '))}</small></span>
+  <span class="cb"><button type="button" data-a="up" aria-label="فوق" ${n?'':'disabled'}>${chev(0)}</button><button type="button" data-a="dn" aria-label="تحت" ${n<on.length-1?'':'disabled'}>${chev(1)}</button><button type="button" data-a="off" class="cx" aria-label="إخفاء">✕</button></span></div>`).join('')}</div>
+ ${off.length?`<div class="colo"><span>أعمدة مخفية · اضغط عشان ترجع</span><div>${off.map(x=>`<button type="button" data-ci="${x.i}" data-a="on">+ ${esc(x.c.ar)}</button>`).join('')}</div></div>`:''}
+ <div class="colf"><button class="btn" data-a="save">حفظ</button><button class="link" data-a="reset">رجّع الأعمدة مثل الأصل</button></div>`}
 async function colsSave(list){const sc={...(cfg.sheetCols||{})};if(list)sc[colKind]=list;else delete sc[colKind];cfg.sheetCols=sc;
  if(db){try{await db.doc('settings/main').set({sheetCols:{[colKind]:list||firebase.firestore.FieldValue.delete()}},{merge:true})}catch(err){toast(why(err));return}}
  toast(list?'تم حفظ الأعمدة':'رجعت الأعمدة للأصل');closeSheet()}
