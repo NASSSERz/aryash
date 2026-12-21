@@ -624,3 +624,8 @@ body.ttl .top>div:not(.tt):not(.sp){opacity:0}
 .dayb>svg{order:3!important;width:16px;height:16px}
 .dayb:active{background:color-mix(in srgb,var(--card) 60%,transparent)!important}
 .daybody{border-radius:18px!important;margin-top:0!important}
+/* صف العشة: إذا الشارات ما وسعت بنفس السطر تنزل سطر ثاني بدل ما تركب على الأرقام */
+.prow{height:auto;min-height:58px;padding-block:8px}
+.prow .rb{flex-wrap:wrap;row-gap:6px}
+.prow .rv{flex:none}
+.prow .rp{flex-wrap:wrap;overflow:visible;justify-content:flex-end}

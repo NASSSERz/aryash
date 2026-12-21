@@ -193,3 +193,21 @@ def test_log_filter_button(app):
     assert 'بيض' in app.inner_text('.lact')
     app.click('[data-lclr=t]'); app.wait_for_timeout(200)
     assert app.locator('.lact').count() == 0
+
+
+def test_pen_row_badges_do_not_overlap(app):
+    """عرض القائمة: عشة فيها شارات كثيرة (إنتاج، فروخ، بيض) ما تركب الشارات على الأرقام ولا تطلع برا الصف"""
+    app.evaluate("()=>localStorage.setItem('ar.penView','list')")
+    seed(app, {'settings/pens': {'list': ['TES1'], 'kinds': {}, 'info': {}},
+               'records/t1': {'pen': 'TES1', 'type': 'pair', 'count': 20, 'date': '2026-11-01', 'note': 'العدد الأولي', 'ts': 1},
+               'records/t2': {'pen': 'TES1', 'type': 'egg', 'count': 10, 'date': '2026-12-15', 'ts': 2},
+               'records/t3': {'pen': 'TES1', 'type': 'hatch', 'count': 10, 'date': '2026-12-10', 'ts': 3}})
+    app.reload(); app.wait_for_timeout(800)
+    seed(app, {'settings/pens': {'list': ['TES1'], 'kinds': {}, 'info': {}},
+               'records/t1': {'pen': 'TES1', 'type': 'pair', 'count': 20, 'date': '2026-11-01', 'note': 'العدد الأولي', 'ts': 1},
+               'records/t2': {'pen': 'TES1', 'type': 'egg', 'count': 10, 'date': '2026-12-15', 'ts': 2},
+               'records/t3': {'pen': 'TES1', 'type': 'hatch', 'count': 10, 'date': '2026-12-10', 'ts': 3}})
+    go(app, 'pens')
+    bad = app.locator('.prow[data-p=TES1]').evaluate("""e=>{const v=e.querySelector('.rv'),p=e.querySelector('.rp'),row=e.getBoundingClientRect();
+      return v.scrollWidth>v.clientWidth+1||p.scrollWidth>p.clientWidth+1||[...p.querySelectorAll('em')].some(b0=>{const b=b0.getBoundingClientRect();return b.left<row.left-1||b.right>row.right+1})}""")
+    assert not bad
