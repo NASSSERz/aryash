@@ -426,3 +426,20 @@ def test_fab_only_on_home_and_nav_fixed(app):
     go(app, 'log'); app.wait_for_timeout(700)
     assert app.evaluate("()=>getComputedStyle(document.querySelector('#fab')).opacity") == '0'
     assert app.evaluate("()=>document.querySelector('#nav').offsetWidth") == w1
+
+
+def test_back_button_pops_and_long_press_menu(app):
+    """زر الرجوع: الضغط المطوّل يطلع قائمة، والضغطة العادية تكبّره ثم ترجع"""
+    pens = ['A1', 'A2']
+    seed(app, {'settings/pens': {'list': pens + ['A1-1', 'A2-1'], 'kinds': {p: 'pen' for p in pens}, 'info': {}}})
+    go(app, 'pens'); app.wait_for_timeout(1600)
+    app.locator('#v-pens .pen-x[data-p=A2]').click(); app.wait_for_timeout(600)
+    app.locator('#v-pens .pen-go[data-p=A2]').click(); app.wait_for_timeout(800)
+    assert app.evaluate("()=>document.querySelector('#sheetBg').classList.contains('on')")
+    b = app.locator('#sheet .sbar .back').bounding_box()
+    app.mouse.move(b['x'] + 10, b['y'] + 10); app.mouse.down(); app.wait_for_timeout(600); app.mouse.up()
+    app.wait_for_timeout(200)
+    assert app.locator('.bmenu button').count() == 1
+    assert app.evaluate("()=>document.querySelector('#sheetBg').classList.contains('on')")
+    app.locator('.bmenu button').click(); app.wait_for_timeout(500)
+    assert not app.evaluate("()=>document.querySelector('#sheetBg').classList.contains('on')")

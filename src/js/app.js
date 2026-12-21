@@ -492,6 +492,10 @@ function openSheet(html,half){const was=bg.classList.contains('on'),wasHalf=bg.c
  const wy=scrollY,back=wasHalf&&clearUnder();bg.classList.remove('half');
  if(wasHalf&&was&&!paged()&&PAGED()){unlockScroll();lockScroll()}
  sh.classList.toggle('noanim',back);sh.innerHTML=SBAR+html;sh.scrollTop=0;sh.scrollLeft=0;bg.classList.add('on');lockScroll();sbarTitle();if(paged())scrollTo(0,back?wy:0)}
+let backLP=false;{let lt=null;const clr=()=>{clearTimeout(lt);lt=null};
+ sh.addEventListener('pointerdown',e=>{const bk=e.target.closest('.sbar .back');if(!bk)return;clr();lt=setTimeout(()=>{lt=null;backLP=true;haptic(10);bk.classList.add('pop');setTimeout(()=>bk.classList.remove('pop'),220);
+  const on=document.querySelector('#nav a.on'),nm=on?on.textContent.trim():'الرئيسية',m=document.createElement('div');m.className='bmenu';m.innerHTML='<button type="button">'+nm+'</button>';bk.parentNode.appendChild(m)},450)});
+ ['pointerup','pointercancel','pointerleave'].forEach(k=>sh.addEventListener(k,clr));sh.addEventListener('contextmenu',e=>{if(e.target.closest('.sbar .back'))e.preventDefault()})}
 function sheetDismiss(){const c=sh.querySelector('[data-close]');if(c)c.click()}
 /* اللمس مثل التطبيقات: الورقة تنسحب لتحت وتتسكّر، والصفحة تنسحب من طرف الشاشة (اليمين) وترجع */
 let drag=null;
@@ -1076,7 +1080,8 @@ function setSkin(){}
 
 document.addEventListener('click',e=>{
  const t=e.target;if(!t.closest('[data-more]'))closeMenu();
- {const xb=t.closest('.x[data-close]');if(xb&&bg.classList.contains('half')&&!RM()&&!xb.dataset.go){xb.dataset.go=1;xb.classList.add('pop');haptic(6);setTimeout(()=>xb.click(),170);return}}
+ if(backLP){backLP=false;if(t.closest('.sbar .back'))return}{const bm=t.closest('.bmenu button');document.querySelectorAll('.bmenu').forEach(m=>m.remove());if(bm){closeSheet();return}}
+ {const xb=t.closest('.x[data-close],.sbar .back[data-close]');if(xb&&(bg.classList.contains('half')||xb.classList.contains('back'))&&!RM()&&!xb.dataset.go){xb.dataset.go=1;xb.classList.add('pop');haptic(6);setTimeout(()=>xb.click(),170);return}}
  if(t.closest('[data-close]')||t===bg){if(formParent&&$('#form')){const p=formParent;formParent=null;penSheet(p);return}closeSheet();return}
  const pg=t.closest('.pen-go');if(pg){penSheet(pg.dataset.p);return}
  const pv=t.closest('[data-pv]');if(pv){penView=pv.dataset.pv;try{localStorage.setItem('ar.penView',penView)}catch(_){}vPens();return}

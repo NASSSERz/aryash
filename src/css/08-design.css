@@ -959,3 +959,15 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
  body[data-view=home] .fab{transform:none;opacity:1;pointer-events:auto}
  body[data-view=home] .fab:active{transform:scale(1.12)}
 }
+
+/* 3.38 زر الرجوع مثل الآيفون: دائرة زجاجية، الضغطة تكبّره ثم يرجع، والضغط المطوّل يطلع قائمة الرجوع */
+@media(max-width:699px){
+ .sbar{position:sticky}
+ .sbar .back{width:42px;height:42px;border-radius:50%;background:light-dark(#fffdf899,#ffffff14);-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);box-shadow:0 4px 14px -6px light-dark(#2c371d40,#000a),inset 0 0 0 .5px light-dark(#2c371d26,#ffffff2e),inset 0 1px 0 light-dark(#fff,#ffffff1f);color:var(--ink);transition:transform .28s cubic-bezier(.3,1.5,.5,1),background .2s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+ .sbar .back:active,.sbar .back.pop{transform:scale(1.35);background:light-dark(#2c371d24,#ffffff3d)}
+ .bmenu{position:absolute;top:calc(env(safe-area-inset-top) + 50px);inset-inline-start:10px;z-index:9;min-width:170px;padding:6px;border-radius:22px;background:light-dark(#fffdf8f5,#23281ff5);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 18px 40px -12px #000a,inset 0 0 0 .5px light-dark(#2c371d26,#ffffff26);transform-origin:top right;animation:bmIn .34s cubic-bezier(.3,1.4,.5,1)}
+ [dir=ltr] .bmenu{transform-origin:top left}
+ .bmenu button{display:block;width:100%;text-align:start;padding:11px 14px;border:0;border-radius:16px;background:none;color:var(--ink);font:inherit;font-size:15px}
+ .bmenu button:active{background:light-dark(#2c371d14,#ffffff14)}
+}
+@keyframes bmIn{from{opacity:0;transform:scale(.25)}to{opacity:1;transform:none}}
