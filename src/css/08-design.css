@@ -1025,3 +1025,27 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 .legend.plg{opacity:1}
 .legend.plg i{width:8px;height:8px}
 .legend.plg span:first-child i{background:transparent!important;box-shadow:inset 0 0 0 1.5px var(--mute)}
+
+/* 3.41 توحيد أدوات الصفحات: دوائر زجاجية، حبوب فلتر بنفس الشكل، وبحث دائري */
+.frow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:2px 16px;align-items:center}
+.frow::-webkit-scrollbar{display:none}
+.frow button,.brf button{flex:none;height:34px;padding:0 14px;border-radius:99px;border:0;background:light-dark(#2c371d0f,#ffffff12);box-shadow:inset 0 0 0 .5px light-dark(#2c371d26,#ffffff2e);color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.frow button.on,.brf button.on{background:var(--pri);color:var(--pri-ink);box-shadow:none}
+.frow .fsep{flex:none;width:1px;height:18px;background:var(--line);margin:0 4px}
+/* زر فتح المحاكر بالمربع: دائرة صغيرة فيها سهم */
+.ptile .h small.k{width:26px;height:26px;padding:0;justify-content:center;border-radius:50%;background:light-dark(#2c371d0f,#ffffff12);box-shadow:inset 0 0 0 .5px light-dark(#2c371d26,#ffffff2e);color:var(--ink)}
+.ptile .h small.k svg{width:14px;height:14px}
+.ptile.open .h small.k{background:var(--pri);color:var(--pri-ink);box-shadow:none}
+/* رأس المحاكر المفتوحة */
+.pkt{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pkt>span{font-size:13px;font-weight:600;color:var(--mute)}
+.gpill{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 12px 0 10px;border-radius:99px;border:0;background:light-dark(#2c371d0f,#ffffff12);box-shadow:inset 0 0 0 .5px light-dark(#2c371d26,#ffffff2e);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.gpill svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+/* قائمة الشهر بالمالية حبة زجاجية */
+.sel.gsel{height:40px;border-radius:99px;border:0;background-color:light-dark(#2c371d0f,#ffffff12);box-shadow:inset 0 0 0 .5px light-dark(#2c371d26,#ffffff2e);padding-inline:14px 30px;font-size:14px;font-weight:600;width:auto}
+/* البحث حبة، والفلتر دائرة */
+.search{border-radius:99px!important}
+.fbtn{width:48px;height:48px;padding:0;justify-content:center;border-radius:50%;border:0;background:light-dark(#2c371d0f,#ffffff12);box-shadow:inset 0 0 0 .5px light-dark(#2c371d26,#ffffff2e);position:relative;flex:none}
+.fbtn svg{width:20px;height:20px}
+.fbtn.on{background:color-mix(in srgb,var(--pri) 22%,transparent);color:var(--pri)}
+.fbtn b{position:absolute;top:-2px;inset-inline-end:-2px;min-width:18px;height:18px;border-radius:9px;background:var(--pri);color:var(--pri-ink);font-size:11px;display:flex;align-items:center;justify-content:center;padding:0 4px}
