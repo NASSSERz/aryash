@@ -711,3 +711,10 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 .srin .tr i,.srin .pb i{transform-origin:right;animation:growx .8s cubic-bezier(.2,.8,.2,1) .1s backwards}
 .card{transition:transform .15s}
 .pgrid>*:active,.sec>.card:has(button,a):active{transform:scale(.985)}
+/* 3.23.1 بطاقات العشش وشريط عشش ورقة السحب */
+.pgrid .ptile::before{display:none}
+.ptile .v{line-height:1.25}
+.ptile .sl{line-height:1.55;margin-top:1px}
+#bulk .bpk{margin:0 -16px 6px;padding:8px 16px 10px;scroll-padding-inline:16px}
+#bulk .bpk button{align-items:center}
+#bulk .bpk .bt{position:static;order:3;min-width:18px;height:18px;font-size:10.5px;margin-inline-start:-2px}
