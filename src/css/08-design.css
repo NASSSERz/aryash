@@ -813,3 +813,5 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
  .nav a.on,.nav a.on span{font-weight:700}
  .nav svg{width:24px;height:24px}
 }
+/* 3.28.2 الفقاعة نفس الحجم بكل تبويب (يمين ويسار) */
+@media (max-width:899px){.nav-ind{transition:transform .5s cubic-bezier(.3,1.3,.5,1),opacity .2s}}
