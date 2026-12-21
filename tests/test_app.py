@@ -591,3 +591,23 @@ def test_login_signup_toggle_and_forgot():
         assert '٦ خانات' in pg.text_content('#lErr')
         pg.close()
     assert errs == [], errs
+
+
+def test_logged_out_flag_shows_login_at_boot():
+    """إذا آخر مرة كان طالع: شاشة الدخول تطلع من أول لحظة بدون ما يبان التحميل"""
+    from playwright.sync_api import sync_playwright
+    from harness import MOCK, APP
+    errs = []
+    with sync_playwright() as p:
+        b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 800})
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.route('**/*', lambda r: r.abort() if any(h in r.request.url for h in ('gstatic', 'googleapis', 'cdnjs', 'jsdelivr')) else r.continue_())
+        # المصادقة تتأخر ثانيتين، وشاشة الدخول لازم تكون ظاهرة قبلها
+        pg.add_init_script("window.__noUser=true;localStorage.setItem('ar.authed','0')")
+        pg.add_init_script(MOCK.replace("setTimeout(()=>cb(user),0)", "setTimeout(()=>cb(user),2000)"))
+        pg.goto(APP); pg.wait_for_timeout(500)
+        assert pg.evaluate("()=>document.querySelector('#login').classList.contains('on')")
+        pg.wait_for_timeout(1800)
+        assert pg.evaluate("()=>localStorage.getItem('ar.authed')") == '0'
+        b.close()
+    assert errs == [], errs

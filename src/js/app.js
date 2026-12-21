@@ -1280,6 +1280,8 @@ let unsub=[],subTry=0;
 if(!FIREBASE_CONFIG.projectId){clearTimeout(timer);stMsg('أضف إعدادات Firebase في أعلى ملف index.html');}
 else{
  firebase.initializeApp(FIREBASE_CONFIG);
+ // آخر مرة كان طالع؟ تطلع شاشة الدخول على طول بدل ما يبان التحميل
+ if(store.get('ar.authed')==='0'&&!OPEN_MODE){$('#login').classList.add('on');clearTimeout(timer)}
  const fs=firebase.firestore();
  fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
  let lSign=false;const lErr=(m,ok)=>{const e=$('#lErr');e.textContent=m||'';e.classList.toggle('ok',!!ok)};
@@ -1310,6 +1312,7 @@ else{
  let munsub=null;
  firebase.auth().onAuthStateChanged(u=>{
   unsub.forEach(f=>f());unsub=[];if(munsub){munsub();munsub=null}
+  store.set('ar.authed',u?'1':'0');
   if(!u&&!OPEN_MODE){db=null;FARM=null;recs=[];$('#login').classList.remove('farm','em');$('#login').classList.add('on');clearTimeout(timer);stMsg('');render();return}
   $('#login').classList.remove('on');userEmail=(u&&u.email)||'';db=fs;ROLE=store.get('ar.role.'+userEmail)==='worker'?'worker':'owner';TEAM=[];document.body.dataset.role=ROLE;stLoad();
   const em=userEmail.toLowerCase(),fk='ar.farm.'+em;let first=true;
