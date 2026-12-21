@@ -364,3 +364,13 @@ def test_settings_page_ios_layout(app):
     assert app.locator('#sheet #wForm').count() == 1
     app.fill('#wEmail', 'bad'); app.click('#wBtn'); app.wait_for_timeout(200)
     assert 'الإيميل' in app.inner_text('#wErr')
+
+
+def test_tapping_pen_does_not_replay_page_motion(app):
+    """فتح عشة بعد ما تفتح الصفحة: الكروت ما تعيد حركة الدخول (كانت الشاشة تهتز)"""
+    pens = ['A1', 'A2']
+    seed(app, {'settings/pens': {'list': pens + ['A1-1', 'A1-2'], 'kinds': {p: 'pen' for p in pens}, 'info': {}}})
+    go(app, 'pens'); app.wait_for_timeout(1600)
+    assert not app.evaluate("()=>document.querySelector('#v-pens').classList.contains('vin')")
+    app.locator('#v-pens .pen-x').first.click(); app.wait_for_timeout(50)
+    assert app.evaluate("()=>document.getAnimations().filter(a=>a.animationName==='rise').length") == 0

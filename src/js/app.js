@@ -414,7 +414,7 @@ function go(v){closeMenu();if(!V[v]||(v==='money'&&ISW()))v='home';const prev=vi
 /* حركة الصفحات: الأقسام تطلع وحدة ورا الثانية، الأرقام تعدّ، الأشرطة تكبر، واللي تحت يظهر مع النزول */
 const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 let revIO=null;
-function motion(el){if(!el)return;el.classList.remove('vin');void el.offsetWidth;if(RM())return;el.classList.add('vin');
+function motion(el){if(!el)return;clearTimeout(motion.t);document.querySelectorAll('section.vin').forEach(x=>x.classList.remove('vin'));void el.offsetWidth;if(RM())return;el.classList.add('vin');motion.t=setTimeout(()=>el.classList.remove('vin'),1400);
  const H=innerHeight;let i=0;for(const c of el.children){if(c.getBoundingClientRect().top<H)c.style.setProperty('--si',Math.min(i++,7))}
  el.querySelectorAll('.pgrid,.daybody').forEach(g=>{let j=0;for(const c of g.children){const t=c.getBoundingClientRect().top;if(t<H)c.style.setProperty('--si',Math.min(2+j++,9))}});
  countUp(el);reveal(el)}
