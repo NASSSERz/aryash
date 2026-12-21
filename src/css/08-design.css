@@ -765,3 +765,10 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 .kp.on span{color:var(--pri-ink)!important;opacity:.78}
 .kp.on i{box-shadow:none;background:var(--pri-ink)!important;opacity:.7}
 .kp span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* 3.25.2 أنواع التسجيل بنفس شكل أزرار العشة */
+.types.tpill{display:flex;flex-wrap:wrap;gap:8px;grid-template-columns:none}
+.types.tpill button{flex:none;height:auto;min-height:0;display:flex;flex-direction:row;align-items:center;gap:7px;padding:7px 14px 7px 10px;border-radius:99px;border:1px solid color-mix(in srgb,var(--tc) 30%,transparent);background:color-mix(in srgb,var(--tc) 8%,var(--card));color:var(--ink);font-size:14px;font-weight:700;box-shadow:none;transition:background .18s,border-color .18s,transform .12s}
+.types.tpill button .ico{width:28px!important;height:28px!important;padding:5px;margin:0;border-radius:99px;background:color-mix(in srgb,var(--tc) 22%,transparent);color:var(--tc);stroke:currentColor;transition:background .18s,color .18s}
+.types.tpill button.on{background:color-mix(in srgb,var(--tc) 22%,var(--card));border-color:var(--tc);color:var(--ink)}
+.types.tpill button.on .ico{background:var(--tc);color:var(--card);animation:ficpop .4s cubic-bezier(.3,1.5,.5,1)}
+.types.tpill button:active{transform:scale(.94)}
