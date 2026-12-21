@@ -894,3 +894,8 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 .pgrid.g2>.popen.pfull::before{content:"";position:absolute;top:-8.5px;width:15px;height:15px;background:color-mix(in srgb,var(--card2) 70%,var(--card));border-top:1.5px solid color-mix(in srgb,var(--olive-2) 55%,transparent);border-left:1.5px solid color-mix(in srgb,var(--olive-2) 55%,transparent);transform:rotate(45deg);border-top-left-radius:3px;z-index:1}
 .pgrid.g2>.popen.pfull.ar::before{inset-inline-start:calc(25% - 10px)}
 .pgrid.g2>.popen.pfull.al::before{inset-inline-end:calc(25% - 10px)}
+/* 3.34.1 السهم أكبر وبلون إطار العشة، واللوحة بنفس اللون */
+.pgrid.g2>.popen.pfull{border:1.5px solid var(--olive-2);margin-top:6px}
+.pgrid.g2>.popen.pfull::before{width:20px;height:20px;top:-11.5px;border-top:1.5px solid var(--olive-2);border-left:1.5px solid var(--olive-2);border-top-left-radius:4px}
+.pgrid.g2>.popen.pfull.ar::before{inset-inline-start:calc(25% - 12.5px)}
+.pgrid.g2>.popen.pfull.al::before{inset-inline-end:calc(25% - 12.5px)}
