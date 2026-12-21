@@ -899,3 +899,8 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 .pgrid.g2>.popen.pfull::before{width:20px;height:20px;top:-11.5px;border-top:1.5px solid var(--olive-2);border-left:1.5px solid var(--olive-2);border-top-left-radius:4px}
 .pgrid.g2>.popen.pfull.ar::before{inset-inline-start:calc(25% - 12.5px)}
 .pgrid.g2>.popen.pfull.al::before{inset-inline-end:calc(25% - 12.5px)}
+/* 3.34.2 المحاكر بنفس الطول (فرخ وبيض بسطر واحد)، الخط الملون أوضح، ومسافة تحت صفحة العشش */
+.cage span{white-space:nowrap}
+.cage::after{height:4px;left:20%;right:20%}
+.cage:not(.hot)::after,.cage[style*="--sc:var(--mute)"]::after{opacity:.6}
+@media(max-width:899px){body[data-view=pens] main{padding-bottom:calc(140px + env(safe-area-inset-bottom))}}
