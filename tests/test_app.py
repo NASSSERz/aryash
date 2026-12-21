@@ -532,32 +532,6 @@ def _nrec(pg):
     return pg.evaluate("()=>(document.querySelector('.vfoot')||{}).textContent||''").replace('\u2066', '').replace('\u2069', '')
 
 
-def test_migrate_to_farm_then_reads_from_farm(app):
-    """زر النقل ينسخ السجلات والإعدادات لحظيرة مستقلة ويكتب الأعضاء، وبعدها التطبيق يقرأ من الحظيرة"""
-    r = dict(RECS)
-    r['settings/team'] = {'workers': ['w@x.y']}
-    r['settings/main'] = {'hatchDays': 19}
-    seed(app, r)
-    go(app, 'settings'); app.wait_for_timeout(500)
-    assert app.locator('[data-migrate]').count() == 1
-    app.on('dialog', lambda d: d.accept())
-    app.evaluate("()=>document.querySelector('[data-migrate]').click()"); app.wait_for_timeout(1500)
-    st = app.evaluate("()=>window.__store")
-    me = st['members/a@b.c']
-    assert me['role'] == 'owner' and me['farm']
-    f = me['farm']
-    assert st['members/w@x.y'] == {'farm': f, 'role': 'worker'}
-    assert len([k for k in st if k.startswith(f'farms/{f}/records/')]) == len(RECS)
-    assert st[f'farms/{f}/settings/main']['hatchDays'] == 19
-    assert st['settings/team']['workers'] == []
-    # يقرأ من الحظيرة: حذف القديم ما يأثر، والجديد في الحظيرة يبان
-    app.evaluate("(f)=>{for(const k of Object.keys(window.__store))if(k.startsWith('records/'))delete window.__store[k];window.__store['farms/'+f+'/records/z1']={pen:'A1',type:'egg',count:2,date:'2026-12-12',ts:50};window.__notify()}", f)
-    app.wait_for_timeout(500)
-    go(app, 'settings'); app.wait_for_timeout(400)
-    assert f'{len(RECS) + 1} سجل' in _nrec(app)
-    assert app.locator('[data-migrate]').count() == 0
-
-
 def test_worker_member_reads_farm_and_role(app):
     """عضو في حظيرة كعامل: يقرأ بيانات حظيرته ويصير دوره عامل"""
     seed(app, {'members/a@b.c': {'farm': 'fabc123', 'role': 'worker'},
@@ -567,3 +541,50 @@ def test_worker_member_reads_farm_and_role(app):
     assert app.evaluate("()=>document.body.dataset.role") == 'worker'
     go(app, 'settings'); app.wait_for_timeout(400)
     assert '1 سجل' in _nrec(app)
+
+
+def test_new_account_creates_farm():
+    """حساب جديد ما له حظيرة: تطلع «أنشئ حظيرتك»، وبعد الإنشاء يصير مالكها والعشش فاضية"""
+    from playwright.sync_api import sync_playwright
+    from harness import page
+    errs = []
+    with sync_playwright() as p:
+        pg = page(p, errs, farm=False)
+        pg.wait_for_timeout(400)
+        assert pg.evaluate("()=>document.querySelector('#login').className") == 'login farm on'
+        assert pg.is_visible('#farmForm') and not pg.is_visible('#loginForm')
+        assert 'a@b.c' in pg.text_content('#fMail')
+        pg.click('#fBtn'); pg.wait_for_timeout(200)
+        assert 'اكتب اسم' in pg.text_content('#fErr')
+        pg.fill('#fName', 'حظيرة سعد'); pg.click('#fBtn'); pg.wait_for_timeout(800)
+        st = pg.evaluate("()=>window.__store")
+        m = st['members/a@b.c']
+        assert m['role'] == 'owner'
+        f = m['farm']
+        assert st[f'farms/{f}'] == {'name': 'حظيرة سعد', 'owner': 'a@b.c', 'created': st[f'farms/{f}']['created']}
+        assert st[f'farms/{f}/settings/pens']['list'] == [] and st[f'farms/{f}/settings/pens']['empty']
+        assert not pg.evaluate("()=>document.querySelector('#login').classList.contains('on')")
+        pg.evaluate("()=>{location.hash='#settings'}"); pg.wait_for_timeout(500)
+        assert 'حظيرة سعد' in pg.text_content('.acc')
+        pg.close()
+    assert errs == [], errs
+
+
+def test_login_signup_toggle_and_forgot():
+    """شاشة الدخول: زر قوقل، والتبديل لحساب جديد، ونسيت كلمة المرور يطلب الإيميل"""
+    from playwright.sync_api import sync_playwright
+    from harness import page
+    errs = []
+    with sync_playwright() as p:
+        pg = page(p, errs, user=None)
+        assert pg.is_visible('#gBtn') and pg.is_visible('#loginForm')
+        pg.click('#lForgot'); pg.wait_for_timeout(100)
+        assert 'اكتب إيميلك' in pg.text_content('#lErr')
+        pg.fill('#lEmail', 'x@y.z'); pg.click('#lForgot'); pg.wait_for_timeout(200)
+        assert 'أرسلنا' in pg.text_content('#lErr')
+        pg.click('#lMode'); pg.wait_for_timeout(100)
+        assert pg.text_content('#lBtn') == 'إنشاء حساب' and not pg.is_visible('#lForgot')
+        pg.fill('#lPass', '123'); pg.click('#lBtn'); pg.wait_for_timeout(100)
+        assert '٦ خانات' in pg.text_content('#lErr')
+        pg.close()
+    assert errs == [], errs

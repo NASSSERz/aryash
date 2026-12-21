@@ -56,9 +56,19 @@
 
 <div class="login" id="login"><form id="loginForm" novalidate>
 <img src="logo.png" alt="شعار أرياش"><h1>أرياش</h1>
+<button type="button" class="gbtn" id="gBtn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>الدخول بحساب قوقل</button>
+<div class="lor"><span>أو بالإيميل</span></div>
 <div class="f"><label for="lEmail">البريد الإلكتروني</label><input id="lEmail" type="email" autocomplete="username" dir="ltr"></div>
 <div class="f"><label for="lPass">كلمة المرور</label><input id="lPass" type="password" autocomplete="current-password" dir="ltr"></div>
 <div class="err" id="lErr"></div><button class="btn" type="submit" id="lBtn">دخول</button>
+<div class="lalt"><button type="button" class="link" id="lMode">ما عندك حساب؟ سجّل</button><button type="button" class="link" id="lForgot">نسيت كلمة المرور</button></div>
+</form>
+<form id="farmForm" novalidate>
+<img src="logo.png" alt=""><h1>أنشئ حظيرتك</h1><p class="tag">اكتب اسم حظيرتك وتبدأ على طول</p>
+<div class="f"><label for="fName">اسم الحظيرة</label><input id="fName" maxlength="40" autocomplete="organization"></div>
+<div class="err" id="fErr"></div><button class="btn" type="submit" id="fBtn">إنشاء الحظيرة</button>
+<p class="fnote">إذا أنت عامل عند أحد، خلّه يضيف إيميلك <b id="fMail" dir="ltr"></b> من الإعدادات &gt; العمال، ويفتح لك التطبيق على طول.</p>
+<div class="lalt"><button type="button" class="link" id="fOut">خروج</button></div>
 </form></div>
 
 <style id="pageSize"></style>

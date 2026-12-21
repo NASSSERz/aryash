@@ -42,7 +42,7 @@ const T={
  pair:{n:'إضافة أزواج',f:[['count','العدد','number'],['unit','أزواج أو طيور','select',['أزواج','طيور']],['src','المصدر','select',['شراء','من إنتاجي']],['amount','المبلغ الإجمالي (ر.س)','number'],['male','حلقة الذكر','text'],['female','حلقة الأنثى','text']]},
  add:{n:'شراء طيور',f:[['count','عدد الطيور','number'],['amount','سعر الشراء (ر.س)','number']]}
 };
-let ROLE='owner',TEAM=[],FARM=null;const FARM_RE=/^[A-Za-z0-9_-]{4,40}$/;const FP=()=>FARM?'farms/'+FARM+'/':'';const OWN_T=['add','sale','expense'];const ISW=()=>ROLE==='worker';
+let ROLE='owner',TEAM=[],FARM=null,FNAME='';const FARM_RE=/^[A-Za-z0-9_-]{4,40}$/;const FP=()=>FARM?'farms/'+FARM+'/':'';const OWN_T=['add','sale','expense'];const ISW=()=>ROLE==='worker';
 const SKINS=[['ariash','أرياش','#00924a','#f6c445','#f3f5f1'],['night','ليلي','#0f1a14','#f2b51c','#2fbf72'],['sand','رملي','#8a5a1f','#00824a','#f6f0e4'],['sky','أزرق','#173f6e','#d08a00','#eef3f8'],['slate','رمادي داكن','#181d24','#4fb3a0','#e7b54a']];
 const $=s=>document.querySelector(s);
 const lastPen=()=>{try{return localStorage.getItem('ar.lastPen')||''}catch(_){return ''}};
@@ -266,7 +266,7 @@ function vPens(){
   const GH=penView==='list'&&GR.length>1&&!penGrp&&penSort==='code'&&(ix===0||penGroup(AP[ix-1].p)!==penGroup(i.p))?`<div class="gh">عشش <span dir="ltr">${penGroup(i.p)}</span></div>`:'';
   const R=`${op?'<div class="popen">':''}<button class="ptile ${k?'pen-x':'pen-go'}${op?' open':''}" data-p="${i.p}" style="--stc:${st.n?st.c:'transparent'}"><span class="h"><b dir="ltr">${i.p}</b>${k?`<small class="k" aria-label="${fmt(k)} محكر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></small>`:''}</span>${INFO[i.p]&&INFO[i.p].breed?`<span class="brd">${esc(INFO[i.p].breed)}</span>`:''}<span class="v num">${fmt(i.pairs)}<small>زوج</small></span><span class="s sl"><em style="${st.n?'color:'+st.c:''}">${st.n==='جاهز للسحب'?fmt(i.ready)+' جاهز':st.n==='فروخ'?fmt(i.chicks)+' فرخ':st.n==='بيض'?fmt(i.eggN)+' بيض':st.n==='بيض متأخر'?'متأخر':st.n?esc(st.n):''}</em>${(()=>{const x=[];if(i.chicks&&st.n!=='فروخ'&&st.n!=='جاهز للسحب')x.push(`<em style="color:var(--chk)">${fmt(i.chicks)} فرخ</em>`);if(i.eggN&&st.n!=='بيض')x.push(`<em style="color:var(--vio)">${fmt(i.eggN)} بيض</em>`);return x.join('')})()}</span>${(()=>{const q=PR[i.p];if(!q)return '';const c=q.pct>=50?'var(--chk)':q.pct>=20?'var(--warn)':'var(--mute)';return `<span class="prd" style="--pc:${c}" title="إنتاج ${q.pct}٪"><span class="pb"><i style="width:${q.pct>0?Math.max(4,q.pct):0}%"></i></span></span>`})()}</button>${op?`<div class="pkids"><div class="pkt"><span>${fmt(k)} محكر${PR[i.p]&&PR[i.p].empty?' · '+fmt(PR[i.p].empty)+' فاضي':''}</span><button class="gpill pen-go" data-p="${i.p}">فتح العشة<svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>${(()=>{const KF=[['ready','جاهز'],['late','متأخر'],['chicks','فروخ'],['eggs','بيض'],['pair','زوج'],['empty','فاضي']],cnt={};i.kidInfo.forEach(x=>{const k=kidKind(x);cnt[k]=(cnt[k]||0)+1});const ks=KF.filter(([k])=>cnt[k]);return ks.length>1?`<div class="kf">${ks.map(([k,n])=>`<button data-kf="${k}" class="${kidF===k?'on':''}" style="--sc:${KC[k]}"><i></i>${fmt(cnt[k])} ${n}</button>`).join('')}</div>`:''})()}<div class="cgrid">${i.kids.map((c,n)=>kidF&&kidKind(i.kidInfo[n])!==kidF?'':cageCell(c,(c.slice(i.p.length+1)))).join('')}</div></div>`:''}${op?'</div>':''}`;return GH+(penView==='list'?R.replace(/<button class="ptile[\s\S]*?<\/button>/,()=>prow(i,st,k,op)):R)}))}</div>`:''}
  ${groupsOf(AC.map(i=>i.p)).map(g=>{const its=AC.filter(i=>penGroup(i.p)===g.k).sort((a,b)=>penCmp(a.p,b.p));return `<div class="sh" style="margin-top:16px"><h3>محاكر ${g.k} <span class="chip">${fmt(its.length)}</span></h3></div><div class="cgrid">${its.map(i=>{const st=cageStatus(i);return `${cageCell(i.p,(i.p))}`}).join('')}</div>`}).join('')}
- ${!A.length?'<div class="card empty">ما فيه نتائج</div>':''}
+ ${!A.length?`<div class="card empty">${PENS.length?'ما فيه نتائج':'ما عندك عشش للحين<br><small>اضغط + فوق وأضف أول عشة</small>'}</div>`:''}
  ${A.length&&!penOpen?`<div class="legend plg"><span><i style="background:var(--mute)"></i>فاضي / متوقف</span><span><i style="background:var(--vio)"></i>بيض</span><span><i style="background:var(--chk)"></i>فروخ</span><span><i style="background:var(--warn)"></i>جاهز</span><span><i style="background:var(--bad)"></i>متأخر</span></div>`:''}`;
  $('#penSort').value=penSort;
 }
@@ -389,21 +389,6 @@ async function addWorker(e){e.preventDefault();if(ISW())return;const em=($('#wEm
  $('#wBtn').disabled=false}
 /* ===== 3.40: ترتيب الإنتاج، ملصقات QR، المخزون، جدول التطعيم ===== */
 async function saveCfg(o){Object.assign(cfg,o);if(db){try{await db.doc(FP()+'settings/main').set(o,{merge:true})}catch(err){toast(why(err));return false}}render();return true}
-// نقل البيانات من المكان القديم (records/ و settings/) لحظيرة مستقلة farms/{id}/. القديم يبقى نسخة احتياطية
-async function migrateFarm(){if(!db||FARM||ISW())return;
- if(!confirm('ننقل بياناتك لحظيرة مستقلة؟ تاخذ ثواني، والبيانات القديمة تبقى نسخة احتياطية. لازم تكون نشرت قواعد Firebase الجديدة قبلها'))return;
- const em=(userEmail||'').toLowerCase(),f='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),bt=$('[data-migrate]');if(bt)bt.disabled=true;toast('جاري النقل…');
- try{const [rs,ss]=await Promise.all([db.collection('records').get(),db.collection('settings').get()]);
-  const all=[...rs.docs.map(d=>['records/'+d.id,d.data()]),...ss.docs.map(d=>['settings/'+d.id,d.data()])];
-  await db.doc('farms/'+f).set({name:'أرياش',owner:em,created:Date.now()});
-  for(let j=0;j<all.length;j+=400){const b=db.batch();all.slice(j,j+400).forEach(([p,d])=>b.set(db.doc('farms/'+f+'/'+p),d));await b.commit()}
-  const chk=await db.collection('farms/'+f+'/records').get();if(chk.docs.length!==rs.docs.length)throw new Error('count');
-  const tm=ss.docs.find(d=>d.id==='team'),ws=(tm&&Array.isArray(tm.data().workers)?tm.data().workers:[]).filter(x=>typeof x==='string').map(x=>x.toLowerCase()).filter(x=>x!==em);
-  const b=db.batch();ws.forEach(w=>b.set(db.doc('members/'+w),{farm:f,role:'worker'}));b.set(db.doc('members/'+em),{farm:f,role:'owner'});await b.commit();
-  // العمال بالنسخ القديمة ما يكتبون بالمكان القديم بعد النقل
-  await db.doc('settings/team').set({workers:[]},{merge:true}).catch(()=>{});
-  toast('تم النقل ✓')}
- catch(e){if(bt)bt.disabled=false;toast(e&&e.code==='permission-denied'?'انشر قواعد Firebase الجديدة أول':'تعذّر النقل، حاول مرة ثانية')}}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 /* المخزون: الموجود ناقص الصرف اليومي من آخر تحديث */
 function stockLeft(s){const d=Math.max(0,-daysTo(s.at||today())),left=Math.max(0,Math.round(((+s.qty||0)-(+s.daily||0)*d)*10)/10);return {left,days:+s.daily>0?Math.floor(left/+s.daily):null}}
@@ -491,8 +476,7 @@ function vSettings(){
  <div class="sec"><h2>البيانات والحساب</h2><div class="card rows">
  <button class="row srow" id="csv2">${sico('out')}<div class="grow"><div class="t">نسخ البيانات لإكسل</div><div class="s">كل السجلات بصيغة CSV</div></div>${chev}</button>
  ${ISW()||recs.length||!DEF_PENS.every(p=>PENS.includes(p))?'':'<div class="row">'+sico('seed')+'<div class="grow"><div class="t">الأعداد الأولية</div><div class="s">إضافة أزواج العشش A1–A20 (664 زوج)</div></div><button class="link" id="seed">إضافة</button></div>'}
- ${ISW()||!db||FARM||!recs.length?'':`<button class="row srow" data-migrate>${sico('db')}<div class="grow"><div class="t">نقل البيانات للنظام الجديد</div><div class="s">خطوة وحدة قبل فتح التسجيل للناس، والقديم يبقى نسخة احتياطية</div></div>${chev}</button>`}
- <div class="row acc"><span class="avatar">${esc((userEmail||'?')[0].toUpperCase())}</span><div class="grow"><div class="t" dir="ltr">${esc(userEmail)}</div><div class="s">${ISW()?'عامل':'المالك'}</div></div><button class="link" id="logout">خروج</button></div></div></div>
+ <div class="row acc"><span class="avatar">${esc((userEmail||'?')[0].toUpperCase())}</span><div class="grow"><div class="t" dir="ltr">${esc(userEmail)}</div><div class="s">${ISW()?'عامل':'المالك'}${FNAME?' · '+esc(FNAME):''}</div></div><button class="link" id="logout">خروج</button></div></div></div>
  <p class="vfoot">أرياش · نسخة <span dir="ltr">${APP_VER}</span> · ${fmt(recs.length)} سجل</p>`;
 }
 function docSheet(f){const t=f==='daily'?'ورقة المتابعة الأسبوعية':'ورقة السحب';
@@ -1235,7 +1219,6 @@ document.addEventListener('click',e=>{
  if(t.closest('[data-stadd]')){const id=$('#stForm').dataset.id,s0=(cfg.stock||[]).find(x=>x.id===id),a=toNum(digits($('#stAdd').value));if(!s0)return;if(!(a>0)){$('#stErr').textContent='اكتب الكمية';return}const L=stockLeft(s0);saveCfg({stock:cfg.stock.map(x=>x.id===id?{...x,qty:Math.round((L.left+a)*10)/10,at:today()}:x)}).then(ok=>{if(ok){stockSheet(id);toast('زاد المخزون')}});return}
  if(t.closest('[data-stdel]')){const id=$('#stForm').dataset.id;if(!confirm('حذف الصنف؟'))return;saveCfg({stock:cfg.stock.filter(x=>x.id!==id)}).then(ok=>ok&&closeSheet());return}
  if(t.closest('[data-vxdel]')){const id=$('#vxForm').dataset.id;if(!confirm('حذف التطعيم الدوري؟ (السجلات تبقى)'))return;saveCfg({vax:cfg.vax.filter(x=>x.id!==id)}).then(ok=>ok&&closeSheet());return}
- if(t.closest('[data-migrate]')){migrateFarm();return}
  if(t.closest('[data-rank]')){rankSheet();return}
  {const rd=t.closest('[data-rankd]');if(rd){rankDays=+rd.dataset.rankd;rankSheet();return}}
  if(t.closest('[data-qr]')){qrSheet();return}
@@ -1292,33 +1275,54 @@ else{
  firebase.initializeApp(FIREBASE_CONFIG);
  const fs=firebase.firestore();
  fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
- $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#lErr').textContent='';$('#lBtn').disabled=true;
-  try{await firebase.auth().signInWithEmailAndPassword($('#lEmail').value.trim(),$('#lPass').value)}
-  catch(err){$('#lErr').textContent=/wrong-password|invalid-credential|user-not-found|invalid-email/.test(err.code||'')?'البريد أو كلمة المرور غير صحيحة':'تعذّر الدخول، تأكد من الاتصال'}
+ let lSign=false;const lErr=(m,ok)=>{const e=$('#lErr');e.textContent=m||'';e.classList.toggle('ok',!!ok)};
+ const lAuthErr=c=>/wrong-password|invalid-credential|user-not-found/.test(c)?'البريد أو كلمة المرور غير صحيحة':/invalid-email|missing-email/.test(c)?'الإيميل غير صحيح':/email-already-in-use/.test(c)?'الإيميل مسجّل من قبل، ادخل بكلمة مرورك':/weak-password/.test(c)?'كلمة المرور ٦ خانات أو أكثر':/too-many-requests/.test(c)?'محاولات كثيرة، جرّب بعد شوي':/unauthorized-domain|operation-not-allowed/.test(c)?'الطريقة هذي مو مفعّلة بعد':'تعذّر الدخول، تأكد من الاتصال';
+ $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();lErr('');const em=$('#lEmail').value.trim(),pw=$('#lPass').value;
+  if(lSign&&pw.length<6)return lErr('كلمة المرور ٦ خانات أو أكثر');$('#lBtn').disabled=true;
+  try{const A=firebase.auth();await(lSign?A.createUserWithEmailAndPassword(em,pw):A.signInWithEmailAndPassword(em,pw))}
+  catch(err){lErr(lAuthErr(err.code||''))}
   $('#lBtn').disabled=false});
+ $('#lMode').addEventListener('click',()=>{lSign=!lSign;lErr('');$('#lBtn').textContent=lSign?'إنشاء حساب':'دخول';$('#lMode').textContent=lSign?'عندك حساب؟ ادخل':'ما عندك حساب؟ سجّل';$('#lPass').autocomplete=lSign?'new-password':'current-password';$('#lForgot').hidden=lSign});
+ $('#lForgot').addEventListener('click',async()=>{const em=$('#lEmail').value.trim();if(!em)return lErr('اكتب إيميلك فوق أول');
+  try{await firebase.auth().sendPasswordResetEmail(em);lErr('أرسلنا لك رابط تغيير كلمة المرور على الإيميل',true)}catch(err){lErr(lAuthErr(err.code||''))}});
+ $('#gBtn').addEventListener('click',async()=>{const GP=firebase.auth.GoogleAuthProvider;if(!GP)return lErr('تعذّر الدخول، تأكد من الاتصال');lErr('');
+  const pr=new GP();pr.setCustomParameters({prompt:'select_account'});$('#gBtn').disabled=true;
+  try{await firebase.auth().signInWithPopup(pr)}
+  catch(err){const c=err.code||'';if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c)){try{await firebase.auth().signInWithRedirect(pr)}catch(x){lErr(lAuthErr(x.code||''))}}else if(!/popup-closed|cancelled-popup/.test(c))lErr(lAuthErr(c))}
+  $('#gBtn').disabled=false});
+ // إنشاء حظيرة جديدة: المستند والعضوية دفعة وحدة، وبعدها قائمة عشش فاضية
+ $('#farmForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('#fName').value.trim().slice(0,40),er=$('#fErr');er.textContent='';if(!n){er.textContent='اكتب اسم الحظيرة';return}
+  const em=userEmail.toLowerCase(),f='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);$('#fBtn').disabled=true;
+  try{const b=fs.batch();b.set(fs.doc('farms/'+f),{name:n,owner:em,created:Date.now()});b.set(fs.doc('members/'+em),{farm:f,role:'owner'});await b.commit();
+   await fs.doc('farms/'+f+'/settings/pens').set({list:[],empty:true},{merge:true});$('#fName').value=''}
+  catch(x){er.textContent=why(x)}$('#fBtn').disabled=false});
+ $('#fOut').addEventListener('click',()=>firebase.auth().signOut());
+ const farmNew=on=>{const L=$('#login');L.classList.toggle('farm',on);L.classList.toggle('on',on);if(on){$('#fMail').textContent=userEmail;clearTimeout(timer);stMsg('')}};
  let munsub=null;
  firebase.auth().onAuthStateChanged(u=>{
   unsub.forEach(f=>f());unsub=[];if(munsub){munsub();munsub=null}
-  if(!u&&!OPEN_MODE){db=null;FARM=null;recs=[];$('#login').classList.add('on');clearTimeout(timer);stMsg('');render();return}
+  if(!u&&!OPEN_MODE){db=null;FARM=null;recs=[];$('#login').classList.remove('farm');$('#login').classList.add('on');clearTimeout(timer);stMsg('');render();return}
   $('#login').classList.remove('on');userEmail=(u&&u.email)||'';db=fs;ROLE=store.get('ar.role.'+userEmail)==='worker'?'worker':'owner';TEAM=[];document.body.dataset.role=ROLE;stLoad();
   const em=userEmail.toLowerCase(),fk='ar.farm.'+em;let first=true;
   const start=f=>{unsub.forEach(x=>x());unsub=[];if(f!==FARM){recs=[];recsLoaded=false}FARM=f;subData()};
   if(!em){start(null);return}
-  // الحظيرة من members/{email}، وإذا ما فيه يكمل على المكان القديم
-  munsub=fs.doc('members/'+em).onSnapshot({includeMetadataChanges:true},s=>{const d=s.exists?s.data():null;let f=d&&typeof d.farm==='string'&&FARM_RE.test(d.farm)?d.farm:null;
-   if(!f&&!d&&s.metadata&&s.metadata.fromCache)f=store.get(fk)||null;
-   if(d&&f){store.set(fk,f);const r=d.role==='worker'?'worker':'owner';if(r!==ROLE){ROLE=r;store.set('ar.role.'+userEmail,r);document.body.dataset.role=r;if(r==='worker'&&view==='money')tab('home')}}else if(!(s.metadata&&s.metadata.fromCache))store.set(fk,'');
+  // الحظيرة من members/{email}: إذا ما له حظيرة تطلع «أنشئ حظيرتك»
+  munsub=fs.doc('members/'+em).onSnapshot({includeMetadataChanges:true},s=>{const cache=!!(s.metadata&&s.metadata.fromCache),d=s.exists?s.data():null;let f=d&&typeof d.farm==='string'&&FARM_RE.test(d.farm)?d.farm:null;
+   if(!f&&cache){f=store.get(fk)||null;if(!f)return}
+   if(!f){store.set(fk,'');unsub.forEach(x=>x());unsub=[];FARM=null;recs=[];first=true;farmNew(true);return}
+   farmNew(false);store.set(fk,f);if(d){const r=d.role==='worker'?'worker':'owner';if(r!==ROLE){ROLE=r;store.set('ar.role.'+userEmail,r);document.body.dataset.role=r;if(r==='worker'&&view==='money')tab('home')}}
    if(first||f!==FARM){first=false;start(f);liveRender()}},
-   ()=>{if(first){first=false;start(store.get(fk)||null)}});
+   ()=>{const f=store.get(fk);if(first&&f){first=false;start(f)}else if(!f){clearTimeout(timer);stMsg('تعذّر التحميل، تأكد من الاتصال')}});
  });
  function subData(){
-  unsub.push(fs.doc(FP()+'settings/pens').onSnapshot(s=>{const l=s.exists&&Array.isArray(s.data().list)?s.data().list.filter(p=>typeof p==='string'&&PEN_RE.test(p)):null;pensDoc=!!(l&&l.length);const kd={};const rk=s.exists&&s.data().kinds;if(rk&&typeof rk==='object')for(const k in rk)if(/^[A-Z]{1,3}$/.test(k)&&rk[k]==='cage')kd[k]='cage';const inf={},ri=s.exists&&s.data().info;if(ri&&typeof ri==='object')for(const k in ri){const v=ri[k];if(PEN_RE.test(k)&&v&&typeof v==='object'){const b=String(v.breed||'').slice(0,40),d=String(v.desc||'').slice(0,200);if(b||d)inf[k]={breed:b,desc:d}}}const ich=JSON.stringify(inf)!==JSON.stringify(INFO);INFO=inf;const kch=JSON.stringify(kd)!==JSON.stringify(KINDS)||ich;KINDS=kd;const nl=(l&&l.length?l:DEF_PENS).slice().sort(penCmp);if(nl.join()!==PENS.join()||kch){PENS=nl;liveRender()}},()=>{}));
+  FNAME='';if(FARM)unsub.push(fs.doc('farms/'+FARM).onSnapshot(s=>{const n=s.exists?String(s.data().name||'').slice(0,40):'';if(n!==FNAME){FNAME=n;if(view==='settings')liveRender()}},()=>{}));
+  unsub.push(fs.doc(FP()+'settings/pens').onSnapshot(s=>{const l=s.exists&&Array.isArray(s.data().list)?s.data().list.filter(p=>typeof p==='string'&&PEN_RE.test(p)):null;pensDoc=!!(l&&l.length);const kd={};const rk=s.exists&&s.data().kinds;if(rk&&typeof rk==='object')for(const k in rk)if(/^[A-Z]{1,3}$/.test(k)&&rk[k]==='cage')kd[k]='cage';const inf={},ri=s.exists&&s.data().info;if(ri&&typeof ri==='object')for(const k in ri){const v=ri[k];if(PEN_RE.test(k)&&v&&typeof v==='object'){const b=String(v.breed||'').slice(0,40),d=String(v.desc||'').slice(0,200);if(b||d)inf[k]={breed:b,desc:d}}}const ich=JSON.stringify(inf)!==JSON.stringify(INFO);INFO=inf;const kch=JSON.stringify(kd)!==JSON.stringify(KINDS)||ich;KINDS=kd;const nl=(l&&l.length?l:s.exists&&s.data().empty?[]:DEF_PENS).slice().sort(penCmp);if(nl.join()!==PENS.join()||kch){PENS=nl;liveRender()}},()=>{}));
   unsub.push(fs.doc(FP()+'settings/team').onSnapshot(s=>{const w=s.exists&&Array.isArray(s.data().workers)?s.data().workers.filter(x=>typeof x==='string').map(x=>x.toLowerCase()):[];
    const r=FARM?ROLE:w.includes((userEmail||'').toLowerCase())?'worker':'owner';store.set('ar.role.'+userEmail,r);const ch=r!==ROLE||w.join()!==TEAM.join();TEAM=w;ROLE=r;document.body.dataset.role=r;
    if(ch){if(r==='worker'&&view==='money'){tab('home');return}liveRender()}},()=>{if(FARM)return;ROLE='owner';document.body.dataset.role='owner';liveRender()}));
   unsub.push(fs.doc(FP()+'settings/main').onSnapshot(s=>{if(s.exists){const d=s.data(),h=+d.hatchDays,a=+d.pullAge;let ch=false;if(h>=10&&h<=30&&h!==cfg.hatchDays){cfg.hatchDays=h;ch=true}if(a>=14&&a<=45&&a!==cfg.pullAge){cfg.pullAge=a;ch=true}if(d.sheetCols&&typeof d.sheetCols==='object'&&JSON.stringify(d.sheetCols)!==JSON.stringify(cfg.sheetCols)){cfg.sheetCols=d.sheetCols;ch=true}if(Array.isArray(d.pullDays)){const pd=d.pullDays.filter(x=>x>=0&&x<=6).sort();if(pd.join()!==cfg.pullDays.join()){cfg.pullDays=pd;ch=true}}if(Array.isArray(d.recurring)&&JSON.stringify(d.recurring)!==JSON.stringify(cfg.recurring)){cfg.recurring=d.recurring.filter(r=>r&&r.id&&+r.amount>0&&r.day>=1&&r.day<=28);ch=true}for(const k of ['stock','vax'])if(Array.isArray(d[k])&&JSON.stringify(d[k])!==JSON.stringify(cfg[k])){cfg[k]=d[k].filter(x=>x&&x.id&&x.name);ch=true}if(ch)liveRender();applyRecurring()}},()=>{}));
   unsub.push(fs.collection(FP()+'records').onSnapshot({includeMetadataChanges:true},snap=>{clearTimeout(timer);if(!snap.metadata.fromCache)recsLoaded=true;if(recs.length&&!snap.docChanges().length)return;recs=snap.docs.map(d=>({id:d.id,...d.data()}));
-   stMsg(recs.length||snap.metadata.fromCache?'':'ما فيه بيانات بعد — من الإعدادات اضغط «الأعداد الأولية» لإضافة أزواج العشش');liveRender()},
+   stMsg(recs.length||snap.metadata.fromCache?'':(PENS.length?'ما فيه بيانات بعد — من الإعدادات اضغط «الأعداد الأولية» لإضافة أزواج العشش':''));liveRender()},
    err=>{clearTimeout(timer);stMsg(err.code==='permission-denied'?'حسابك ما له صلاحية — كلّم صاحب المشروع':'تعذّر تحميل البيانات')}));
  }
 }
