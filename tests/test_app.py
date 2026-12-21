@@ -211,3 +211,11 @@ def test_pen_row_badges_do_not_overlap(app):
     bad = app.locator('.prow[data-p=TES1]').evaluate("""e=>{const v=e.querySelector('.rv'),p=e.querySelector('.rp'),row=e.getBoundingClientRect();
       return v.scrollWidth>v.clientWidth+1||p.scrollWidth>p.clientWidth+1||[...p.querySelectorAll('em')].some(b0=>{const b=b0.getBoundingClientRect();return b.left<row.left-1||b.right>row.right+1})}""")
     assert not bad
+
+
+def test_nav_indicator_follows_tab(app):
+    """علامة التبويب المختار في الشريط السفلي تنزلق وتوقف على الزر الصح"""
+    app.click('.nav a[data-v=log]'); app.wait_for_timeout(700)
+    d = app.evaluate("""()=>{const i=document.querySelector('.nav-ind').getBoundingClientRect(),a=document.querySelector('.nav a.on').getBoundingClientRect();
+      return Math.abs(i.left-a.left)+Math.abs(i.width-a.width)+Math.abs(i.top-a.top)}""")
+    assert d < 2
