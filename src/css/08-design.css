@@ -796,3 +796,12 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 #bulk .btap small{line-height:1.5}
 .ptile .sl,.dayb .c,.daybody .rbtn .s,.dsub,.prd .pt,.brd,.colr .ct small,.colpv span,.sbar .sb-t,.prow .rp,.cage span{line-height:1.6}
 .sh h2,.sh h3{line-height:1.5;padding-bottom:2px}
+/* 3.26 شريط التنقل: حبة صغيرة خلف الأيقونة بدل الزر الغامق الكبير */
+@media (max-width:899px){
+ .nav{background:color-mix(in srgb,var(--card) 90%,transparent);box-shadow:0 10px 30px -14px #2c371d44,0 1px 3px #2c371d12;border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+ .nav-ind{border-radius:99px;background:color-mix(in srgb,var(--olive) 20%,transparent);box-shadow:none;transition:transform .45s cubic-bezier(.34,1.35,.55,1),width .3s ease,opacity .2s}
+ .nav a{gap:4px;padding:7px 0 6px}
+ .nav a.on{color:var(--olive)}
+ .nav a.on svg{stroke-width:2.2}
+ .nav a span{transition:color .25s}
+}

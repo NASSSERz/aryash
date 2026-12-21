@@ -426,7 +426,7 @@ function reveal(root){if(!('IntersectionObserver' in window))return;if(revIO)rev
 /* شريط التنقل: علامة التبويب المختار تنزلق بين الأزرار */
 const navEl=$('#nav'),navI=document.createElement('i');navI.className='nav-ind';navI.setAttribute('aria-hidden','true');navEl.prepend(navI);
 function navInd(still){const a=navEl.querySelector('a.on');if(!a||!a.offsetWidth){navI.style.opacity='0';return}
- if(still)navI.classList.add('still');navI.style.opacity='';navI.style.width=a.offsetWidth+'px';navI.style.height=a.offsetHeight+'px';navI.style.transform=`translate(${a.offsetLeft}px,${a.offsetTop}px)`;
+ if(still)navI.classList.add('still');navI.style.opacity='';const sv=a.querySelector('svg'),sh_=sv?parseFloat(getComputedStyle(sv).height)||22:22,pt=parseFloat(getComputedStyle(a).paddingTop)||0,W=Math.min(58,a.offsetWidth-8),H=32;navI.style.width=W+'px';navI.style.height=H+'px';navI.style.transform=`translate(${a.offsetLeft+(a.offsetWidth-W)/2}px,${a.offsetTop+pt+(sh_-H)/2}px)`;
  if(still){void navI.offsetWidth;navI.classList.remove('still')}}
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>navInd(true));ro.observe(navEl);navEl.querySelectorAll('a').forEach(a=>ro.observe(a))}addEventListener('resize',()=>navInd(true));if(document.fonts)document.fonts.ready.then(()=>navInd(true));
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));

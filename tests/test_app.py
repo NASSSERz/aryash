@@ -216,8 +216,8 @@ def test_pen_row_badges_do_not_overlap(app):
 def test_nav_indicator_follows_tab(app):
     """علامة التبويب المختار في الشريط السفلي تنزلق وتوقف على الزر الصح"""
     app.click('.nav a[data-v=log]'); app.wait_for_timeout(700)
-    d = app.evaluate("""()=>{const i=document.querySelector('.nav-ind').getBoundingClientRect(),a=document.querySelector('.nav a.on').getBoundingClientRect();
-      return Math.abs(i.left-a.left)+Math.abs(i.width-a.width)+Math.abs(i.top-a.top)}""")
+    d = app.evaluate("""()=>{const i=document.querySelector('.nav-ind').getBoundingClientRect(),v=document.querySelector('.nav a.on svg').getBoundingClientRect();
+      return Math.abs((i.left+i.width/2)-(v.left+v.width/2))+Math.abs((i.top+i.height/2)-(v.top+v.height/2))}""")
     assert d < 2
 
 
