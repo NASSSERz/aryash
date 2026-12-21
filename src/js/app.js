@@ -392,10 +392,13 @@ function render(){setTimeout(applyRecurring,0);paintWho();V[view]();if(sheetPen)
 let renderLater=false;
 function liveRender(){const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select')&&a.closest('#v-'+view)){renderLater=true;if(sheetPen)penSheet(sheetPen,true);return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!renderLater)return;const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select')&&a.closest('#v-'+view))return;renderLater=false;render()},0));
-function go(v){closeMenu();if(!V[v]||(v==='money'&&ISW()))v='home';view=v;document.body.dataset.view=v;
+/* كل تبويب يتذكر مكان النزول فيه مثل التطبيقات، ويدخل بحركة خفيفة */
+const tabY={};
+function go(v){closeMenu();if(!V[v]||(v==='money'&&ISW()))v='home';const prev=view;if(prev!==v)tabY[prev]=scrollY;view=v;document.body.dataset.view=v;
  for(const k in V)$('#v-'+k).hidden=k!==v;
  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
- V[v]();window.scrollTo(0,0);document.body.classList.remove('fabhide')}
+ V[v]();window.scrollTo(0,prev!==v?tabY[v]||0:0);document.body.classList.remove('fabhide');
+ if(prev!==v){const el=$('#v-'+v);el.classList.remove('vin');void el.offsetWidth;el.classList.add('vin')}}
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 /* زر الإضافة يختفي مع النزول ويرجع مع الطلوع أو عند آخر الصفحة */
 {let lastY=0;addEventListener('scroll',()=>{const y=scrollY,end=innerHeight+y>=document.documentElement.scrollHeight-4,b=document.body.classList;if(y<60||y<lastY-6||end)b.remove('fabhide');else if(y>lastY+6)b.add('fabhide');lastY=y},{passive:true})}
@@ -426,7 +429,7 @@ let pendBack=null,ignorePop=false;const hasSheetState=()=>!!(history.state&&hist
 function openSheet(html){const was=bg.classList.contains('on');if(!was)lastFocus=document.activeElement;
  if(pendBack){clearTimeout(pendBack);pendBack=null}else if(!was&&!hasSheetState()){try{history.pushState({sheet:1},'')}catch(_){}}
  sh.innerHTML=SBAR+html;sh.scrollTop=0;sh.scrollLeft=0;bg.classList.add('on');lockScroll();if(document.body.classList.contains('paged'))scrollTo(0,0)}
-function hideSheet(){formParent=null;bg.classList.remove('on');sheetPen=null;unlockScroll();lastFocus&&lastFocus.focus&&lastFocus.focus()}
+function hideSheet(){formParent=null;if(bg.classList.contains('on')&&document.body.classList.contains('paged')){const a=$('main');if(a){a.classList.remove('pop');void a.offsetWidth;a.classList.add('pop')}}bg.classList.remove('on');sheetPen=null;unlockScroll();lastFocus&&lastFocus.focus&&lastFocus.focus()}
 function closeSheet(){hideSheet();if(hasSheetState()&&!pendBack)pendBack=setTimeout(()=>{pendBack=null;if(!bg.classList.contains('on')&&hasSheetState()){ignorePop=true;history.back()}},0)}
 addEventListener('popstate',()=>{closeMenu();if(ignorePop){ignorePop=false;return}if(bg.classList.contains('on')&&formParent&&$('#form')){const p=formParent;formParent=null;try{history.pushState({sheet:1},'')}catch(_){}penSheet(p);return}if(bg.classList.contains('on')){if(pendBack){clearTimeout(pendBack);pendBack=null}closeMenu&&closeMenu();hideSheet()}})
 function penSheet(p,keep){sheetPen=p;const i=penInfo(p);
@@ -964,7 +967,7 @@ document.addEventListener('click',e=>{
  const lr=t.closest('[data-lrng]');if(lr){logRange=lr.dataset.lrng;vLog();return}
  const tg=t.closest('[data-tgrp]');if(tg){const b=tg.nextElementSibling,o=b.hidden;b.hidden=!o;tg.setAttribute('aria-expanded',o);tg.classList.toggle('on',o);return}
  const ml=t.closest('[data-golog]');if(ml){logType='money';logPen='';if(location.hash==='#log')go('log');else location.hash='#log';return}
- const na=t.closest('.nav a');if(na&&na.dataset.v==='log'){logType='';logPen='';logQ='';logRange=''}
+ const na=t.closest('.nav a');if(na&&na.dataset.v===view&&!bg.classList.contains('on')){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});return}if(na&&na.dataset.v==='log'){logType='';logPen='';logQ='';logRange=''}
  const md=t.closest('[data-mode]');if(md&&md.closest('.mode')){setMode(md.dataset.mode);return}
  if(t.closest('#csv')||t.closest('#csv2')){csv();return}
  if(t.closest('#bulkPull')||t.closest('#bulkPull2')){bulkSheet();return}

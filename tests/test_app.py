@@ -147,3 +147,22 @@ def test_form_summary_follows_pen(app):
     s.get_by_text('بيض', exact=True).click(); app.wait_for_timeout(200)
     s.locator('#fTop').select_option('A3'); app.wait_for_timeout(200)
     assert 'A3' in app.inner_text('#fSum')
+
+
+def test_tab_keeps_scroll_and_retap_goes_top(app):
+    """مثل التطبيقات: كل تبويب يتذكر مكانه، والضغط على التبويب المفتوح يطلعك فوق"""
+    pens = [f'A{i}' for i in range(1, 21)]
+    docs = {'settings/pens': {'list': pens, 'kinds': {}, 'info': {}}}
+    for i, p in enumerate(pens):
+        docs[f'records/q{i}'] = {'pen': p, 'type': 'pair', 'count': 10 + i, 'date': '2026-11-01', 'note': 'العدد الأولي', 'ts': i}
+    seed(app, docs)
+    app.click('.nav a[data-v=pens]'); app.wait_for_timeout(400)
+    app.evaluate("()=>scrollTo(0,600)"); app.wait_for_timeout(200)
+    y = app.evaluate("()=>scrollY")
+    assert y > 300
+    app.click('.nav a[data-v=log]'); app.wait_for_timeout(400)
+    assert app.evaluate("()=>scrollY") == 0
+    app.click('.nav a[data-v=pens]'); app.wait_for_timeout(400)
+    assert app.evaluate("()=>scrollY") == y
+    app.click('.nav a[data-v=pens]'); app.wait_for_timeout(900)
+    assert app.evaluate("()=>scrollY") == 0

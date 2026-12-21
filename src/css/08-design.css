@@ -560,3 +560,13 @@ body.fabhide .fab{transform:translateY(150px);opacity:0;pointer-events:none}
 .prd .pt{font-size:11px;font-weight:700;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prd .pt b{color:var(--bad)}
 .pgrid.g2 .ptile .k .kt{display:inline}
+
+/* إحساس التطبيق: حركة التبويبات، الرجوع من الصفحة، واللمس */
+@keyframes vin{from{opacity:0;transform:translateY(8px)}}
+@keyframes vpop{from{opacity:.4;transform:translateX(26px)}}
+section.vin{animation:vin .22s cubic-bezier(.2,.8,.2,1)}
+main.pop{animation:vpop .26s cubic-bezier(.2,.8,.2,1)}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text}
+.nav a,.fab,button{touch-action:manipulation}
+.nav a{transition:background .18s,color .18s,transform .12s}.nav a:active{transform:scale(.94)}
