@@ -937,3 +937,9 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 
 /* 3.36.2 — المحاكر بالنموذج بدون صندوق تمرير داخلي: تنساب مع الورقة */
 .kgrid{max-height:none;overflow:visible}
+
+/* 3.36.3 — إخفاء شريط التمرير الجانبي باللمس (الصفحة والأوراق) */
+@media(pointer:coarse){
+ html,body,*{scrollbar-width:none}
+ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0}
+}
