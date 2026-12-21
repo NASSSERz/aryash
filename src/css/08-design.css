@@ -978,3 +978,24 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
  body[data-view] .fab{inset-inline:auto;left:calc(var(--fabx,85%) - 28px);width:56px;height:56px;bottom:calc(max(env(safe-area-inset-bottom),var(--vpad,0px)) + 6px + 62px + 12px - var(--vgap,0px))!important;transform-origin:50% 100%}
  body:not([data-view=home]) .fab,body.fabhide:not([data-view=home]) .fab{transform:translateY(40px) scale(.3)}
 }
+
+/* 3.39 مراجعة التصميم */
+/* شعار رأس الصفحات الداخلية نفس شعار الرأس الرئيسي (شفاف) */
+.sbar .sb-logo::after{background:url(/logo-head.png) center/contain no-repeat;border-radius:0}
+/* أزرار التسجيل بصفحة العشة تنلف بدل ما تنقص على الطرف */
+.qp{flex-wrap:wrap;overflow:visible;margin:0 0 16px;padding:2px 0 4px;scroll-snap-type:none}
+/* الشعار الباهت داخل المربعات والبطاقات زحمة: ينشال، ويبقى بالرأس وبطاقة الترحيب بس */
+.ptile::after,.sum.penb::after,.kpi.hero::after{display:none!important}
+.kpi.hero.loss{background:linear-gradient(160deg,color-mix(in srgb,var(--bad) 70%,#2c371d),color-mix(in srgb,var(--bad) 35%,#1c2016))!important}
+/* «متوقف» رمادي هادي، والأحمر للمتأخر بس */
+.prd .pt b{color:var(--mute);font-weight:700}
+.cage.hot[style*="--mute"] span{color:var(--mute)}
+.legend.plg{flex-wrap:nowrap;justify-content:center;gap:10px;padding:12px 2px 0;font-size:11px;opacity:.85;white-space:nowrap}
+.legend.plg i{width:7px;height:7px}
+/* رأس العشش أخف: بحث وإضافة أيقونات دائرية، والبحث والترتيب يطلعون بس إذا ضغطت البحث */
+.ibtn{width:40px;height:40px;border-radius:50%;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;background:light-dark(#2c371d0f,#ffffff12);box-shadow:inset 0 0 0 .5px light-dark(#2c371d26,#ffffff2e);color:var(--ink);cursor:pointer;transition:transform .2s,background .2s}
+.ibtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.ibtn.on{background:color-mix(in srgb,var(--pri) 22%,transparent);color:var(--pri)}
+.ibtn.add{background:var(--pri);color:var(--pri-ink);box-shadow:none}
+.ibtn:active{transform:scale(.9)}
+.tools[hidden]{display:none!important}
