@@ -73,7 +73,7 @@ function rawInfo(p){
   if(x.type==='add')birds+=c;
   if(x.type==='death'){dead+=c;if(x.who!=='فروخ')birds-=c}
   if(x.type==='sale'&&x.who!=='فروخ')birds-=c; /* السحب ما ينقص الكبار: ينقص من الفروخ المفقسة فقط (تحت) */
-  if(x.type==='vaccine'&&x.next&&(!vac||x.next>vac))vac=x.next}
+  if(x.type==='vaccine'&&x.next&&(!vac||x.next>vac)&&!(cfg.vax||[]).some(v=>v.name===(x.med||'').trim()))vac=x.next}
   /* ترتيب زمني: الفقس يُخصم من أقدم بيض، والسحب يُخصم من أقدم فروخ */
  const ev=r.filter(x=>x.type==='egg'||x.type==='hatch'||x.type==='pull'||((x.type==='death'||x.type==='sale')&&x.who==='فروخ')).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:({egg:0,hatch:1,pull:2,death:2,sale:2}[a.type]-{egg:0,hatch:1,pull:2,death:2,sale:2}[b.type]));
  const eq=[],hq=[],EGG_GRACE=7,SQ_KEEP=30;
@@ -438,7 +438,7 @@ function rankCard(){const R=rankUnits(90);if(R.length<4)return '';const top=R.sl
  <button class="btn ghost" data-rank>عرض الترتيب كامل</button></div></div>`}
 /* ملصقات QR: كل عشة ومحكر لها ملصق، تصوّره بكاميرا الجوال وتنفتح صفحتها */
 const qrUrl=p=>location.origin+location.pathname.replace(/index\.html$/,'')+'#p='+encodeURIComponent(p);
-function qrSvg(t){const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}
+function qrSvg(t){const q=qrcode(0,'M');q.addData(t);q.make();return `<img src="${q.createDataURL(8,0)}" alt="" style="width:100%;height:100%;image-rendering:pixelated">`}
 function qrSheet(){const T0=TOP();openSheet(`<div class="shd"><h2>ملصقات QR</h2>${X}</div><div class="wform">
  <p class="s" style="color:var(--mute);font-size:13.5px;margin:0 2px 12px">اطبعها والصق كل واحد على عشته أو محكره. العامل يصوّره بكاميرا الجوال وتنفتح صفحته على طول ويسجّل.</p>
  <div class="f"><label for="qrScope">أي عشش؟</label><select id="qrScope"><option value="">الكل (${fmt(PENS.length)} ملصق)</option>${T0.map(p=>{const n=1+kidsOf(p).length;return `<option value="${esc(p)}">${esc(p)} (${fmt(n)} ملصق)</option>`}).join('')}</select></div>
@@ -447,6 +447,8 @@ async function makeQR(scope){const list=(scope?[scope,...kidsOf(scope)]:TOP().fl
  for(let i=0;i<list.length;i+=per){const L=list.slice(i,i+per);
   pages.push(`<div style="width:794px;height:1123px;box-sizing:border-box;padding:34px 30px;font-family:Tajawal,sans-serif;background:#fff;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:170px;gap:10px">${L.map(p=>`<div style="border:1.5px dashed #c9bf9f;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><div style="width:104px;height:104px">${qrSvg(qrUrl(p))}</div><div dir="ltr" style="font-size:22px;font-weight:800;color:#2c371d;line-height:1">${esc(p)}</div><div style="font-size:11px;color:#9a957f;font-weight:700">أرياش</div></div>`).join('')}</div>`)}
  await pdfPages(pages,'Aryash-QR'+(scope?'-'+scope:'')+'.pdf','ملصقات QR',arN(list.length,'ملصق','ملصقين','ملصقات','ملصق'))}
+function stockFor(cat){const c=(cat||'').trim();if(!c)return null;const L=cfg.stock||[];return L.find(x=>x.name===c)||L.find(x=>x.name.includes(c)||c.includes(x.name))||null}
+function stkUI(){const b=$('#stkBox');if(!b)return;const it=stockFor(($('#x_cat')||{}).value);b.hidden=!it;if(it)$('#stkL').textContent='كم '+it.unit+' '+it.name+' اشتريت؟ (يزيد المخزون)'}
 let qrOpen='';function qrCheck(){if(!qrOpen||!PENS.includes(qrOpen))return;const p=qrOpen;qrOpen='';setTimeout(()=>penSheet(p),60)}
 function vSettings(){
  const chev='<svg class="chev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>';
@@ -681,8 +683,9 @@ function drawFields(){const f=T[formType].f;let h='',row=[];
  for(const [k,l,t,o] of f){if(k==='count'){row.push(`<div class="f fcnt" data-k="count"><label for="x_count">${l}</label><div class="cq">${[1,2,3,4].map(n=>`<button type="button" data-cq="${n}">${n}</button>`).join('')}<input id="x_cnto" type="text" inputmode="numeric" placeholder="غيره" aria-label="${l}"><input id="x_count" type="hidden"></div></div>`);continue}const inp=t==='select'?`<select id="x_${k}">${o.map(v=>`<option>${v}</option>`).join('')}</select>`:`<input id="x_${k}" type="${t==='number'?'text':t}" ${t==='number'?'inputmode="decimal"':''}>`;row.push(`<div class="f" data-k="${k}"><label for="x_${k}">${l}</label>${inp}</div>`)}
  for(let j=0;j<row.length;j+=2){if(/data-k="count"/.test(row[j])||row[j+1]&&/data-k="count"/.test(row[j+1])){h+=row[j];if(row[j+1])h+=row[j+1];continue}h+=row[j+1]?`<div class="g2">${row[j]}${row[j+1]}</div>`:row[j]}
  if(formType==='pull')h+='<div class="sum" id="pAmt" style="justify-content:center;font-size:15px;margin:-2px 0 12px"></div><p id="pHint" style="color:var(--mute);font-size:13px;margin:-4px 4px 12px">إذا كتبت السعر، السحب ينحسب بيع ويدخل المالية، فلا تسجّل «بيع» منفصل له.</p>';
+ if(formType==='expense'&&!ISW())h+='<div class="f" id="stkBox" hidden><label for="x_stq" id="stkL"></label><input id="x_stq" inputmode="decimal" placeholder="اختياري"></div>';
  if(formType==='pair')h+='<div id="pNewBox" style="display:none"><label class="pnew"><input type="checkbox" id="pNew" checked><span>حطها بمحاكر جديدة <small>(كل زوج بمحكر)</small></span></label><p id="pNewHint" class="pnh"></p></div>';
- $('#fields').innerHTML=h;if(!editRec&&formType==='egg'&&$('#x_count'))$('#x_count').value='2';if(formType==='pull')pullUI();if(formType==='pair')pairUI();cqSync();fSum()}
+ $('#fields').innerHTML=h;if(!editRec&&formType==='egg'&&$('#x_count'))$('#x_count').value='2';if(formType==='pull')pullUI();if(formType==='pair')pairUI();if(formType==='expense')stkUI();cqSync();fSum()}
 function pairUI(){if(formType!=='pair')return;const g=k=>$('#fields [data-k='+k+']'),v=k=>{const e=$('#x_'+k);return e?e.value:''};
  const birds=v('unit')==='طيور',buy=v('src')==='شراء'&&!ISW(),n=toNum(v('count'))||0;
  const show=(k,on)=>{const e=g(k);if(e)e.style.display=on?'':'none'};
@@ -700,7 +703,7 @@ async function save(e){e.preventDefault();
   if(t==='number'){const n=toNum(v);if(!isFinite(n)||n<0){$('#err').textContent='رقم غير صحيح';return}r[k]=n}else r[k]=v}
  if(['egg','hatch','add','pair','death','sale','pull'].includes(formType)&&!r.count&&!(formType==='hatch'&&r.bad>0)){$('#err').textContent='اكتب العدد';return}
  if((formType==='sale'||formType==='expense')&&!r.amount){$('#err').textContent='اكتب المبلغ';return}
- if(formType==='vaccine'&&!r.next&&r.med){const v=(cfg.vax||[]).find(x=>x.name===r.med.trim());if(v)r.next=addDays(r.date,+v.every)}
+ if(formType==='expense'&&!editRec&&!ISW()){const it=stockFor(r.cat),q=it?toNum(digits(($('#x_stq')||{}).value||'')):0;if(it&&q>0){const L=stockLeft(it);saveCfg({stock:cfg.stock.map(x=>x.id===it.id?{...x,qty:Math.round((L.left+q)*10)/10,at:today()}:x)})}}
  if(formType==='pull'){if(r.dest!=='بيع'||!r.price)delete r.price;else r.amount=Math.round(r.count*r.price*100)/100}
  if(formType==='pair'){if(ISW()){delete r.src;delete r.amount}if(r.src!=='شراء')delete r.amount;if(r.unit==='طيور'){r.type='add';delete r.male;delete r.female}else if(r.count>1){delete r.male;delete r.female}delete r.unit;
   const par=$('#fTop')?$('#fTop').value:'',ks=kidsOf(par);
@@ -1239,7 +1242,7 @@ document.addEventListener('click',e=>{
  if(t.closest('#seed')){seed();return}
 });
 document.addEventListener('submit',e=>{if(e.target.id==='wForm'){addWorker(e);return}if(e.target.id==='penForm'){addPens(e);return}if(e.target.id==='editForm'){editPen(e);return}if(e.target.id==='stForm'){saveStock(e);return}if(e.target.id==='vxForm'){saveVax(e);return}if(e.target.id==='form')save(e);if(e.target.id==='bulk')saveBulk(e)});
-document.addEventListener('change',e=>{if(formType==='pair'&&e.target.closest&&e.target.closest('#form'))setTimeout(pairUI)});
+document.addEventListener('change',e=>{if(e.target.id==='x_cat')stkUI();if(formType==='pair'&&e.target.closest&&e.target.closest('#form'))setTimeout(pairUI)});
 document.addEventListener('input',e=>{if(e.target.id==='x_cnto'){const c=$('#x_count');c.value=e.target.value;c.dispatchEvent(new Event('input',{bubbles:true}));return}if(e.target.id==='x_count'){cqSync();fSum()}if(e.target.id==='fDate')dqSync();if(e.target.id==='logQ'){logQ=e.target.value;clearTimeout(window.__lq);window.__lq=setTimeout(vLog,250);return}if(e.target.id==='x_count'&&formType==='pair')pairUI();if(e.target.id==='x_count'||e.target.id==='x_price'){pullUI()}if(e.target.id==='bPrice'||(e.target.dataset&&e.target.dataset.bp!==undefined)){setTimeout(bulkAmt,0)}if(e.target.id==='bPrice'||e.target.id==='bDate')bSetSum();if(e.target.id==='pNest'){const n=e.target.checked;$('#pNestBox').style.display=n?'grid':'none';$('#pPairsF').style.display=n?'none':'';penPreview();return}if(['pPre','pFrom','pTo','pPairs','pFull','pKids','pKFull'].includes(e.target.id)){penPreview();return}if(e.target.dataset&&e.target.dataset.bp!==undefined){const bs=$('#bSave');if(bs)bs.disabled=![...sh.querySelectorAll('[data-bp]')].some(n=>num(n.value)>0);$('#bTot').textContent=fmt([...sh.querySelectorAll('[data-bp]')].reduce((a,n)=>a+(Number.isFinite(num(n.value))?num(n.value):0),0));return}if(e.target.id==='penQ'){penQ=e.target.value;const pos=e.target.selectionStart;vPens();const n=$('#penQ');n.focus();n.setSelectionRange(pos,pos)}});
 document.addEventListener('change',async e=>{const id=e.target.id;if(id==='fDate')dqSync();if(id==='bDest'||id==='bDate')bSetSum();if(id==='fPen'){bulkHint();return}if(id==='fTop'){kidMulti=[];const v=e.target.value,sel=$('#fPen');sel.value=kidsOf(v).length&&!(BULK_T.includes(formType)&&[...sel.options].some(o=>o.value===v)&&!formType.match(/^(pull|egg|hatch)$/))?bestKid(v):v;syncPick();bulkHint();pullUI();return}if(id==='pNest'){const n=e.target.checked;$('#pNestBox').style.display=n?'grid':'none';$('#pPairsF').style.display=n?'none':'';penPreview();return}if(id==='pFull'||id==='pKFull'){penPreview();return}if(id==='x_dest'){pullUI();return}if(id==='bDest'){bulkAmt();return}
  if(id==='penSort'){penSort=e.target.value;store.set('ar.sort',penSort);vPens()}

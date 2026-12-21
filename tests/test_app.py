@@ -493,3 +493,21 @@ def test_qr_link_opens_pen_page(app):
     go(app, 'p=A2'); app.wait_for_timeout(900)
     assert app.evaluate("()=>document.querySelector('#sheetBg').classList.contains('on')")
     assert 'A2' in app.inner_text('#sheet')
+
+
+def test_feed_expense_adds_to_stock(app):
+    """مصروف علف يزيد مخزون العلف إذا كتبت الكمية"""
+    seed(app, RECS)
+    go(app, 'settings'); app.wait_for_timeout(600)
+    app.click('[data-stock=""]'); app.wait_for_timeout(500)
+    app.fill('#stName', 'علف'); app.fill('#stQty', '3'); app.fill('#stDaily', '0')
+    app.click('#stForm [type=submit]'); app.wait_for_timeout(600)
+    go(app, 'home'); app.wait_for_timeout(400)
+    app.click('#fab'); app.wait_for_timeout(600)
+    app.click('#sheet [data-type=expense]'); app.wait_for_timeout(400)
+    assert app.is_visible('#x_stq')
+    app.fill('#x_amount', '500'); app.fill('#x_stq', '10')
+    app.click('#form [type=submit]'); app.wait_for_timeout(800)
+    go(app, 'settings'); app.wait_for_timeout(500)
+    txt = app.inner_text('#v-settings').replace('\u2066', '').replace('\u2069', '')
+    assert 'باقي 13 كيس' in txt
