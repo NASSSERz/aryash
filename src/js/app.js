@@ -1,5 +1,6 @@
 import { FIREBASE_CONFIG } from './config.js';
 import { APP_V, APP_VER } from './version.js';
+import qrcode from 'qrcode-generator';
 const SEED=[33,33,33,33,30,30,30,30,30,30,30,30,30,32,42,42,42,42,42,20];
 const DEF_PENS=Array.from({length:20},(_,i)=>'A'+(i+1));
 let PENS=DEF_PENS.slice();
@@ -28,7 +29,7 @@ const I={
  expense:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/>'
 };
 const ico=k=>`<svg class="ico" viewBox="0 0 24 24">${I[k]}</svg>`;
-const SI={doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',egg:'<path d="M12 3.5c3.6 0 6 5.4 6 9.4a6 6 0 0 1-12 0c0-4 2.4-9.4 6-9.4z"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',out:'<path d="M12 3.5v11M7.5 10 12 14.5 16.5 10"/><path d="M4.5 15.5v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/>',db:'<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',tag:'<path d="M12 3.5 20.5 8v8L12 20.5 3.5 16V8z"/><path d="M12 12V20M3.8 8.2 12 12l8.2-3.8"/>',seed:'<path d="M12 20.5V11"/><path d="M12 11c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5zM12 14c0-3-2.4-5-5.5-5 0 3 2.4 5 5.5 5z"/>',user:'<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',team:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6M17.5 14.2a6.5 6.5 0 0 1 4 5.8"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'};
+const SI={qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>',box:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',vac:'<path d="m14 4 6 6M17 7l-9 9-3 1 1-3 9-9M11 9l4 4M4 20l2-2"/>',doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',egg:'<path d="M12 3.5c3.6 0 6 5.4 6 9.4a6 6 0 0 1-12 0c0-4 2.4-9.4 6-9.4z"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',out:'<path d="M12 3.5v11M7.5 10 12 14.5 16.5 10"/><path d="M4.5 15.5v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/>',db:'<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',tag:'<path d="M12 3.5 20.5 8v8L12 20.5 3.5 16V8z"/><path d="M12 12V20M3.8 8.2 12 12l8.2-3.8"/>',seed:'<path d="M12 20.5V11"/><path d="M12 11c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5zM12 14c0-3-2.4-5-5.5-5 0 3 2.4 5 5.5 5z"/>',user:'<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',team:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6M17.5 14.2a6.5 6.5 0 0 1 4 5.8"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'};
 const sico=k=>`<span class="sicon"><svg viewBox="0 0 24 24">${SI[k]}</svg></span>`;
 const T={
  egg:{n:'بيض',f:[['count','عدد البيض','number']]},
@@ -61,7 +62,7 @@ const toNum=v=>{const t=digits(v).trim().replace(/٫/g,'.').replace(/[,،٬\s]/g
 const why=e=>e&&e.code==='permission-denied'?'ما انحفظ: حسابك ما له صلاحية لهذا':'تعذّر الحفظ، حاول مرة ثانية';
 const store={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
 
-let penTools=false,pensDoc=false,recsLoaded=false,userEmail='',recs=[],db=null,cfg={hatchDays:18,pullAge:25,pullDays:[1,4],sheetCols:{},recurring:[]},view='home',penSort=store.get('ar.sort')||'code',penMode=store.get('ar.mode')||'list',penQ='',penGrp='',logType='',logPen='',moneyMonth=today().slice(0,7);
+let penTools=false,pensDoc=false,recsLoaded=false,userEmail='',recs=[],db=null,cfg={hatchDays:18,pullAge:25,pullDays:[1,4],sheetCols:{},recurring:[],stock:[],vax:[]},view='home',penSort=store.get('ar.sort')||'code',penMode=store.get('ar.mode')||'list',penQ='',penGrp='',logType='',logPen='',moneyMonth=today().slice(0,7);
 
 let _byPen=null,_byPenSrc=null,_byPenLen=-1;
 function recsOf(p){if(_byPenSrc!==recs||_byPenLen!==recs.length){_byPen=new Map();for(const x of recs){const a=_byPen.get(x.pen);a?a.push(x):_byPen.set(x.pen,[x])}_byPenSrc=recs;_byPenLen=recs.length}return _byPen.get(p)||[]}
@@ -192,6 +193,9 @@ function vHome(){
  const dueEg=up.filter(e=>daysTo(e.due)<=0),byP={};dueEg.forEach(e=>{const k=isKid(e.pen)?parentOf(e.pen):e.pen;const o=byP[k]=byP[k]||{n:0,late:false};o.n+=e.count;o.late=o.late||e.late});
  Object.entries(byP).slice(0,4).forEach(([p,o])=>T_.push(`<button class="task ${o.late?'bad':'egg'} pen-go" data-p="${esc(p)}"><span class="ti">${ico('hatch')}</span><span class="tt"><b>${o.late?'بيض متأخر':'فقس متوقع اليوم'} · <span dir="ltr">${esc(p)}</span></b><small>${fmt(o.n)} بيضة${o.late?' · تأكد منها':''}</small></span><i>›</i></button>`));
  vac.filter(i=>daysTo(i.vac)<=0).slice(0,3).forEach(i=>T_.push(`<button class="task bad pen-go" data-p="${i.p}"><span class="ti">${ico('vaccine')}</span><span class="tt"><b>تطعيم · <span dir="ltr">${i.p}</span></b><small>${daysTo(i.vac)<0?'متأخر '+esc(rel(i.vac)):'اليوم'}</small></span><i>›</i></button>`));
+ if(!ISW())(cfg.stock||[]).forEach(x=>{const L=stockLeft(x);if(L.days!=null&&L.days<=7)T_.push(`<button class="task ${L.days<=2?'bad':'warn'}" data-stock="${esc(x.id)}"><span class="ti">${ico('expense')}</span><span class="tt"><b>${esc(x.name)} ${L.left?'قرب يخلص':'خلص'}</b><small>${L.left?'باقي '+fmt(L.left)+' '+esc(x.unit)+' · '+(L.days?'يكفي '+arN(L.days,'يوم','يومين','أيام','يوم'):'يخلص اليوم'):'زِد المخزون إذا اشتريت'}</small></span><i>›</i></button>`)});
+ const VX=(cfg.vax||[]).map(v=>({v,...vaxDue(v)}));
+ VX.filter(x=>daysTo(x.due)<=0).forEach(x=>T_.push(`<button class="task bad" data-vaxgo="${esc(x.v.name)}"><span class="ti">${ico('vaccine')}</span><span class="tt"><b>تطعيم ${esc(x.v.name)}</b><small>${!x.last?'ما تسجّل قبل · سجّله اليوم':daysTo(x.due)<0?'متأخر '+esc(rel(x.due).replace('قبل ','')):'موعده اليوم'}</small></span><i>›</i></button>`));
  /* توقع السحب */
  const bat=A.flatMap(i=>i.bat||[]),nextN=np?bat.filter(b=>b.rd<=np.date).reduce((a,b)=>a+b.n,0):0,soonB=bat.slice().sort((a,b)=>a.rd<b.rd?-1:1)[0];
  /* إنتاج الأسبوع */
@@ -208,9 +212,10 @@ function vHome(){
   <div style="padding:0 16px">${readyP.length?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">'+readyP.map(i=>`<button class="chip warn pen-go" data-p="${i.p}" style="cursor:pointer;min-height:30px" dir="ltr">${i.p} · ${fmt(i.ready)}</button>`).join('')+'</div>':''}
   <button class="btn ${readyT?'':'ghost'}" id="bulkPull" style="margin-top:12px">إدخال ورقة السحب</button></div></div></div>
  <div class="sec"><div class="sh"><h2>إنتاج الأسبوع</h2><span class="chip">آخر ٧ أيام</span></div><div class="card wkp">${wk('egg','بيض')}${wk('hatch','فقس')}${wk('pull','سحب')}</div></div>
+ ${rankCard()}
  ${lazy.length?`<div class="sec"><div class="sh"><h2>عشش ما باضت</h2><span class="chip bad">من ٣٠ يوم أو أكثر</span></div><div class="card lazy"><p>${fmt(lazy.length)} ${hasCages()?'وحدة':'عشة'} فيها أزواج وما سجّلت فيها بيض من شهر. يمكن تحتاج تغيّر الأزواج أو تتأكد منها.</p><div class="lzc">${Object.entries(lzT).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,n])=>`<button class="chip pen-go" data-p="${esc(k)}" dir="ltr">${esc(k)}${n>1?' · '+fmt(n):''}</button>`).join('')}${Object.keys(lzT).length>10?`<span class="chip">+${fmt(Object.keys(lzT).length-10)}</span>`:''}</div></div></div>`:''}
  <div class="sec"><div class="sh"><h2>القادم</h2><span class="chip">خلال أسبوعين</span></div>
- <div class="card rows">${(()=>{const todo=[...vac.filter(i=>daysTo(i.vac)>0).map(i=>({k:i.vac,html:`<button class="row pen-go" data-p="${i.p}" style="width:100%;border:0;background:none;text-align:start;cursor:pointer"><span class="pill">${i.p}</span><div class="grow"><div class="t">تطعيم</div><div class="s">${esc(fd(i.vac))}</div></div><span class="chip warn">${esc(rel(i.vac))}</span></button>`})),
+ <div class="card rows">${(()=>{const todo=[...VX.filter(x=>x.last&&daysTo(x.due)>0&&daysTo(x.due)<=14).map(x=>({k:x.due,html:`<button class="row" data-vaxgo="${esc(x.v.name)}" style="width:100%;border:0;background:none;text-align:start;cursor:pointer"><span class="pill">${ico('vaccine')}</span><div class="grow"><div class="t">تطعيم ${esc(x.v.name)}</div><div class="s">${esc(fd(x.due))} · للكل</div></div><span class="chip warn">${esc(rel(x.due))}</span></button>`})),...vac.filter(i=>daysTo(i.vac)>0).map(i=>({k:i.vac,html:`<button class="row pen-go" data-p="${i.p}" style="width:100%;border:0;background:none;text-align:start;cursor:pointer"><span class="pill">${i.p}</span><div class="grow"><div class="t">تطعيم</div><div class="s">${esc(fd(i.vac))}</div></div><span class="chip warn">${esc(rel(i.vac))}</span></button>`})),
   ...up.filter(e=>daysTo(e.due)>0).map(e=>({k:e.due,html:`<button class="row pen-go" data-p="${esc(e.pen)}" style="width:100%;border:0;background:none;text-align:start;cursor:pointer"><span class="pill">${esc(e.pen)}</span><div class="grow"><div class="t">فقس · ${fmt(e.count)} بيضة</div><div class="s">${esc(fd(e.due))}</div></div><span class="chip egg">${esc(rel(e.due))}</span></button>`}))].sort((a,b)=>a.k<b.k?-1:1);return todo.length?todo.slice(0,10).map(x=>x.html).join(''):'<div class="empty">ما فيه شي جاي 👌</div>'})()}</div></div>`;
 }
 let penOpen='',kidF='',penView=(()=>{try{return localStorage.getItem('ar.penView')||'g2'}catch(_){return 'g2'}})();
@@ -380,6 +385,69 @@ async function addWorker(e){e.preventDefault();if(ISW())return;const em=($('#wEm
   else{TEAM=[...TEAM,em];vSettings()}
   toast('تمت إضافة '+em);closeSheet()}catch(x){err(why(x))}
  $('#wBtn').disabled=false}
+/* ===== 3.40: ترتيب الإنتاج، ملصقات QR، المخزون، جدول التطعيم ===== */
+async function saveCfg(o){Object.assign(cfg,o);if(db){try{await db.doc('settings/main').set(o,{merge:true})}catch(err){toast(why(err));return false}}render();return true}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+/* المخزون: الموجود ناقص الصرف اليومي من آخر تحديث */
+function stockLeft(s){const d=Math.max(0,-daysTo(s.at||today())),left=Math.max(0,Math.round(((+s.qty||0)-(+s.daily||0)*d)*10)/10);return {left,days:+s.daily>0?Math.floor(left/+s.daily):null}}
+const STU=['كيس','كيلو','كرتون','علبة','حبة','لتر'];
+function stockSheet(id){const s=(cfg.stock||[]).find(x=>x.id===id),L=s?stockLeft(s):null;
+ openSheet(`<div class="shd"><h2>${s?esc(s.name):'صنف جديد'}</h2>${X}</div><form id="stForm" class="wform" novalidate data-id="${s?esc(s.id):''}">
+ ${s?`<div class="stk-now"><b class="num">${fmt(L.left)}</b><span>${esc(s.unit)} باقي${L.days!=null?' · تكفي '+arN(L.days,'يوم','يومين','أيام','يوم'):''}</span></div>
+ <div class="f"><label for="stAdd">اشتريت؟ زِد على المخزون</label><div class="stk-add"><input id="stAdd" inputmode="decimal" placeholder="الكمية"><button type="button" class="btn" data-stadd>إضافة</button></div></div>`:''}
+ <div class="f"><label for="stName">الصنف</label><input id="stName" value="${s?esc(s.name):''}" placeholder="مثل: علف، ذرة، فيتامين"></div>
+ <div class="g2"><div class="f"><label for="stQty">الموجود الحين</label><input id="stQty" inputmode="decimal" value="${s?fmt(L.left).replace(/[\u2066\u2069,]/g,''):''}" placeholder="0"></div>
+ <div class="f"><label for="stUnit">الوحدة</label><select id="stUnit">${STU.map(u=>`<option${s&&s.unit===u?' selected':''}>${u}</option>`).join('')}</select></div></div>
+ <div class="f"><label for="stDaily">كم تصرف باليوم؟</label><input id="stDaily" inputmode="decimal" value="${s?esc(String(s.daily||'')):''}" placeholder="مثل: 0.5"></div>
+ <div class="err" id="stErr"></div>
+ ${s?'<button type="button" class="link" data-stdel style="color:var(--bad);margin:4px 2px 0">حذف الصنف</button>':''}
+ <div class="ffoot"><button class="btn" type="submit">حفظ</button></div></form>`,true)}
+async function saveStock(e){e.preventDefault();const id=e.target.dataset.id,name=$('#stName').value.trim(),qty=toNum(digits($('#stQty').value)),daily=toNum(digits($('#stDaily').value||'0'));
+ if(!name){$('#stErr').textContent='اكتب اسم الصنف';return}if(!(qty>=0)){$('#stErr').textContent='اكتب الموجود';return}if(!(daily>=0)){$('#stErr').textContent='الصرف رقم غير صحيح';return}
+ const o={id:id||uid(),name,unit:$('#stUnit').value,qty,daily,at:today()},L=(cfg.stock||[]).filter(x=>x.id!==o.id);L.push(o);if(await saveCfg({stock:L})){closeSheet();toast('انحفظ المخزون')}}
+/* جدول التطعيم: آخر تطعيم بنفس الاسم + كل كم يوم */
+function vaxDue(v){const last=recs.filter(x=>x.type==='vaccine'&&(x.med||'').trim()===v.name).reduce((m,x)=>x.date>m?x.date:m,'');return {last,due:last?addDays(last,+v.every):today()}}
+function vaxSheet(id){const v=(cfg.vax||[]).find(x=>x.id===id),D=v?vaxDue(v):null;
+ openSheet(`<div class="shd"><h2>${v?esc(v.name):'تطعيم دوري'}</h2>${X}</div><form id="vxForm" class="wform" novalidate data-id="${v?esc(v.id):''}">
+ ${v?`<div class="stk-now"><b>${esc(D.last?fd(D.due):'اليوم')}</b><span>${D.last?'الجاي · آخر مرة '+esc(fd(D.last)):'ما تسجّل قبل'}</span></div>`:''}
+ <div class="f"><label for="vxName">اسم التطعيم أو الدواء</label><input id="vxName" value="${v?esc(v.name):''}" placeholder="مثل: نيوكاسل"></div>
+ <div class="f"><label for="vxEvery">يتكرر كل كم يوم؟</label><input id="vxEvery" inputmode="numeric" value="${v?esc(String(v.every)):'30'}"></div>
+ <p class="s" style="color:var(--mute);font-size:13px;margin:0 2px 10px">إذا سجّلت تطعيم بنفس الاسم، الموعد الجاي ينحسب لحاله ويطلع لك بالرئيسية.</p>
+ <div class="err" id="vxErr"></div>
+ ${v?'<button type="button" class="link" data-vxdel style="color:var(--bad);margin:4px 2px 0">حذف</button>':''}
+ <div class="ffoot"><button class="btn" type="submit">حفظ</button></div></form>`,true)}
+async function saveVax(e){e.preventDefault();const id=e.target.dataset.id,name=$('#vxName').value.trim(),every=Math.round(toNum(digits($('#vxEvery').value)));
+ if(!name){$('#vxErr').textContent='اكتب الاسم';return}if(!(every>=1&&every<=365)){$('#vxErr').textContent='من يوم إلى 365 يوم';return}
+ const o={id:id||uid(),name,every},L=(cfg.vax||[]).filter(x=>x.id!==o.id);L.push(o);if(await saveCfg({vax:L})){closeSheet();toast('انحفظ الجدول')}}
+function vaxForm(name){formSheet(null,'vaccine');setTimeout(()=>{const s=$('#fPen');if(s&&[...s.options].some(o=>o.value==='*')){s.value='*';s.dispatchEvent(new Event('change',{bubbles:true}))}const m=$('#x_med');if(m)m.value=name},50)}
+/* ترتيب الأزواج بالإنتاج */
+let rankDays=90;
+function rankUnits(days){const from=addDays(today(),-days),by={};recs.forEach(x=>{if(x.date<from||!['egg','hatch'].includes(x.type))return;const o=by[x.pen]=by[x.pen]||{e:0,h:0};o[x.type==='egg'?'e':'h']+=+x.count||0});
+ return leaves().map(p=>{const i=rawInfo(p);if(!i.pairs)return null;const o=by[p]||{e:0,h:0},first=recs.filter(x=>x.pen===p&&(x.type==='pair'||x.type==='add')).reduce((m,x)=>!m||x.date<m?x.date:m,'');
+  return {p,pairs:i.pairs,e:o.e,h:o.h,score:(o.h*2+o.e)/i.pairs,fresh:!!first&&-daysTo(first)<30}}).filter(Boolean).sort((a,b)=>b.score-a.score||b.h-a.h||penCmp(a.p,b.p))}
+const rankRow=(x,n)=>`<button class="row rkr pen-go" data-p="${esc(x.p)}"><span class="rkn num">${fmt(n)}</span><span class="pill" dir="ltr">${esc(x.p)}</span><div class="grow"><div class="t">${x.h?fmt(x.h)+' فرخ':'ما فقست'}${x.e?' · '+fmt(x.e)+' بيض':''}</div><div class="s">${x.pairs>1?fmt(x.pairs)+' زوج':'زوج واحد'}${x.fresh?' · جديد':''}</div></div>${!x.e&&!x.h&&!x.fresh?'<span class="chip bad">بدّلها؟</span>':''}</button>`;
+function rankSheet(){const R=rankUnits(rankDays);
+ openSheet(`<div class="shd"><h2>ترتيب الإنتاج</h2>${X}</div>
+ <div class="seg rkd" role="group" aria-label="المدة">${[[30,'شهر'],[90,'٣ شهور'],[180,'٦ شهور']].map(([d,l])=>`<button data-rankd="${d}" class="${rankDays===d?'on':''}">${l}</button>`).join('')}</div>
+ <p class="s" style="color:var(--mute);font-size:13px;margin:10px 2px">الترتيب بالفروخ اللي فقست والبيض لكل زوج${rankDays?' بآخر '+(rankDays===30?'شهر':rankDays===90?'٣ شهور':'٦ شهور'):''}. اللي تحت ما جابت شي، تستاهل تبدّلها أو تبيعها.</p>
+ <div class="card rows">${R.length?R.map((x,n)=>rankRow(x,n+1)).join(''):'<div class="empty">ما فيه أزواج</div>'}</div>`)}
+function rankCard(){const R=rankUnits(90);if(R.length<4)return '';const top=R.slice(0,3),low=R.filter(x=>!x.fresh).slice(-3).reverse();
+ return `<div class="sec"><div class="sh"><h2>ترتيب الإنتاج</h2><span class="chip">آخر ٣ شهور</span></div><div class="card rkc">
+ <div class="rkg"><div class="rkl">الأفضل</div>${top.map(x=>`<button class="chip pen-go good" data-p="${esc(x.p)}" dir="ltr">${esc(x.p)} · ${fmt(x.h)}</button>`).join('')}</div>
+ <div class="rkg"><div class="rkl">الأضعف</div>${low.map(x=>`<button class="chip pen-go" data-p="${esc(x.p)}" dir="ltr">${esc(x.p)} · ${fmt(x.h)}</button>`).join('')}</div>
+ <button class="btn ghost" data-rank>عرض الترتيب كامل</button></div></div>`}
+/* ملصقات QR: كل عشة ومحكر لها ملصق، تصوّره بكاميرا الجوال وتنفتح صفحتها */
+const qrUrl=p=>location.origin+location.pathname.replace(/index\.html$/,'')+'#p='+encodeURIComponent(p);
+function qrSvg(t){const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}
+function qrSheet(){const T0=TOP();openSheet(`<div class="shd"><h2>ملصقات QR</h2>${X}</div><div class="wform">
+ <p class="s" style="color:var(--mute);font-size:13.5px;margin:0 2px 12px">اطبعها والصق كل واحد على عشته أو محكره. العامل يصوّره بكاميرا الجوال وتنفتح صفحته على طول ويسجّل.</p>
+ <div class="f"><label for="qrScope">أي عشش؟</label><select id="qrScope"><option value="">الكل (${fmt(PENS.length)} ملصق)</option>${T0.map(p=>{const n=1+kidsOf(p).length;return `<option value="${esc(p)}">${esc(p)} (${fmt(n)} ملصق)</option>`}).join('')}</select></div>
+ <div class="ffoot"><button class="btn" data-qrgo>تجهيز الملف</button></div></div>`,true)}
+async function makeQR(scope){const list=(scope?[scope,...kidsOf(scope)]:TOP().flatMap(p=>[p,...kidsOf(p)])),per=24,pages=[];
+ for(let i=0;i<list.length;i+=per){const L=list.slice(i,i+per);
+  pages.push(`<div style="width:794px;height:1123px;box-sizing:border-box;padding:34px 30px;font-family:Tajawal,sans-serif;background:#fff;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:170px;gap:10px">${L.map(p=>`<div style="border:1.5px dashed #c9bf9f;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><div style="width:104px;height:104px">${qrSvg(qrUrl(p))}</div><div dir="ltr" style="font-size:22px;font-weight:800;color:#2c371d;line-height:1">${esc(p)}</div><div style="font-size:11px;color:#9a957f;font-weight:700">أرياش</div></div>`).join('')}</div>`)}
+ await pdfPages(pages,'Aryash-QR'+(scope?'-'+scope:'')+'.pdf','ملصقات QR',arN(list.length,'ملصق','ملصقين','ملصقات','ملصق'))}
+let qrOpen='';function qrCheck(){if(!qrOpen||!PENS.includes(qrOpen))return;const p=qrOpen;qrOpen='';setTimeout(()=>penSheet(p),60)}
 function vSettings(){
  const chev='<svg class="chev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>';
  const step=(id,v,mn,mx)=>`<div class="stp"><button type="button" data-stp="${id}" data-d="1" aria-label="زيادة">+</button><input id="${id}" type="number" inputmode="numeric" min="${mn}" max="${mx}" value="${v}"><button type="button" data-stp="${id}" data-d="-1" aria-label="نقص">−</button></div>`;
@@ -391,7 +459,12 @@ function vSettings(){
  <div class="row">${sico('clock')}<div class="grow"><div class="t">عمر السحب</div><div class="s">يوم من الفقس لين يجهز</div></div>${step('pa',cfg.pullAge,14,45)}</div>
  <div class="row pdrow">${sico('cal')}<div class="grow"><div class="t">أيام السحب</div><div class="s">${pd||'ما فيه أيام'}</div></div></div>
  <div class="dsel">${[0,1,2,3,4,5,6].map(d=>`<button class="${cfg.pullDays.includes(d)?'pdon':''}" data-pday="${d}" aria-pressed="${cfg.pullDays.includes(d)}" aria-label="${DAYS3[d]}" title="${DAYS3[d]}">${DL[d]}</button>`).join('')}</div></div></div>
- <div class="sec"><h2>أوراق العمال</h2><div class="card rows">${doc('daily','ورقة المتابعة الأسبوعية','A4 عرضي')}${doc('pull','ورقة السحب','A4 طولي'+(pd?' · '+pd:''))}</div></div>
+ <div class="sec"><h2>أوراق العمال</h2><div class="card rows">${doc('daily','ورقة المتابعة الأسبوعية','A4 عرضي')}${doc('pull','ورقة السحب','A4 طولي'+(pd?' · '+pd:''))}
+ <button class="row srow" data-qr>${sico('qr')}<div class="grow"><div class="t">ملصقات QR</div><div class="s">ملصق لكل عشة ومحكر يفتح صفحتها</div></div>${chev}</button></div></div>
+ ${ISW()?'':`<div class="sec"><h2>المخزون</h2><div class="card rows">${(cfg.stock||[]).map(x=>{const L=stockLeft(x);return `<button class="row srow" data-stock="${esc(x.id)}">${sico('box')}<div class="grow"><div class="t">${esc(x.name)}</div><div class="s">باقي ${fmt(L.left)} ${esc(x.unit)}${L.days!=null?' · يكفي '+arN(L.days,'يوم','يومين','أيام','يوم'):''}</div></div>${L.days!=null&&L.days<=7?`<span class="chip ${L.days<=2?'bad':'warn'}">${L.left?'قرب يخلص':'خلص'}</span>`:''}${chev}</button>`}).join('')}
+ <button class="row srow addw" data-stock=""><span class="sicon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><div class="grow"><div class="t">إضافة صنف</div></div>${chev}</button></div><p class="foot">تكتب الموجود وكم تصرف باليوم، والتطبيق يحسب الباقي وينبهك قبل لا يخلص</p></div>
+ <div class="sec"><h2>جدول التطعيم</h2><div class="card rows">${(cfg.vax||[]).map(v=>{const D=vaxDue(v);return `<button class="row srow" data-vax="${esc(v.id)}">${sico('vac')}<div class="grow"><div class="t">${esc(v.name)}</div><div class="s">كل ${arN(+v.every,'يوم','يومين','أيام','يوم')} · ${D.last?'الجاي '+esc(fd(D.due)):'ما تسجّل قبل'}</div></div>${daysTo(D.due)<=0?'<span class="chip bad">موعده</span>':''}${chev}</button>`}).join('')}
+ <button class="row srow addw" data-vax=""><span class="sicon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><div class="grow"><div class="t">إضافة تطعيم دوري</div></div>${chev}</button></div></div>`}
  ${ISW()?'':`<div class="sec"><h2>العمال</h2><div class="card rows">
  ${TEAM.map(m=>`<div class="row"><span class="avatar">${esc(m[0])}</span><div class="grow"><div class="t" dir="ltr" style="text-align:right">${esc(m)}</div></div><button class="link" data-rmw="${esc(m)}" style="color:var(--bad)">إزالة</button></div>`).join('')}
  <button class="row srow addw" data-addw><span class="sicon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><div class="grow"><div class="t">إضافة عامل</div></div>${chev}</button></div><p class="foot">العامل يسجّل العشش بس، ما يحذف ولا يشوف المالية</p></div>`}
@@ -410,18 +483,18 @@ function workerSheet(){
  <input id="wPass" type="text" dir="ltr" placeholder="كلمة المرور" autocomplete="off">
  <div id="wErr"></div><button class="btn" id="wBtn">إضافة</button></form>`,true);setTimeout(()=>{const i=$('#wEmail');i&&i.focus()},350)}
 const V={home:vHome,pens:vPens,log:vLog,money:vMoney,settings:vSettings};
-function render(){setTimeout(applyRecurring,0);V[view]();if(!render.did&&typeof motion==='function'){render.did=1;motion($('#v-'+view))}if(sheetPen)penSheet(sheetPen,true);flashShow()}
+function render(){setTimeout(applyRecurring,0);qrCheck();V[view]();if(!render.did&&typeof motion==='function'){render.did=1;motion($('#v-'+view))}if(sheetPen)penSheet(sheetPen,true);flashShow()}
 /* تحديثات مباشرة: لا نعيد الرسم والمستخدم يكتب في الصفحة، نأجلها لين يخلص */
 let renderLater=false;
 function liveRender(){const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select')&&a.closest('#v-'+view)){renderLater=true;if(sheetPen)penSheet(sheetPen,true);return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!renderLater)return;const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select')&&a.closest('#v-'+view))return;renderLater=false;render()},0));
 /* كل تبويب يتذكر مكان النزول فيه مثل التطبيقات، ويدخل بحركة خفيفة */
 const tabY={};
-function go(v){closeMenu();if(!V[v]||(v==='money'&&ISW()))v='home';const prev=view;if(prev!==v)tabY[prev]=scrollY;view=v;document.body.dataset.view=v;
+function go(v){if(v&&v.startsWith('p=')){qrOpen=decodeURIComponent(v.slice(2));try{history.replaceState(history.state,'','#pens')}catch(_){}v='pens'}closeMenu();if(!V[v]||(v==='money'&&ISW()))v='home';const prev=view;if(prev!==v)tabY[prev]=scrollY;view=v;document.body.dataset.view=v;
  for(const k in V)$('#v-'+k).hidden=k!==v;
  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
  V[v]();window.scrollTo(0,prev!==v?tabY[v]||0:0);document.body.classList.remove('fabhide');
- if(prev!==v||!motion.once){motion.once=1;motion($('#v-'+v));}navInd(0,prev!==v);if(typeof titles==='function')titles()}
+ if(prev!==v||!motion.once){motion.once=1;motion($('#v-'+v));}navInd(0,prev!==v);if(typeof titles==='function')titles();if(qrOpen)qrCheck()}
 /* حركة الصفحات: الأقسام تطلع وحدة ورا الثانية، الأرقام تعدّ، الأشرطة تكبر، واللي تحت يظهر مع النزول */
 const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 let revIO=null;
@@ -627,6 +700,7 @@ async function save(e){e.preventDefault();
   if(t==='number'){const n=toNum(v);if(!isFinite(n)||n<0){$('#err').textContent='رقم غير صحيح';return}r[k]=n}else r[k]=v}
  if(['egg','hatch','add','pair','death','sale','pull'].includes(formType)&&!r.count&&!(formType==='hatch'&&r.bad>0)){$('#err').textContent='اكتب العدد';return}
  if((formType==='sale'||formType==='expense')&&!r.amount){$('#err').textContent='اكتب المبلغ';return}
+ if(formType==='vaccine'&&!r.next&&r.med){const v=(cfg.vax||[]).find(x=>x.name===r.med.trim());if(v)r.next=addDays(r.date,+v.every)}
  if(formType==='pull'){if(r.dest!=='بيع'||!r.price)delete r.price;else r.amount=Math.round(r.count*r.price*100)/100}
  if(formType==='pair'){if(ISW()){delete r.src;delete r.amount}if(r.src!=='شراء')delete r.amount;if(r.unit==='طيور'){r.type='add';delete r.male;delete r.female}else if(r.count>1){delete r.male;delete r.female}delete r.unit;
   const par=$('#fTop')?$('#fTop').value:'',ks=kidsOf(par);
@@ -1133,6 +1207,16 @@ document.addEventListener('click',e=>{
  if(t.closest('#csv')||t.closest('#csv2')){csv();return}
  if(t.closest('#bulkPull')||t.closest('#bulkPull2')){bulkSheet();return}
  if(t.closest('#addPens')){addPensSheet();return}
+ {const st=t.closest('[data-stock]');if(st){stockSheet(st.dataset.stock);return}}
+ {const vx=t.closest('[data-vax]');if(vx){vaxSheet(vx.dataset.vax);return}}
+ {const vg=t.closest('[data-vaxgo]');if(vg){vaxForm(vg.dataset.vaxgo);return}}
+ if(t.closest('[data-stadd]')){const id=$('#stForm').dataset.id,s0=(cfg.stock||[]).find(x=>x.id===id),a=toNum(digits($('#stAdd').value));if(!s0)return;if(!(a>0)){$('#stErr').textContent='اكتب الكمية';return}const L=stockLeft(s0);saveCfg({stock:cfg.stock.map(x=>x.id===id?{...x,qty:Math.round((L.left+a)*10)/10,at:today()}:x)}).then(ok=>{if(ok){stockSheet(id);toast('زاد المخزون')}});return}
+ if(t.closest('[data-stdel]')){const id=$('#stForm').dataset.id;if(!confirm('حذف الصنف؟'))return;saveCfg({stock:cfg.stock.filter(x=>x.id!==id)}).then(ok=>ok&&closeSheet());return}
+ if(t.closest('[data-vxdel]')){const id=$('#vxForm').dataset.id;if(!confirm('حذف التطعيم الدوري؟ (السجلات تبقى)'))return;saveCfg({vax:cfg.vax.filter(x=>x.id!==id)}).then(ok=>ok&&closeSheet());return}
+ if(t.closest('[data-rank]')){rankSheet();return}
+ {const rd=t.closest('[data-rankd]');if(rd){rankDays=+rd.dataset.rankd;rankSheet();return}}
+ if(t.closest('[data-qr]')){qrSheet();return}
+ if(t.closest('[data-qrgo]')){makeQR($('#qrScope').value);return}
  const pk=t.closest('[data-pkind]');if(pk){const nst=pk.dataset.pkind==='nest';pKind=nst?'pen':pk.dataset.pkind;sh.querySelectorAll('[data-pkind]').forEach(b=>b.classList.toggle('on',b===pk));const c=pKind==='cage';$('#pNest').checked=nst;$('#pNestBox').style.display=nst?'grid':'none';$('#pPairsF').style.display=c||$('#pNest').checked?'none':'';$('#pFullF').style.display=c?'flex':'none';$('#pTip').textContent=c?'لمحكر واحد (مثل M7): اكتب 7 في «من» وامسح «إلى».':'لعشة وحدة (مثل B7): اكتب 7 في «من» وامسح «إلى».';if(c&&$('#pTo').value==='20')$('#pTo').value='100';penPreview();return}
  const rw=t.closest('[data-rmw]');if(rw){rmWorker(rw.dataset.rmw);return}
  const ep=t.closest('[data-editpen]');if(ep&&!ISW()){editPenSheet(ep.dataset.editpen);return}
@@ -1154,7 +1238,7 @@ document.addEventListener('click',e=>{
   firebase.auth().signOut().then(()=>firebase.firestore().terminate()).then(()=>firebase.firestore().clearPersistence()).catch(()=>{}).finally(()=>location.reload());return}
  if(t.closest('#seed')){seed();return}
 });
-document.addEventListener('submit',e=>{if(e.target.id==='wForm'){addWorker(e);return}if(e.target.id==='penForm'){addPens(e);return}if(e.target.id==='editForm'){editPen(e);return}if(e.target.id==='form')save(e);if(e.target.id==='bulk')saveBulk(e)});
+document.addEventListener('submit',e=>{if(e.target.id==='wForm'){addWorker(e);return}if(e.target.id==='penForm'){addPens(e);return}if(e.target.id==='editForm'){editPen(e);return}if(e.target.id==='stForm'){saveStock(e);return}if(e.target.id==='vxForm'){saveVax(e);return}if(e.target.id==='form')save(e);if(e.target.id==='bulk')saveBulk(e)});
 document.addEventListener('change',e=>{if(formType==='pair'&&e.target.closest&&e.target.closest('#form'))setTimeout(pairUI)});
 document.addEventListener('input',e=>{if(e.target.id==='x_cnto'){const c=$('#x_count');c.value=e.target.value;c.dispatchEvent(new Event('input',{bubbles:true}));return}if(e.target.id==='x_count'){cqSync();fSum()}if(e.target.id==='fDate')dqSync();if(e.target.id==='logQ'){logQ=e.target.value;clearTimeout(window.__lq);window.__lq=setTimeout(vLog,250);return}if(e.target.id==='x_count'&&formType==='pair')pairUI();if(e.target.id==='x_count'||e.target.id==='x_price'){pullUI()}if(e.target.id==='bPrice'||(e.target.dataset&&e.target.dataset.bp!==undefined)){setTimeout(bulkAmt,0)}if(e.target.id==='bPrice'||e.target.id==='bDate')bSetSum();if(e.target.id==='pNest'){const n=e.target.checked;$('#pNestBox').style.display=n?'grid':'none';$('#pPairsF').style.display=n?'none':'';penPreview();return}if(['pPre','pFrom','pTo','pPairs','pFull','pKids','pKFull'].includes(e.target.id)){penPreview();return}if(e.target.dataset&&e.target.dataset.bp!==undefined){const bs=$('#bSave');if(bs)bs.disabled=![...sh.querySelectorAll('[data-bp]')].some(n=>num(n.value)>0);$('#bTot').textContent=fmt([...sh.querySelectorAll('[data-bp]')].reduce((a,n)=>a+(Number.isFinite(num(n.value))?num(n.value):0),0));return}if(e.target.id==='penQ'){penQ=e.target.value;const pos=e.target.selectionStart;vPens();const n=$('#penQ');n.focus();n.setSelectionRange(pos,pos)}});
 document.addEventListener('change',async e=>{const id=e.target.id;if(id==='fDate')dqSync();if(id==='bDest'||id==='bDate')bSetSum();if(id==='fPen'){bulkHint();return}if(id==='fTop'){kidMulti=[];const v=e.target.value,sel=$('#fPen');sel.value=kidsOf(v).length&&!(BULK_T.includes(formType)&&[...sel.options].some(o=>o.value===v)&&!formType.match(/^(pull|egg|hatch)$/))?bestKid(v):v;syncPick();bulkHint();pullUI();return}if(id==='pNest'){const n=e.target.checked;$('#pNestBox').style.display=n?'grid':'none';$('#pPairsF').style.display=n?'none':'';penPreview();return}if(id==='pFull'||id==='pKFull'){penPreview();return}if(id==='x_dest'){pullUI();return}if(id==='bDest'){bulkAmt();return}
@@ -1197,7 +1281,7 @@ else{
   unsub.push(fs.doc('settings/team').onSnapshot(s=>{const w=s.exists&&Array.isArray(s.data().workers)?s.data().workers.filter(x=>typeof x==='string').map(x=>x.toLowerCase()):[];
    const r=w.includes((userEmail||'').toLowerCase())?'worker':'owner';store.set('ar.role.'+userEmail,r);const ch=r!==ROLE||w.join()!==TEAM.join();TEAM=w;ROLE=r;document.body.dataset.role=r;
    if(ch){if(r==='worker'&&view==='money'){tab('home');return}liveRender()}},()=>{ROLE='owner';document.body.dataset.role='owner';liveRender()}));
-  unsub.push(fs.doc('settings/main').onSnapshot(s=>{if(s.exists){const d=s.data(),h=+d.hatchDays,a=+d.pullAge;let ch=false;if(h>=10&&h<=30&&h!==cfg.hatchDays){cfg.hatchDays=h;ch=true}if(a>=14&&a<=45&&a!==cfg.pullAge){cfg.pullAge=a;ch=true}if(d.sheetCols&&typeof d.sheetCols==='object'&&JSON.stringify(d.sheetCols)!==JSON.stringify(cfg.sheetCols)){cfg.sheetCols=d.sheetCols;ch=true}if(Array.isArray(d.pullDays)){const pd=d.pullDays.filter(x=>x>=0&&x<=6).sort();if(pd.join()!==cfg.pullDays.join()){cfg.pullDays=pd;ch=true}}if(Array.isArray(d.recurring)&&JSON.stringify(d.recurring)!==JSON.stringify(cfg.recurring)){cfg.recurring=d.recurring.filter(r=>r&&r.id&&+r.amount>0&&r.day>=1&&r.day<=28);ch=true}if(ch)liveRender();applyRecurring()}},()=>{}));
+  unsub.push(fs.doc('settings/main').onSnapshot(s=>{if(s.exists){const d=s.data(),h=+d.hatchDays,a=+d.pullAge;let ch=false;if(h>=10&&h<=30&&h!==cfg.hatchDays){cfg.hatchDays=h;ch=true}if(a>=14&&a<=45&&a!==cfg.pullAge){cfg.pullAge=a;ch=true}if(d.sheetCols&&typeof d.sheetCols==='object'&&JSON.stringify(d.sheetCols)!==JSON.stringify(cfg.sheetCols)){cfg.sheetCols=d.sheetCols;ch=true}if(Array.isArray(d.pullDays)){const pd=d.pullDays.filter(x=>x>=0&&x<=6).sort();if(pd.join()!==cfg.pullDays.join()){cfg.pullDays=pd;ch=true}}if(Array.isArray(d.recurring)&&JSON.stringify(d.recurring)!==JSON.stringify(cfg.recurring)){cfg.recurring=d.recurring.filter(r=>r&&r.id&&+r.amount>0&&r.day>=1&&r.day<=28);ch=true}for(const k of ['stock','vax'])if(Array.isArray(d[k])&&JSON.stringify(d[k])!==JSON.stringify(cfg[k])){cfg[k]=d[k].filter(x=>x&&x.id&&x.name);ch=true}if(ch)liveRender();applyRecurring()}},()=>{}));
   unsub.push(fs.collection('records').onSnapshot({includeMetadataChanges:true},snap=>{clearTimeout(timer);if(!snap.metadata.fromCache)recsLoaded=true;if(recs.length&&!snap.docChanges().length)return;recs=snap.docs.map(d=>({id:d.id,...d.data()}));
    stMsg(recs.length||snap.metadata.fromCache?'':'ما فيه بيانات بعد — من الإعدادات اضغط «الأعداد الأولية» لإضافة أزواج العشش');liveRender()},
    err=>{clearTimeout(timer);stMsg(err.code==='permission-denied'?'حسابك ما له صلاحية — كلّم صاحب المشروع':'تعذّر تحميل البيانات')}));

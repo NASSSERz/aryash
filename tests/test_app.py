@@ -443,3 +443,53 @@ def test_back_button_pops_and_long_press_menu(app):
     assert app.evaluate("()=>document.querySelector('#sheetBg').classList.contains('on')")
     app.locator('.bmenu button').click(); app.wait_for_timeout(500)
     assert not app.evaluate("()=>document.querySelector('#sheetBg').classList.contains('on')")
+
+
+def _d(n):
+    import datetime
+    return (datetime.date.today() + datetime.timedelta(days=n)).isoformat()
+
+
+def test_stock_item_warns_on_home(app):
+    """المخزون: تضيف صنف وإذا قرب يخلص يطلع تنبيه بالرئيسية"""
+    seed(app, RECS)
+    go(app, 'settings'); app.wait_for_timeout(600)
+    app.click('[data-stock=""]'); app.wait_for_timeout(500)
+    app.fill('#stName', 'علف'); app.fill('#stQty', '6'); app.fill('#stDaily', '2')
+    app.click('#stForm [type=submit]'); app.wait_for_timeout(600)
+    assert 'علف' in app.inner_text('#v-settings')
+    go(app, 'home'); app.wait_for_timeout(500)
+    assert 'علف قرب يخلص' in app.inner_text('#v-home')
+
+
+def test_vax_schedule_shows_on_home_and_sets_next(app):
+    """جدول التطعيم: يطلع موعده بالرئيسية، وإذا سجّلته ينحسب الجاي"""
+    seed(app, RECS)
+    go(app, 'settings'); app.wait_for_timeout(600)
+    app.click('[data-vax=""]'); app.wait_for_timeout(500)
+    app.fill('#vxName', 'نيوكاسل'); app.fill('#vxEvery', '30')
+    app.click('#vxForm [type=submit]'); app.wait_for_timeout(600)
+    go(app, 'home'); app.wait_for_timeout(500)
+    assert 'تطعيم نيوكاسل' in app.inner_text('#v-home')
+    app.click('[data-vaxgo]'); app.wait_for_timeout(700)
+    assert app.input_value('#x_med') == 'نيوكاسل'
+
+
+def test_rank_card_and_sheet(app):
+    """ترتيب الإنتاج: الأفضل والأضعف بالرئيسية، والترتيب الكامل بورقة"""
+    r = dict(RECS)
+    r['records/h1'] = {'pen': 'A3', 'type': 'hatch', 'count': 6, 'date': _d(-5), 'ts': 30}
+    seed(app, r)
+    go(app, 'home'); app.wait_for_timeout(600)
+    assert 'ترتيب الإنتاج' in app.inner_text('#v-home')
+    assert app.locator('.rkc .chip.good').first.inner_text().startswith('A3')
+    app.click('[data-rank]'); app.wait_for_timeout(600)
+    assert app.locator('#sheet .rkr').count() == 8
+
+
+def test_qr_link_opens_pen_page(app):
+    """رابط الـQR يفتح صفحة العشة على طول"""
+    seed(app, RECS)
+    go(app, 'p=A2'); app.wait_for_timeout(900)
+    assert app.evaluate("()=>document.querySelector('#sheetBg').classList.contains('on')")
+    assert 'A2' in app.inner_text('#sheet')

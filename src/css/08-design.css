@@ -999,3 +999,18 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 .ibtn.add{background:var(--pri);color:var(--pri-ink);box-shadow:none}
 .ibtn:active{transform:scale(.9)}
 .tools[hidden]{display:none!important}
+
+/* 3.40 المخزون وجدول التطعيم وترتيب الإنتاج */
+.stk-now{display:flex;align-items:baseline;gap:8px;padding:14px 16px;margin:0 0 14px;border-radius:18px;background:light-dark(#2c371d0a,#ffffff0a)}
+.stk-now b{font-size:28px;font-weight:700;color:var(--ink);line-height:1}
+.stk-now span{color:var(--mute);font-size:13.5px}
+.stk-add{display:flex;gap:8px}.stk-add input{flex:1}.stk-add .btn{width:auto;padding:0 18px;flex:none}
+.rkc{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.rkg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rkl{font-size:12.5px;font-weight:700;color:var(--mute);width:54px;flex:none}
+.rkc .chip{cursor:pointer;min-height:30px}
+.chip.good{background:color-mix(in srgb,var(--chk) 18%,transparent);color:var(--chk)}
+.rkc .btn{margin-top:4px;height:42px}
+.rkr{width:100%;border:0;background:none;text-align:start;cursor:pointer;gap:10px}
+.rkn{width:22px;text-align:center;color:var(--mute);font-weight:700;font-size:13px;flex:none}
+.seg.rkd{width:100%;display:flex}.seg.rkd button{flex:1}
