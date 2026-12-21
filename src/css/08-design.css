@@ -476,3 +476,21 @@ body.fabhide .fab{transform:translateY(150px);opacity:0;pointer-events:none}
 .rcadd{grid-template-columns:1fr 1fr 1fr;align-items:end;padding:12px}
 .rcadd label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--mute)}
 .rcadd .btn{grid-column:1/-1;height:46px}
+
+/* السجل */
+.lrng{margin:0 0 10px}
+.dayb{flex-wrap:wrap;row-gap:3px}.dayb .t{order:1}.dayb>svg{order:2}.dayb .c{order:3;flex-basis:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start;font-size:12.5px}
+.daybody .row{min-height:0;padding:9px 12px;gap:10px}
+.daybody .row .pill{min-width:34px!important;height:34px;padding:0}
+.daybody .row .pill svg{width:18px;height:18px}
+.daybody .rbtn .t{font-size:14.5px}
+.daybody .rbtn .s{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tgrp{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent);background:color-mix(in srgb,var(--card2) 40%,transparent);font:inherit;color:var(--ink);text-align:start;cursor:pointer}
+.tgrp .pill{min-width:34px!important;height:34px;padding:0}.tgrp .pill svg{width:18px;height:18px}
+.tgrp .grow{display:flex;flex-direction:column;gap:1px;min-width:0}
+.tgrp .t{font-weight:700;font-size:14.5px}.tgrp .t .chip{font-size:11px;padding:0 7px;min-height:0}
+.tgrp .s{font-size:12.5px;color:var(--mute)}
+.tgrp>svg{width:16px;height:16px;flex:none;color:var(--mute);transition:transform .2s}.tgrp.on>svg{transform:rotate(180deg)}
+.tgb{background:color-mix(in srgb,var(--card2) 25%,transparent)}
+.dsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#logQ{padding-inline-start:44px!important}

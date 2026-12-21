@@ -146,6 +146,14 @@ function recRow(x,showPen){
  <button class="del more own" data-more="${esc(x.id)}" aria-label="خيارات" aria-haspopup="menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.6" fill="currentColor" stroke="none"/></svg></button></div>`}
 const sorted=rs=>[...rs].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0));
 const FOLD={};
+let logQ='',logRange='',logInit=false;
+const TU={egg:'بيض',hatch:'فرخ',pull:'فرخ',death:'',sale:'',pair:'زوج',add:'طير',vaccine:'',expense:''};
+function daySum(r){const by={};let inc=0,out=0;for(const x of r){const o=by[x.type]=by[x.type]||{n:0,c:0};o.n++;o.c+=+x.count||0;const a=+x.amount||0;if(x.type==='sale'||x.type==='pull')inc+=a;else if(a)out+=a}
+ const ord=['pull','egg','hatch','death','sale','pair','add','vaccine','expense'],p=[];for(const k of ord){const o=by[k];if(!o)continue;p.push((T[k]?.n||k)+' '+fmt(o.c&&k!=='vaccine'&&k!=='expense'?o.c:o.n))}
+ let t=p.slice(0,3).join(' · ')+(p.length>3?' …':'');if(!ISW()){if(inc)t+=' · +'+fmt(inc);if(out)t+=' · −'+fmt(out)}return t||fmt(r.length)+' عملية'}
+function dayRows(r,showPen){const by={},ord=[];for(const x of r){if(!by[x.type]){by[x.type]=[];ord.push(x.type)}by[x.type].push(x)}
+ return ord.map(k=>{const g=by[k];if(g.length<3)return g.map(x=>recRow(x,showPen)).join('');const c=g.reduce((a,x)=>a+(+x.count||0),0),a=g.reduce((s2,x)=>s2+(+x.amount||0),0),u=new Set(g.map(x=>x.pen)).size;
+  return `<button class="tgrp" data-tgrp aria-expanded="false"><span class="pill" style="min-width:40px;background:var(--card2);color:var(--pri)">${ico(k)}</span><span class="grow"><span class="t">${esc(T[k]?.n||k)} <span class="chip">${fmt(g.length)}</span></span><span class="s">${fmt(u)} ${u===1?'وحدة':'وحدات'}${c&&TU[k]?' · '+fmt(c)+' '+TU[k]:c?' · '+fmt(c):''}${a&&!ISW()?' · '+fmt(a)+' ر.س':''}</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button><div class="tgb" hidden>${g.map(x=>recRow(x,showPen)).join('')}</div>`}).join('')}
 function grouped(rs,showPen,fold){
  if(!rs.length)return '<div class="card empty">لا توجد سجلات</div>';
  if(fold){const S=sorted(rs),days=[];S.forEach(x=>{const l=days[days.length-1];if(l&&l.d===x.date)l.r.push(x);else days.push({d:x.date,r:[x]})});
@@ -154,8 +162,8 @@ function grouped(rs,showPen,fold){
   days.length=0;days.push(...rec,...M);
   const dflt=d=>fk!=='|'||days.findIndex(x=>x.d===d)<3&&!d.startsWith('M:');
   const ch='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>';
-  return days.map(g=>{const on=F.o.has(g.d)||(dflt(g.d)&&!F.c.has(g.d));if(g.m){const[y,mo]=g.d.slice(2).split('-');return `<button class="dayb mon${on?' on':''}" data-day="${g.d}" data-ctx="${esc(ctx)}" aria-expanded="${on}"><span class="t">${MN[+mo-1]} ${y}</span><span class="c">${fmt(g.n)} يوم · ${fmt(g.r.length)} عملية</span>${ch}</button><div class="card rows daybody"${on?'':' hidden'}>${g.sub.map(s2=>`<div class="dsub">${esc(fd(s2.d))}</div>`+s2.r.map(x=>recRow(x,showPen)).join('')).join('')}</div>`}const lb=rel(g.d)==='اليوم'||rel(g.d)==='أمس'?rel(g.d)+' · '+fd(g.d):fd(g.d)+' '+parse(g.d).getFullYear();
-   return `<button class="dayb${on?' on':''}" data-day="${g.d}" data-ctx="${esc(ctx)}" aria-expanded="${on}"><span class="t">${esc(lb)}</span><span class="c">${fmt(g.r.length)} عملية</span>${ch}</button><div class="card rows daybody"${on?'':' hidden'}>${g.r.map(x=>recRow(x,showPen)).join('')}</div>`}).join('')}
+  return days.map(g=>{const on=F.o.has(g.d)||(dflt(g.d)&&!F.c.has(g.d));if(g.m){const[y,mo]=g.d.slice(2).split('-');return `<button class="dayb mon${on?' on':''}" data-day="${g.d}" data-ctx="${esc(ctx)}" aria-expanded="${on}"><span class="t">${MN[+mo-1]} ${y}</span><span class="c">${fmt(g.n)} يوم · ${fmt(g.r.length)} عملية</span>${ch}</button><div class="card rows daybody"${on?'':' hidden'}>${g.sub.map(s2=>`<div class="dsub">${esc(fd(s2.d))} · ${esc(daySum(s2.r))}</div>`+dayRows(s2.r,showPen)).join('')}</div>`}const lb=rel(g.d)==='اليوم'||rel(g.d)==='أمس'?rel(g.d)+' · '+fd(g.d):fd(g.d)+' '+parse(g.d).getFullYear();
+   return `<button class="dayb${on?' on':''}" data-day="${g.d}" data-ctx="${esc(ctx)}" aria-expanded="${on}"><span class="t">${esc(lb)}</span><span class="c">${esc(daySum(g.r))}</span>${ch}</button><div class="card rows daybody"${on?'':' hidden'}>${dayRows(g.r,showPen)}</div>`}).join('')}
  let out='',cur='';
  for(const x of sorted(rs)){if(x.date!==cur){if(cur)out+='</div>';cur=x.date;out+=`<div class="day">${esc(rel(x.date)==='اليوم'||rel(x.date)==='أمس'?rel(x.date)+' · '+fd(x.date):fd(x.date)+' '+parse(x.date).getFullYear())}</div><div class="card rows">`}out+=recRow(x,showPen)}
  return out+'</div>'}
@@ -224,16 +232,39 @@ function vPens(){
 }
 const LOGF=[['','الكل'],['pull','سحب'],['egg','بيض'],['hatch','فقس'],['death','نفوق'],['vaccine','تطعيم'],['money','المالية'],['pair','أزواج'],['add','إضافة']];
 const isInit=x=>x.type==='pair'&&x.note==='العدد الأولي';
+function logRecs(){const mt=t=>t==='sale'||t==='expense',q=logQ.trim().toUpperCase(),t0=today(),d7=(()=>{const d=parse(t0);d.setDate(d.getDate()-6);return d.toISOString().slice(0,10)})(),mo=t0.slice(0,7);
+ const base=recs.filter(x=>(logType==='money'?(mt(x.type)||((x.type==='add'||x.type==='pull'||x.type==='pair')&&x.amount)):!logType||x.type===logType)&&(!logPen||x.pen===logPen||parentOf(x.pen)===logPen)&&!(ISW()&&(mt(x.type)||logType==='money'))
+  &&(!q||(x.pen||'').toUpperCase().includes(q))&&(!logRange||(logRange==='today'?x.date===t0:logRange==='week'?x.date>=d7:x.date.startsWith(mo))));
+ const ini=base.filter(isInit).length;return {rs:logInit?base:base.filter(x=>!isInit(x)),ini}}
+const RNG=[['','الكل'],['today','اليوم'],['week','الأسبوع'],['month','الشهر']];
 function vLog(){
- const mt=t=>t==='sale'||t==='expense';
- const rs=recs.filter(x=>(logType==='money'?(mt(x.type)||((x.type==='add'||x.type==='pull'||x.type==='pair')&&x.amount)):!logType||x.type===logType)&&(!logPen||x.pen===logPen||parentOf(x.pen)===logPen)&&!(ISW()&&(mt(x.type)||logType==='money')));
- const hidden=0;
- $('#v-log').innerHTML=`<div class="sh"><h2>السجل</h2><button class="link own" id="csv">نسخ CSV</button></div>
+ const {rs,ini}=logRecs(),a=document.activeElement,keep=a&&a.id==='logQ'?[a.selectionStart,a.selectionEnd]:null;
+ $('#v-log').innerHTML=`<div class="sh"><h2>السجل</h2><div style="display:flex;gap:10px;align-items:center"><button class="link own" data-logrep>تقرير PDF</button><button class="link own" id="csv">نسخ CSV</button></div></div>
  <div class="chips" role="group" aria-label="النوع">${LOGF.filter(([k])=>!ISW()||k!=='money').map(([k,n])=>`<button class="chip${logType===k?' on':''}" data-logt="${k}" aria-pressed="${logType===k}">${n}</button>`).join('')}</div>
- <div class="tools"><select class="sel" id="logPen" aria-label="العشة"><option value="">كل العشش</option>${TOP().map(p=>`<option>${p}</option>`).join('')}<option>عام</option></select></div>
- <div class="sum"><span><b class="num">${fmt(rs.length)}</b> سجل</span>${hidden?`<span style="color:var(--mute)">· الأعداد الأولية مخفية (${fmt(hidden)})</span>`:''}</div>${grouped(rs,true,true)}`;
- $('#logPen').value=logPen;
+ <div class="tools"><input class="search" id="logQ" type="search" dir="auto" placeholder="ابحث بالعشة أو المحكر" value="${esc(logQ)}" autocomplete="off" style="flex:1;min-width:0"><select class="sel" id="logPen" aria-label="العشة"><option value="">كل العشش</option>${TOP().map(p=>`<option>${p}</option>`).join('')}<option>عام</option></select></div>
+ <div class="seg lrng" role="group" aria-label="الفترة">${RNG.map(([k,n])=>`<button class="${logRange===k?'on':''}" data-lrng="${k}">${n}</button>`).join('')}</div>
+ <div class="sum"><span><b class="num">${fmt(rs.length)}</b> عملية</span>${ini?`<button class="link" data-loginit style="padding:0;margin-inline-start:auto">${logInit?'اخفِ التسجيلات الأولية':'عرض التسجيلات الأولية ('+fmt(ini)+')'}</button>`:''}</div>${grouped(rs,true,true)}`;
+ $('#logPen').value=logPen;if(keep){const q=$('#logQ');q.focus();try{q.setSelectionRange(keep[0],keep[1])}catch(_){}}
 }
+async function makeLogReport(){const {rs}=logRecs(),S=sorted(rs);if(!S.length){toast('ما فيه عمليات تطلع بالتقرير');return}
+ const by={};let inc=0,out=0;for(const x of S){const o=by[x.type]=by[x.type]||{n:0,c:0};o.n++;o.c+=+x.count||0;const a=+x.amount||0;if(x.type==='sale'||x.type==='pull')inc+=a;else if(a)out+=a}
+ const per=RNG.find(r=>r[0]===logRange)[1],flt=[logType?(LOGF.find(f=>f[0]===logType)||['',''])[1]:'',logPen,logQ.trim()].filter(Boolean).join(' · ');
+ const rows=S.map(x=>[esc(fd(x.date)),esc(T[x.type]?.n||x.type),'<b dir="ltr">'+esc(x.pen||'')+'</b>',esc(ISW()?desc(x).split(' · ').filter(t=>!/ر\.س|ريال/.test(t)).join(' · '):desc(x)),x.amount&&!ISW()?((x.type==='sale'||x.type==='pull')?'+':'−')+fmt(x.amount):'']);
+ const PER=30,pages=[];for(let k=0;k<rows.length;k+=PER)pages.push(rows.slice(k,k+PER));if(pages.length>40){toast('العمليات كثيرة، اختر فترة أقصر');return}
+ const head=n=>`<div style="display:flex;align-items:center;gap:14px;padding-bottom:12px;border-bottom:2px solid #b38a45"><img src="logo-mark.png" style="width:52px;height:52px"><div style="font-family:'Reem Kufi',Tajawal;font-size:26px;font-weight:700;color:#3d4a2a">أرياش</div><div style="margin-inline-start:auto;text-align:end"><div style="font-size:22px;font-weight:800;color:#2c371d">تقرير السجل</div><div style="font-size:13px;color:#7b7864;font-weight:700">${esc(per)}${flt?' · '+esc(flt):''}${pages.length>1?' · صفحة '+(n+1)+' من '+pages.length:''}</div></div></div>`;
+ const sumBox=`<div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px">${Object.entries(by).map(([k,o])=>`<div style="border:1.5px solid #e2d9c3;border-radius:12px;padding:8px 12px;background:#fbf8f0;font-size:13px"><b style="color:#2c371d">${esc(T[k]?.n||k)}</b> · ${fmt(o.n)} عملية${o.c&&TU[k]?' · '+fmt(o.c)+' '+TU[k]:''}</div>`).join('')}${!ISW()&&(inc||out)?`<div style="border:1.5px solid #b38a45;border-radius:12px;padding:8px 12px;background:#f3e7c9;font-size:13px;font-weight:700">دخل ${fmt(inc)} · صرف ${fmt(out)} ر.س</div>`:''}</div>`;
+ const html=pages.map((pr,n)=>`<div style="position:relative;width:794px;height:1123px;box-sizing:border-box;padding:40px 40px;font-family:Tajawal,sans-serif;background:#fff;color:#272e1d">${head(n)}${n?'':sumBox}<table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px"><thead><tr>${['التاريخ','النوع','العشة','التفاصيل','المبلغ'].map(h=>`<th style="text-align:start;background:#efe6d2;color:#2c371d;padding:7px 8px;border-bottom:1.5px solid #3d4a2a">${h}</th>`).join('')}</tr></thead><tbody>${pr.map(r=>`<tr>${r.map((c,ci)=>`<td style="padding:6px 8px;border-bottom:1px solid #e2d9c3;${ci===3?'font-size:11.5px;color:#5c5a48':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table><div style="position:absolute;bottom:26px;left:40px;right:40px;font-size:10.5px;color:#9a957f;text-align:center">طُلع من تطبيق أرياش · ${esc(fd(today()))}</div></div>`);
+ await pdfPages(html,'Aryash-log-'+(logRange||'all')+'.pdf','تقرير السجل',S.length+' عملية')}
+async function pdfPages(pages,fname,title,note){openSheet(`<div class="shd"><h2>${title}</h2>${X}</div><div id="pdfBox" class="card empty" style="padding:40px 14px">جاري تجهيز الملف…</div>`);const hosts=[];
+ try{await libs();if(document.fonts){await Promise.all(['800 14px Tajawal','700 14px Tajawal','700 20px "Reem Kufi"'].map(f=>document.fonts.load(f,'أبجد'))).catch(()=>{});await document.fonts.ready}
+  const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'p',unit:'mm',format:'a4',compress:true});let first='';
+  for(let n=0;n<pages.length;n++){const b0=$('#pdfBox');if(b0&&pages.length>1)b0.textContent='جاري تجهيز الصفحة '+(n+1)+' من '+pages.length+'…';
+   const host=document.createElement('div');host.dir='rtl';host.style.cssText='position:fixed;top:0;left:-20000px;width:794px;height:1123px;background:#fff;z-index:-1';host.innerHTML=pages[n];document.body.appendChild(host);hosts.push(host);
+   const cv=await html2canvas(host.firstElementChild,{scale:pages.length>6?1.8:2.2,backgroundColor:'#ffffff',useCORS:true,logging:false,width:794,height:1123,windowWidth:794});if(n)doc.addPage('a4','p');doc.addImage(cv.toDataURL('image/jpeg',.88),'JPEG',0,0,210,297);if(!n)first=cv.toDataURL('image/jpeg',.6);host.remove()}
+  const blob=doc.output('blob');pdfFile=new File([blob],fname,{type:'application/pdf'});if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdfUrl=URL.createObjectURL(blob);
+  const canShare=navigator.canShare&&navigator.canShare({files:[pdfFile]}),b=$('#pdfBox');if(!b)return;b.className='';b.style.padding='0';
+  b.innerHTML=`<div class="card" style="padding:10px;margin-bottom:12px;background:#fff"><img src="${first}" alt="" style="width:100%;display:block;border-radius:8px"></div><div class="sum" style="justify-content:center">${pages.length>1?'الملف فيه <b class="num">'+fmt(pages.length)+'</b> صفحات · ':''}${esc(note||'')}</div><div style="display:grid;gap:8px">${canShare?'<button class="btn" id="pdfShare">مشاركة</button>':''}<a class="btn ${canShare?'ghost':''}" href="${pdfUrl}" download="${fname}" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">فتح PDF</a></div>`}
+ catch(e){const b=$('#pdfBox');if(b)b.textContent='تعذّر تجهيز الملف، تأكد من الاتصال وحاول مرة ثانية'}finally{hosts.forEach(h=>h.remove())}}
 function prevMon(k){const d=new Date(+k.slice(0,4),+k.slice(5)-2,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)}
 function monLbl(k){return MN[+k.slice(5)-1]+' '+k.slice(0,4)}
 function moneyX(month){const m=money(month);let soldN=0;const byPen={};
@@ -898,8 +929,12 @@ document.addEventListener('click',e=>{
  if(t.closest('[data-report]')){makeReport(moneyMonth);return}
  const rcd=t.closest('[data-rcdel]');if(rcd){if(!confirm('حذف هذا المصروف الثابت؟ (اللي انضاف قبل يبقى بالسجل)'))return;saveRecurring((cfg.recurring||[]).filter(r=>r.id!==rcd.dataset.rcdel));return}
  if(t.closest('[data-rcadd]')){const a=toNum($('#rcAmt').value),d=Math.round(toNum($('#rcDay').value));if(!(a>0)){$('#rcErr').textContent='اكتب المبلغ';return}if(!(d>=1&&d<=28)){$('#rcErr').textContent='اليوم من 1 إلى 28';return}saveRecurring([...(cfg.recurring||[]),{id:Date.now().toString(36),cat:$('#rcCat').value,amount:a,day:d}]).then(ok=>{if(ok)toast('انضاف، وبيتسجّل كل شهر يوم '+d)});return}
+ if(t.closest('[data-logrep]')){makeLogReport();return}
+ if(t.closest('[data-loginit]')){logInit=!logInit;vLog();return}
+ const lr=t.closest('[data-lrng]');if(lr){logRange=lr.dataset.lrng;vLog();return}
+ const tg=t.closest('[data-tgrp]');if(tg){const b=tg.nextElementSibling,o=b.hidden;b.hidden=!o;tg.setAttribute('aria-expanded',o);tg.classList.toggle('on',o);return}
  const ml=t.closest('[data-golog]');if(ml){logType='money';logPen='';if(location.hash==='#log')go('log');else location.hash='#log';return}
- const na=t.closest('.nav a');if(na&&na.dataset.v==='log'){logType='';logPen=''}
+ const na=t.closest('.nav a');if(na&&na.dataset.v==='log'){logType='';logPen='';logQ='';logRange=''}
  const md=t.closest('[data-mode]');if(md&&md.closest('.mode')){setMode(md.dataset.mode);return}
  if(t.closest('#csv')||t.closest('#csv2')){csv();return}
  if(t.closest('#bulkPull')){bulkSheet();return}
@@ -922,7 +957,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('submit',e=>{if(e.target.id==='wForm'){addWorker(e);return}if(e.target.id==='penForm'){addPens(e);return}if(e.target.id==='editForm'){editPen(e);return}if(e.target.id==='form')save(e);if(e.target.id==='bulk')saveBulk(e)});
 document.addEventListener('change',e=>{if(formType==='pair'&&e.target.closest&&e.target.closest('#form'))setTimeout(pairUI)});
-document.addEventListener('input',e=>{if(e.target.id==='x_count'&&formType==='pair')pairUI();if(e.target.id==='x_count'||e.target.id==='x_price'){pullUI()}if(e.target.id==='bPrice'||(e.target.dataset&&e.target.dataset.bp!==undefined)){setTimeout(bulkAmt,0)}if(e.target.id==='bPrice'||e.target.id==='bDate')bSetSum();if(e.target.id==='pNest'){const n=e.target.checked;$('#pNestBox').style.display=n?'grid':'none';$('#pPairsF').style.display=n?'none':'';penPreview();return}if(['pPre','pFrom','pTo','pPairs','pFull','pKids','pKFull'].includes(e.target.id)){penPreview();return}if(e.target.dataset&&e.target.dataset.bp!==undefined){$('#bTot').textContent=fmt([...sh.querySelectorAll('[data-bp]')].reduce((a,n)=>a+(Number.isFinite(num(n.value))?num(n.value):0),0));return}if(e.target.id==='penQ'){penQ=e.target.value;const pos=e.target.selectionStart;vPens();const n=$('#penQ');n.focus();n.setSelectionRange(pos,pos)}});
+document.addEventListener('input',e=>{if(e.target.id==='logQ'){logQ=e.target.value;clearTimeout(window.__lq);window.__lq=setTimeout(vLog,250);return}if(e.target.id==='x_count'&&formType==='pair')pairUI();if(e.target.id==='x_count'||e.target.id==='x_price'){pullUI()}if(e.target.id==='bPrice'||(e.target.dataset&&e.target.dataset.bp!==undefined)){setTimeout(bulkAmt,0)}if(e.target.id==='bPrice'||e.target.id==='bDate')bSetSum();if(e.target.id==='pNest'){const n=e.target.checked;$('#pNestBox').style.display=n?'grid':'none';$('#pPairsF').style.display=n?'none':'';penPreview();return}if(['pPre','pFrom','pTo','pPairs','pFull','pKids','pKFull'].includes(e.target.id)){penPreview();return}if(e.target.dataset&&e.target.dataset.bp!==undefined){$('#bTot').textContent=fmt([...sh.querySelectorAll('[data-bp]')].reduce((a,n)=>a+(Number.isFinite(num(n.value))?num(n.value):0),0));return}if(e.target.id==='penQ'){penQ=e.target.value;const pos=e.target.selectionStart;vPens();const n=$('#penQ');n.focus();n.setSelectionRange(pos,pos)}});
 document.addEventListener('change',async e=>{const id=e.target.id;if(id==='bDest'||id==='bDate')bSetSum();if(id==='fPen'){bulkHint();return}if(id==='fTop'){kidMulti=[];const v=e.target.value,sel=$('#fPen');sel.value=kidsOf(v).length&&!(BULK_T.includes(formType)&&[...sel.options].some(o=>o.value===v)&&!formType.match(/^(pull|egg|hatch)$/))?bestKid(v):v;syncPick();bulkHint();pullUI();return}if(id==='pNest'){const n=e.target.checked;$('#pNestBox').style.display=n?'grid':'none';$('#pPairsF').style.display=n?'none':'';penPreview();return}if(id==='pFull'||id==='pKFull'){penPreview();return}if(id==='x_dest'){pullUI();return}if(id==='bDest'){bulkAmt();return}
  if(id==='penSort'){penSort=e.target.value;store.set('ar.sort',penSort);vPens()}
  if(id==='logPen'){logPen=e.target.value;vLog()}
