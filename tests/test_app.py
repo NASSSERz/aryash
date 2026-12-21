@@ -13,7 +13,7 @@ def go(pg, h):
 def test_pages_render_with_data(app):
     seed(app, RECS)
     go(app, 'home')
-    assert 'الأزواج' in app.inner_text('body')
+    assert 'إنتاج الأسبوع' in app.inner_text('body')
     go(app, 'pens')
     assert 'A1' in app.inner_text('body')
     for h in ('log', 'money', 'settings'):
