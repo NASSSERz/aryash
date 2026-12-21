@@ -1029,8 +1029,8 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 /* 3.41 توحيد أدوات الصفحات: دوائر زجاجية، حبوب فلتر بنفس الشكل، وبحث دائري */
 .frow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:2px 16px;align-items:center}
 .frow::-webkit-scrollbar{display:none}
-.frow button,.brf button{flex:none;height:34px;padding:0 14px;border-radius:99px;border:0;background:light-dark(#2c371d0f,#ffffff12);box-shadow:inset 0 0 0 .5px light-dark(#2c371d26,#ffffff2e);color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
-.frow button.on,.brf button.on{background:var(--pri);color:var(--pri-ink);box-shadow:none}
+.frow button{flex:none;height:34px;padding:0 14px;border-radius:99px;border:0;background:light-dark(#2c371d0f,#ffffff12);box-shadow:inset 0 0 0 .5px light-dark(#2c371d26,#ffffff2e);color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.frow button.on{background:var(--pri);color:var(--pri-ink);box-shadow:none}
 .frow .fsep{flex:none;width:1px;height:18px;background:var(--line);margin:0 4px}
 /* زر فتح المحاكر بالمربع: دائرة صغيرة فيها سهم */
 .ptile .h small.k{width:26px;height:26px;padding:0;justify-content:center;border-radius:50%;background:light-dark(#2c371d0f,#ffffff12);box-shadow:inset 0 0 0 .5px light-dark(#2c371d26,#ffffff2e);color:var(--ink)}
@@ -1049,3 +1049,17 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 .fbtn svg{width:20px;height:20px}
 .fbtn.on{background:color-mix(in srgb,var(--pri) 22%,transparent);color:var(--pri)}
 .fbtn b{position:absolute;top:-2px;inset-inline-end:-2px;min-width:18px;height:18px;border-radius:9px;background:var(--pri);color:var(--pri-ink);font-size:11px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+
+/* 3.41.1 فلاتر المحاكر حبوب مثل فلاتر العشش، والمربعات أخف */
+.kf{gap:6px}
+.kf button{height:32px;padding:0 12px;border-radius:99px;border:0;background:light-dark(#2c371d0f,#ffffff12);box-shadow:inset 0 0 0 .5px light-dark(#2c371d26,#ffffff2e);font-size:13px;font-weight:600}
+.kf button.on{background:color-mix(in srgb,var(--sc) 22%,transparent);box-shadow:inset 0 0 0 1px var(--sc)}
+.ptile .sl{min-height:1.6em}
+.ptile .prd{margin-top:10px}
+.ptile .prd .pb{height:4px}
+/* سهم فتح المحاكر على الطرف اليسار من المربع */
+.ptile .h{display:flex;align-items:center;width:100%}
+.ptile.pen-x .h small.k{position:static!important;margin-inline-start:auto!important}
+.ptile .h{width:100%!important}
+/* زر تعديل العشة دائرة زجاجية مثل باقي الأزرار */
+.ibtn.pedit svg{width:18px;height:18px}
