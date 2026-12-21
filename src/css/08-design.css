@@ -643,3 +643,13 @@ body.ttl .top>div:not(.tt):not(.sp){opacity:0}
  .nav svg{transition:transform .15s}
 }
 @keyframes navpop{0%{transform:scale(.7) translateY(3px)}55%{transform:scale(1.14) translateY(-2px)}100%{transform:none}}
+/* ورقة السحب: مسافة داخل البطاقة، المحاكر الفاضية أخف، وزر الحفظ يتفعّل لما تختار */
+#bulk .bsec{padding:12px 12px 10px}
+#bulk .btap.b0{background:transparent;border-style:dashed;border-color:color-mix(in srgb,var(--line) 80%,transparent)}
+#bulk .btap.b0 b{color:var(--mute);font-weight:600}
+#bulk .btap.bh{border-color:color-mix(in srgb,var(--olive-2) 45%,transparent);background:color-mix(in srgb,var(--olive-2) 7%,var(--card))}
+#bulk .btap.bh small{color:var(--olive-2)}
+#bulk .btap.on{background:color-mix(in srgb,var(--warn) 16%,var(--card));border-color:var(--warn);border-style:solid}
+#bulk .btap.on small{color:var(--warn)}
+#bulk .btap:active{transform:scale(.95)}
+#bulk .btn:disabled{opacity:.45;box-shadow:none}

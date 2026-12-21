@@ -234,3 +234,22 @@ def test_tabs_do_not_stack_history(app):
     app.go_back(); app.wait_for_timeout(400)
     assert not app.evaluate("()=>document.querySelector('#sheetBg').classList.contains('on')")
     assert app.evaluate("()=>location.hash") == '#pens'
+
+
+def test_pull_sheet_layout_and_save_gate(app):
+    """ورقة السحب: المحاكر داخل البطاقة بمسافة، وزر الحفظ مقفل لين تختار محكر"""
+    docs = {'settings/pens': {'list': ['T1'] + [f'T1-{i}' for i in range(1, 9)], 'kinds': {'T1': 'pen'}, 'info': {}}}
+    for i in range(1, 9):
+        docs[f'records/c{i}'] = {'pen': f'T1-{i}', 'type': 'pair', 'count': 1, 'date': '2026-11-01', 'note': 'العدد الأولي', 'ts': i}
+    docs['records/h1'] = {'pen': 'T1-2', 'type': 'hatch', 'count': 2, 'date': '2026-12-20', 'ts': 20}
+    seed(app, docs)
+    go(app, 'home')
+    app.evaluate("()=>[...document.querySelectorAll('button')].find(x=>x.textContent.includes('إدخال ورقة السحب')).click()"); app.wait_for_timeout(400)
+    assert app.evaluate("()=>document.querySelector('#bSave').disabled")
+    if app.locator('#bAll').count():
+        app.click('#bAll button'); app.wait_for_timeout(200)
+        assert not app.inner_text('#bulk .bnote').strip().endswith('·')
+    inside = app.evaluate("""()=>{const s=document.querySelector('#bulk .bsec:not(.bhide)'),g=s.querySelector('.btg').getBoundingClientRect(),c=s.getBoundingClientRect();return g.left-c.left>=8&&c.right-g.right>=8}""")
+    assert inside
+    app.click('#bulk [data-bt="T1-2"]'); app.wait_for_timeout(200)
+    assert not app.evaluate("()=>document.querySelector('#bSave').disabled")
