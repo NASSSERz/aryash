@@ -354,7 +354,7 @@ def test_quick_action_from_cage_opens_focused_form(app):
 def test_settings_page_ios_layout(app):
     """الإعدادات: كرت الحساب فوق، أزرار +/− تحفظ، أيام السحب سطر واحد، وإضافة عامل من نافذة"""
     go(app, 'settings')
-    assert app.locator('#v-settings > .prof').count() == 1
+    assert app.locator('#v-settings .acc #logout').count() == 1
     app.click('[data-stp=hd][data-d="1"]'); app.wait_for_timeout(300)
     assert app.evaluate("()=>window.__store['settings/main'].hatchDays") == 19
     tops = app.evaluate("()=>[...document.querySelectorAll('.dsel button')].map(b=>Math.round(b.getBoundingClientRect().top))")

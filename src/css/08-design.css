@@ -871,3 +871,13 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
  .nav a svg{transition:transform .14s ease,color .14s ease}
  .nav a.lz svg{transition:none;transform:scale(1.16);color:light-dark(#3d4a2a,#e3c88a);fill:color-mix(in srgb,currentColor 22%,transparent)}
 }
+/* 3.31.1 تصليح الإعدادات: الأيام ما تغطي النص، الحروف بالنص، واختيار المظهر واضح */
+#v-settings .pdrow{padding-bottom:10px}
+#v-settings .rows>.dsel{border-top:0}
+#v-settings .dsel{padding:0 16px 14px;gap:4px}
+#v-settings .dsel button{max-width:36px;display:grid;place-items:center;line-height:1;padding:0 0 2px}
+#v-settings .acc .t{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.6}
+#v-settings .acc .link{color:var(--bad);font-weight:600}
+#v-settings .seg.mode{height:40px;padding:3px;border-radius:13px;background:light-dark(#e9e3d7,#ffffff12)}
+#v-settings .seg.mode button{border-radius:10px;line-height:1;color:var(--mute)}
+#v-settings .seg.mode button.on{background:light-dark(#fffdf8,#ffffff2b);color:light-dark(#3d4a2a,#e3c88a);box-shadow:0 1px 3px light-dark(#2c371d26,#0006)}

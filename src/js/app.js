@@ -375,8 +375,7 @@ function vSettings(){
  const DL=['ح','ن','ث','ر','خ','ج','س'];
  const doc=(f,t,d)=>{const n=sheetCols(f).filter(c=>c.on).length;return `<button class="row srow" data-docs="${f}">${sico('doc')}<div class="grow"><div class="t">${t}</div><div class="s">${d} · ${fmt(n)} ${n>10?'عمود':'أعمدة'}</div></div>${chev}</button>`};
  const pd=cfg.pullDays.length?[...cfg.pullDays].sort((a,b)=>a-b).map(d=>DAYS3[d][0]).join('، '):'';
- $('#v-settings').innerHTML=`<div class="prof card"><span class="avatar">${esc((userEmail||'?')[0])}</span><div class="grow"><div class="t" dir="ltr">${esc(userEmail)}</div><div class="s"><span class="role">${ISW()?'عامل':'المالك'}</span></div></div><button class="link" id="logout">خروج</button></div>
- <div class="sec"><h2>المزرعة</h2><div class="card rows">
+ $('#v-settings').innerHTML=`<div class="sec"><h2>المزرعة</h2><div class="card rows">
  <div class="row">${sico('egg')}<div class="grow"><div class="t">مدة الحضانة</div><div class="s">يوم من البيض للفقس</div></div>${step('hd',cfg.hatchDays,10,30)}</div>
  <div class="row">${sico('clock')}<div class="grow"><div class="t">عمر السحب</div><div class="s">يوم من الفقس لين يجهز</div></div>${step('pa',cfg.pullAge,14,45)}</div>
  <div class="row pdrow">${sico('cal')}<div class="grow"><div class="t">أيام السحب</div><div class="s">${pd||'ما فيه أيام'}</div></div></div>
@@ -386,9 +385,10 @@ function vSettings(){
  ${TEAM.map(m=>`<div class="row"><span class="avatar">${esc(m[0])}</span><div class="grow"><div class="t" dir="ltr" style="text-align:right">${esc(m)}</div></div><button class="link" data-rmw="${esc(m)}" style="color:var(--bad)">إزالة</button></div>`).join('')}
  <button class="row srow addw" data-addw><span class="sicon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><div class="grow"><div class="t">إضافة عامل</div></div>${chev}</button></div><p class="foot">العامل يسجّل العشش بس، ما يحذف ولا يشوف المالية</p></div>`}
  <div class="sec"><h2>المظهر</h2><div class="seg mode">${[['auto','تلقائي'],['light','فاتح'],['dark','داكن']].map(([k,n])=>`<button data-mode="${k}" class="${(document.documentElement.dataset.mode||'auto')===k?'on':''}">${n}</button>`).join('')}</div></div>
- <div class="sec"><h2>البيانات</h2><div class="card rows">
+ <div class="sec"><h2>البيانات والحساب</h2><div class="card rows">
  <button class="row srow" id="csv2">${sico('out')}<div class="grow"><div class="t">نسخ البيانات لإكسل</div><div class="s">كل السجلات بصيغة CSV</div></div>${chev}</button>
- ${ISW()||recs.length||!DEF_PENS.every(p=>PENS.includes(p))?'':'<div class="row">'+sico('seed')+'<div class="grow"><div class="t">الأعداد الأولية</div><div class="s">إضافة أزواج العشش A1–A20 (664 زوج)</div></div><button class="link" id="seed">إضافة</button></div>'}</div></div>
+ ${ISW()||recs.length||!DEF_PENS.every(p=>PENS.includes(p))?'':'<div class="row">'+sico('seed')+'<div class="grow"><div class="t">الأعداد الأولية</div><div class="s">إضافة أزواج العشش A1–A20 (664 زوج)</div></div><button class="link" id="seed">إضافة</button></div>'}
+ <div class="row acc"><span class="avatar">${esc((userEmail||'?')[0].toUpperCase())}</span><div class="grow"><div class="t" dir="ltr">${esc(userEmail)}</div><div class="s">${ISW()?'عامل':'المالك'}</div></div><button class="link" id="logout">خروج</button></div></div></div>
  <p class="vfoot">أرياش · نسخة <span dir="ltr">${APP_VER}</span> · ${fmt(recs.length)} سجل</p>`;
 }
 function docSheet(f){const t=f==='daily'?'ورقة المتابعة الأسبوعية':'ورقة السحب';
