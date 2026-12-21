@@ -215,14 +215,15 @@ function vHome(){
 let penOpen='',kidF='',penView=(()=>{try{return localStorage.getItem('ar.penView')||'g2'}catch(_){return 'g2'}})();
 /* بالمربعات: المحاكر تنفتح تحت الصف كامل، والعشش تبقى بمكانها */
 function placeOpen(H){if(penView==='list')return H.join('');const oi=H.findIndex(h=>h.startsWith('<div class="popen">'));if(oi<0)return H.join('');
- const out=H.slice();out[oi]=out[oi].replace('<div class="popen">','<div class="popen pfull">').replace('class="ptile','class="ptile phd');return out.join('')}
+ const card=H[oi].replace('<div class="popen">','<div class="popen pfull">').replace('class="ptile','class="ptile phd'),p=(card.match(/data-p="([^"]+)"/)||[])[1]||'';
+ const out=H.slice();out[oi]='<i class="pslot" data-slot="'+p+'" aria-hidden="true"></i>';const at=Math.min(oi|1,out.length-1);out[at]+=card;return out.join('')}
 /* العشة تكبر: المربع يتمدد لعرض الشاشة والمحاكر تطلع داخله، والباقي ينزاح بنعومة */
-function tileKey(c){const d=c.dataset.p?c:c.querySelector('[data-p]');return d&&d.dataset.p}
+function tileKey(c){if(c.dataset.slot!=null)return 'slot:'+c.dataset.slot;const d=c.dataset.p?c:c.querySelector('[data-p]');return d&&d.dataset.p}
 function penFlip(fn){const g=()=>document.querySelector('#v-pens .pgrid'),old=new Map();const g0=g();if(g0)for(const c of g0.children){const k=tileKey(c);if(k)old.set(k,c.getBoundingClientRect())}
  fn();const g1=g();if(!g1||RM()||!old.size)return;
  for(const c of g1.children){const k=tileKey(c),o=old.get(k);if(!o)continue;const n=c.getBoundingClientRect();
-  if(c.classList.contains('pfull')&&!(o.width>n.width-4)){const t=o.top-n.top,l=o.left-n.left,r=n.right-o.right,b=n.bottom-o.bottom;
-   c.animate([{clipPath:`inset(${t}px ${r}px ${b}px ${l}px round 20px)`},{clipPath:'inset(0 0 0 0 round 22px)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
+  if(c.classList.contains('pfull')&&!(o.width>n.width-4)){const dy=o.top-n.top,l=o.left-n.left,r=n.right-o.right,b=Math.max(0,n.height-o.height);
+   c.animate([{transform:`translateY(${dy}px)`,clipPath:`inset(0px ${r}px ${b}px ${l}px round 20px)`},{transform:'none',clipPath:'inset(0px 0px 0px 0px round 22px)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
    const k2=c.querySelector('.pkids');if(k2)k2.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:320,delay:120,easing:'ease-out',fill:'backwards'})}
   else if(o.width>n.width+4){c.animate([{transform:'scale(.9)',opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'})}
   else{const dx=o.left-n.left,dy=o.top-n.top;if(Math.abs(dx)+Math.abs(dy)>1)c.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'})}}}
@@ -1076,7 +1077,8 @@ document.addEventListener('click',e=>{
  const ba=t.closest('[data-ball]');if(ba){const sec=ba.closest('[data-bsec]'),bs=[...sec.querySelectorAll('.btap')].filter(b=>b.offsetParent&&+b.dataset.mx>0),allOn=bs.every(b=>b.classList.contains('on'));bs.forEach(b=>bSetVal(b,allOn?0:+b.dataset.mx));return}
  if(t.closest('#bSetT')){const b=$('#bSet');b.hidden=!b.hidden;t.closest('#bSetT').classList.toggle('open',!b.hidden);return}
  const kf=t.closest('[data-kf]');if(kf){kidF=kidF===kf.dataset.kf?'':kf.dataset.kf;const y=scrollY;vPens();scrollTo(0,y);return}
- const px=t.closest('.pen-x');if(px){penOpen=penOpen===px.dataset.p?'':px.dataset.p;kidF='';const y=scrollY;penFlip(()=>{vPens();scrollTo(0,y)});return}
+ const px=t.closest('.pen-x');if(px){const cl=penOpen===px.dataset.p,cd=cl&&$('#v-pens .pfull'),run=()=>{penOpen=cl?'':px.dataset.p;kidF='';const y=scrollY;penFlip(()=>{vPens();scrollTo(0,y)})};
+  if(cd&&!RM()&&cd.animate){if(cd.dataset.cl)return;cd.dataset.cl=1;const h=cd.offsetHeight;cd.style.overflow='hidden';cd.animate([{height:h+'px',opacity:1,marginTop:'0px'},{height:'0px',opacity:0,marginTop:'-10px'}],{duration:260,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).onfinish=run}else run();return}
  const dyb=t.closest('.dayb');if(dyb){const d=dyb.dataset.day,on=!dyb.classList.contains('on'),F=FOLD[dyb.dataset.ctx];if(F){if(on){F.o.add(d);F.c.delete(d)}else{F.o.delete(d);F.c.add(d)}}dyb.classList.toggle('on',on);dyb.setAttribute('aria-expanded',on);dyb.nextElementSibling.hidden=!on;return}
  const q=t.closest('[data-quick]');if(q){formSheet(sheetPen,q.dataset.quick);return}
  if(t.closest('#bAll')){const f=$('#bulk');f.classList.add('showall');t.closest('#bAll').remove();return}
