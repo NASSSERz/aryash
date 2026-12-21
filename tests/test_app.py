@@ -577,7 +577,9 @@ def test_login_signup_toggle_and_forgot():
     errs = []
     with sync_playwright() as p:
         pg = page(p, errs, user=None)
-        assert pg.is_visible('#gBtn') and pg.is_visible('#loginForm')
+        assert pg.is_visible('#gBtn') and not pg.is_visible('#lEmail')
+        pg.click('#mBtn'); pg.wait_for_timeout(100)
+        assert pg.is_visible('#lEmail') and not pg.is_visible('#gBtn')
         pg.click('#lForgot'); pg.wait_for_timeout(100)
         assert 'اكتب إيميلك' in pg.text_content('#lErr')
         pg.fill('#lEmail', 'x@y.z'); pg.click('#lForgot'); pg.wait_for_timeout(200)

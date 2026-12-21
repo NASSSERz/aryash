@@ -1282,7 +1282,9 @@ else{
   try{const A=firebase.auth();await(lSign?A.createUserWithEmailAndPassword(em,pw):A.signInWithEmailAndPassword(em,pw))}
   catch(err){lErr(lAuthErr(err.code||''))}
   $('#lBtn').disabled=false});
- $('#lMode').addEventListener('click',()=>{lSign=!lSign;lErr('');$('#lBtn').textContent=lSign?'إنشاء حساب':'دخول';$('#lMode').textContent=lSign?'عندك حساب؟ ادخل':'ما عندك حساب؟ سجّل';$('#lPass').autocomplete=lSign?'new-password':'current-password';$('#lForgot').hidden=lSign});
+ const lMail=on=>{$('#login').classList.toggle('em',on);lErr('');if(on)setTimeout(()=>$('#lEmail').focus(),50)};
+ $('#mBtn').addEventListener('click',()=>lMail(true));$('#lBack').addEventListener('click',()=>lMail(false));
+ $('#lMode').addEventListener('click',()=>{lSign=!lSign;lErr('');$('#lBtn').textContent=lSign?'إنشاء حساب':'دخول';$('#lTitle').textContent=lSign?'حساب جديد':'الدخول بالإيميل';$('#lMode').textContent=lSign?'عندك حساب؟ ادخل':'ما عندك حساب؟ سجّل';$('#lPass').autocomplete=lSign?'new-password':'current-password';$('#lForgot').hidden=lSign});
  $('#lForgot').addEventListener('click',async()=>{const em=$('#lEmail').value.trim();if(!em)return lErr('اكتب إيميلك فوق أول');
   try{await firebase.auth().sendPasswordResetEmail(em);lErr('أرسلنا لك رابط تغيير كلمة المرور على الإيميل',true)}catch(err){lErr(lAuthErr(err.code||''))}});
  $('#gBtn').addEventListener('click',async()=>{const GP=firebase.auth.GoogleAuthProvider;if(!GP)return lErr('تعذّر الدخول، تأكد من الاتصال');lErr('');
@@ -1301,7 +1303,7 @@ else{
  let munsub=null;
  firebase.auth().onAuthStateChanged(u=>{
   unsub.forEach(f=>f());unsub=[];if(munsub){munsub();munsub=null}
-  if(!u&&!OPEN_MODE){db=null;FARM=null;recs=[];$('#login').classList.remove('farm');$('#login').classList.add('on');clearTimeout(timer);stMsg('');render();return}
+  if(!u&&!OPEN_MODE){db=null;FARM=null;recs=[];$('#login').classList.remove('farm','em');$('#login').classList.add('on');clearTimeout(timer);stMsg('');render();return}
   $('#login').classList.remove('on');userEmail=(u&&u.email)||'';db=fs;ROLE=store.get('ar.role.'+userEmail)==='worker'?'worker':'owner';TEAM=[];document.body.dataset.role=ROLE;stLoad();
   const em=userEmail.toLowerCase(),fk='ar.farm.'+em;let first=true;
   const start=f=>{unsub.forEach(x=>x());unsub=[];if(f!==FARM){recs=[];recsLoaded=false}FARM=f;subData()};
