@@ -219,3 +219,18 @@ def test_nav_indicator_follows_tab(app):
     d = app.evaluate("""()=>{const i=document.querySelector('.nav-ind').getBoundingClientRect(),a=document.querySelector('.nav a.on').getBoundingClientRect();
       return Math.abs(i.left-a.left)+Math.abs(i.width-a.width)+Math.abs(i.top-a.top)}""")
     assert d < 2
+
+
+def test_tabs_do_not_stack_history(app):
+    """تبديل التبويبات ما يزيد خطوات رجوع، والرجوع من صفحة العشة يسكّرها ويبقيك بنفس التبويب"""
+    seed(app, RECS)
+    n0 = app.evaluate("()=>history.length")
+    for v in ('pens', 'log', 'money', 'pens'):
+        app.click(f'.nav a[data-v={v}]'); app.wait_for_timeout(250)
+    assert app.evaluate("()=>history.length") == n0
+    assert app.evaluate("()=>location.hash") == '#pens'
+    app.locator('#v-pens .ptile, #v-pens .prow').first.click(); app.wait_for_timeout(400)
+    assert app.evaluate("()=>document.querySelector('#sheetBg').classList.contains('on')")
+    app.go_back(); app.wait_for_timeout(400)
+    assert not app.evaluate("()=>document.querySelector('#sheetBg').classList.contains('on')")
+    assert app.evaluate("()=>location.hash") == '#pens'

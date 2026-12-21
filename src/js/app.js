@@ -414,6 +414,8 @@ function navInd(still){const a=navEl.querySelector('a.on');if(!a||!a.offsetWidth
  if(still){void navI.offsetWidth;navI.classList.remove('still')}}
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>navInd(true));ro.observe(navEl);navEl.querySelectorAll('a').forEach(a=>ro.observe(a))}addEventListener('resize',()=>navInd(true));if(document.fonts)document.fonts.ready.then(()=>navInd(true));
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+/* التبويبات ما تنحسب خطوات رجوع (مثل التطبيقات): السحب للرجوع والزر يسكّرون الصفحات الداخلية بس */
+function tab(v){if(location.hash!=='#'+v)try{history.replaceState(history.state,'','#'+v)}catch(_){}go(v)}
 /* زر الإضافة يختفي مع النزول ويرجع مع الطلوع أو عند آخر الصفحة */
 {let lastY=0;addEventListener('scroll',()=>{const y=scrollY,end=innerHeight+y>=document.documentElement.scrollHeight-4,b=document.body.classList;if(y<60||y<lastY-6||end)b.remove('fabhide');else if(y>lastY+6)b.add('fabhide');lastY=y},{passive:true})}
 
@@ -1015,8 +1017,9 @@ document.addEventListener('click',e=>{
  if(t.closest('[data-loginit]')){logInit=!logInit;vLog();return}
  const lr=t.closest('[data-lrng]');if(lr){logRange=lr.dataset.lrng;vLog();return}
  const tg=t.closest('[data-tgrp]');if(tg){const b=tg.nextElementSibling,o=b.hidden;b.hidden=!o;tg.setAttribute('aria-expanded',o);tg.classList.toggle('on',o);return}
- const ml=t.closest('[data-golog]');if(ml){logType='money';logPen='';if(location.hash==='#log')go('log');else location.hash='#log';return}
+ const ml=t.closest('[data-golog]');if(ml){logType='money';logPen='';tab('log');return}
  const na=t.closest('.nav a');if(na&&na.dataset.v===view&&!bg.classList.contains('on')){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});return}if(na&&na.dataset.v==='log'){logType='';logPen='';logQ='';logRange=''}
+ const hl=t.closest('a[href^="#"]');if(hl&&V[hl.getAttribute('href').slice(1)]){e.preventDefault();tab(hl.getAttribute('href').slice(1));return}
  const md=t.closest('[data-mode]');if(md&&md.closest('.mode')){setMode(md.dataset.mode);return}
  if(t.closest('#csv')||t.closest('#csv2')){csv();return}
  if(t.closest('#bulkPull')||t.closest('#bulkPull2')){bulkSheet();return}
@@ -1081,7 +1084,7 @@ else{
   unsub.push(fs.doc('settings/pens').onSnapshot(s=>{const l=s.exists&&Array.isArray(s.data().list)?s.data().list.filter(p=>typeof p==='string'&&PEN_RE.test(p)):null;pensDoc=!!(l&&l.length);const kd={};const rk=s.exists&&s.data().kinds;if(rk&&typeof rk==='object')for(const k in rk)if(/^[A-Z]{1,3}$/.test(k)&&rk[k]==='cage')kd[k]='cage';const inf={},ri=s.exists&&s.data().info;if(ri&&typeof ri==='object')for(const k in ri){const v=ri[k];if(PEN_RE.test(k)&&v&&typeof v==='object'){const b=String(v.breed||'').slice(0,40),d=String(v.desc||'').slice(0,200);if(b||d)inf[k]={breed:b,desc:d}}}const ich=JSON.stringify(inf)!==JSON.stringify(INFO);INFO=inf;const kch=JSON.stringify(kd)!==JSON.stringify(KINDS)||ich;KINDS=kd;const nl=(l&&l.length?l:DEF_PENS).slice().sort(penCmp);if(nl.join()!==PENS.join()||kch){PENS=nl;liveRender()}},()=>{}));
   unsub.push(fs.doc('settings/team').onSnapshot(s=>{const w=s.exists&&Array.isArray(s.data().workers)?s.data().workers.filter(x=>typeof x==='string').map(x=>x.toLowerCase()):[];
    const r=w.includes((userEmail||'').toLowerCase())?'worker':'owner';store.set('ar.role.'+userEmail,r);const ch=r!==ROLE||w.join()!==TEAM.join();TEAM=w;ROLE=r;document.body.dataset.role=r;
-   if(ch){if(r==='worker'&&view==='money'){location.hash='#home';return}liveRender()}},()=>{ROLE='owner';document.body.dataset.role='owner';liveRender()}));
+   if(ch){if(r==='worker'&&view==='money'){tab('home');return}liveRender()}},()=>{ROLE='owner';document.body.dataset.role='owner';liveRender()}));
   unsub.push(fs.doc('settings/main').onSnapshot(s=>{if(s.exists){const d=s.data(),h=+d.hatchDays,a=+d.pullAge;let ch=false;if(h>=10&&h<=30&&h!==cfg.hatchDays){cfg.hatchDays=h;ch=true}if(a>=14&&a<=45&&a!==cfg.pullAge){cfg.pullAge=a;ch=true}if(d.sheetCols&&typeof d.sheetCols==='object'&&JSON.stringify(d.sheetCols)!==JSON.stringify(cfg.sheetCols)){cfg.sheetCols=d.sheetCols;ch=true}if(Array.isArray(d.pullDays)){const pd=d.pullDays.filter(x=>x>=0&&x<=6).sort();if(pd.join()!==cfg.pullDays.join()){cfg.pullDays=pd;ch=true}}if(Array.isArray(d.recurring)&&JSON.stringify(d.recurring)!==JSON.stringify(cfg.recurring)){cfg.recurring=d.recurring.filter(r=>r&&r.id&&+r.amount>0&&r.day>=1&&r.day<=28);ch=true}if(ch)liveRender();applyRecurring()}},()=>{}));
   unsub.push(fs.collection('records').onSnapshot({includeMetadataChanges:true},snap=>{clearTimeout(timer);if(!snap.metadata.fromCache)recsLoaded=true;if(recs.length&&!snap.docChanges().length)return;recs=snap.docs.map(d=>({id:d.id,...d.data()}));
    stMsg(recs.length||snap.metadata.fromCache?'':'ما فيه بيانات بعد — من الإعدادات اضغط «الأعداد الأولية» لإضافة أزواج العشش');liveRender()},
