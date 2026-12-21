@@ -395,7 +395,7 @@ function vSettings(){
 }
 const V={home:vHome,pens:vPens,log:vLog,money:vMoney,settings:vSettings};
 function paintWho(){const w=$('#who');if(!w)return;w.innerHTML=userEmail?`${ISW()?'عامل':'المالك'}<i>${esc(userEmail[0])}</i>`:''}
-function render(){setTimeout(applyRecurring,0);paintWho();V[view]();if(sheetPen)penSheet(sheetPen,true);flashShow()}
+function render(){setTimeout(applyRecurring,0);paintWho();V[view]();if(!render.did&&typeof motion==='function'){render.did=1;motion($('#v-'+view))}if(sheetPen)penSheet(sheetPen,true);flashShow()}
 /* تحديثات مباشرة: لا نعيد الرسم والمستخدم يكتب في الصفحة، نأجلها لين يخلص */
 let renderLater=false;
 function liveRender(){const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select')&&a.closest('#v-'+view)){renderLater=true;if(sheetPen)penSheet(sheetPen,true);return}render()}
@@ -406,7 +406,23 @@ function go(v){closeMenu();if(!V[v]||(v==='money'&&ISW()))v='home';const prev=vi
  for(const k in V)$('#v-'+k).hidden=k!==v;
  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
  V[v]();window.scrollTo(0,prev!==v?tabY[v]||0:0);document.body.classList.remove('fabhide');
- if(prev!==v){const el=$('#v-'+v);el.classList.remove('vin');void el.offsetWidth;el.classList.add('vin');try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}navInd();if(typeof titles==='function')titles()}
+ if(prev!==v||!motion.once){motion.once=1;motion($('#v-'+v));try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}navInd();if(typeof titles==='function')titles()}
+/* حركة الصفحات: الأقسام تطلع وحدة ورا الثانية، الأرقام تعدّ، الأشرطة تكبر، واللي تحت يظهر مع النزول */
+const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let revIO=null;
+function motion(el){if(!el)return;el.classList.remove('vin');void el.offsetWidth;if(RM())return;el.classList.add('vin');
+ const H=innerHeight;let i=0;for(const c of el.children){if(c.getBoundingClientRect().top<H)c.style.setProperty('--si',Math.min(i++,7))}
+ el.querySelectorAll('.pgrid,.daybody').forEach(g=>{let j=0;for(const c of g.children){const t=c.getBoundingClientRect().top;if(t<H)c.style.setProperty('--si',Math.min(2+j++,9))}});
+ countUp(el);reveal(el)}
+function countUp(root){const H=innerHeight;root.querySelectorAll('.num').forEach(e=>{if(e.closest('#bulk,.sheet'))return;const t=e.textContent,raw=t.replace(/[\u2066\u2069,]/g,'').trim();if(!/^\d+(\.\d+)?$/.test(raw))return;const v=+raw;if(v<3)return;const r=e.getBoundingClientRect();if(!r.width||r.top>H)return;
+ const dec=(raw.split('.')[1]||'').length,iso=t.includes('\u2066'),t0=performance.now(),D=Math.min(900,450+v.toString().length*60);
+ const f=n=>{const s=n.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});return iso?'\u2066'+s+'\u2069':s};
+ e.style.minWidth=r.width+'px';e.style.display=getComputedStyle(e).display==='inline'?'inline-block':'';
+ const step=now=>{if(!e.isConnected)return;const k=Math.min(1,(now-t0)/D),q=1-Math.pow(1-k,3);if(k<1){e.textContent=f(v*q);requestAnimationFrame(step)}else{e.textContent=t;e.style.minWidth='';e.style.display=''}};
+ e.textContent=f(0);requestAnimationFrame(step)})}
+function reveal(root){if(!('IntersectionObserver' in window))return;if(revIO)revIO.disconnect();document.querySelectorAll('.sr').forEach(e=>e.classList.remove('sr'));
+ revIO=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('srin');x.target.classList.remove('sr');revIO.unobserve(x.target)}}),{rootMargin:'0px 0px -6% 0px'});
+ const H=innerHeight;root.querySelectorAll(':scope>.sec,:scope>.card,:scope>.dayb,:scope>.daybody,.pgrid>*,.sec>.card').forEach(e=>{if(e.getBoundingClientRect().top>H){e.classList.add('sr');revIO.observe(e)}})}
 /* شريط التنقل: علامة التبويب المختار تنزلق بين الأزرار */
 const navEl=$('#nav'),navI=document.createElement('i');navI.className='nav-ind';navI.setAttribute('aria-hidden','true');navEl.prepend(navI);
 function navInd(still){const a=navEl.querySelector('a.on');if(!a||!a.offsetWidth){navI.style.opacity='0';return}

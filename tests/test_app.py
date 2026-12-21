@@ -267,3 +267,21 @@ def test_pull_sheet_layout_and_save_gate(app):
     app.click('#bulk [data-bt="T1-5"]'); app.wait_for_timeout(200)
     assert 'ما فيه فروخ' in app.inner_text('#bpopW')
     assert app.evaluate("()=>{const r=document.querySelector('#bpop').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0}")
+
+
+def test_tab_motion_counts_up_and_leaves_nothing_hidden(app):
+    """التنقل بين التبويبات فيه حركة: الأرقام تعدّ وترجع لقيمتها، وما يبقى شي مخفي"""
+    docs = {'settings/pens': {'list': ['T1'] + [f'T1-{i}' for i in range(1, 9)], 'kinds': {'T1': 'pen'}, 'info': {}}}
+    for i in range(1, 9):
+        docs[f'records/c{i}'] = {'pen': f'T1-{i}', 'type': 'pair', 'count': 7, 'date': '2026-11-01', 'note': 'العدد الأولي', 'ts': i}
+    seed(app, docs)
+    go(app, 'home')
+    app.click('.nav a[data-v="pens"]'); app.wait_for_timeout(60)
+    assert app.evaluate("()=>document.querySelector('#v-pens').classList.contains('vin')")
+    mid = app.evaluate("()=>[...document.querySelectorAll('#v-pens .num')].map(e=>e.textContent).join('|')")
+    app.wait_for_timeout(1200)
+    end = app.evaluate("()=>[...document.querySelectorAll('#v-pens .num')].map(e=>e.textContent).join('|')")
+    assert mid != end and '56' in end
+    app.click('.nav a[data-v="money"]'); app.wait_for_timeout(300)
+    app.click('.nav a[data-v="pens"]'); app.wait_for_timeout(300)
+    assert app.evaluate("()=>[...document.querySelectorAll('.sr')].every(e=>e.getBoundingClientRect().top>innerHeight)")
