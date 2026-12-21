@@ -385,3 +385,12 @@ def test_open_pen_grows_full_width_without_copy(app):
     assert app.locator('#v-pens .ptile[data-p=A2]').count() == 1
     full = app.evaluate("()=>{const c=document.querySelector('#v-pens .pfull'),g=c.parentElement;return [c.getBoundingClientRect().width,g.getBoundingClientRect().width,!!c.querySelector('.pkids')]}")
     assert abs(full[0] - full[1]) < 2 and full[2]
+
+
+def test_sheet_opens_mid_and_expands_on_scroll(app):
+    """الورقة تفتح بالنص عائمة، وإذا نزلت فيها تكبر وتصير كاملة"""
+    go(app, 'home'); app.wait_for_timeout(600)
+    app.click('#fab'); app.wait_for_timeout(600)
+    assert app.evaluate("()=>{const b=document.querySelector('#sheetBg');return b.classList.contains('half')&&!b.classList.contains('big')}")
+    app.evaluate("()=>{document.querySelector('#sheet').scrollTop=60}"); app.wait_for_timeout(300)
+    assert app.evaluate("()=>document.querySelector('#sheetBg').classList.contains('big')")

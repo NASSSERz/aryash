@@ -914,3 +914,12 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
  .fab svg{width:26px;height:26px;stroke:currentColor;stroke-width:2.4}
  body.fabhide .fab{transform:none;opacity:1;pointer-events:auto}
 }
+/* 3.36 الورقة مثل الآيفون: تفتح بالنص عائمة بحواف دائرية، تسحبها لفوق تصير كاملة، ولتحت ترجع للنص ثم تتسكّر */
+@media(max-width:699px){
+ body .sheet-bg.half .sheet{width:calc(100% - 16px);margin-bottom:8px;border-radius:34px;max-height:64vh;max-height:64dvh;transition:max-height .38s cubic-bezier(.2,.8,.2,1),width .38s cubic-bezier(.2,.8,.2,1),margin .38s cubic-bezier(.2,.8,.2,1),border-radius .38s;box-shadow:0 18px 50px -10px #000a,0 0 0 .5px light-dark(#2c371d1f,#ffffff14)}
+ body .sheet-bg.half.big .sheet{width:100%;margin-bottom:0;border-radius:34px 34px 0 0;max-height:calc(100vh - env(safe-area-inset-top) - 10px);max-height:calc(100dvh - env(safe-area-inset-top) - 10px)}
+ .sheet-bg.half .shd .x[data-close]{width:40px;height:40px;border-radius:50%;background:light-dark(#2c371d12,#ffffff17)}
+ .sheet-bg.half .ffoot{margin-bottom:-16px;padding-bottom:14px}
+ .sheet-bg.half.big .ffoot{margin-bottom:calc(-16px - env(safe-area-inset-bottom));padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+}
+@media(max-width:699px){.sheet-bg.half .ffoot{bottom:-16px;background:color-mix(in srgb,var(--bg) 96%,transparent)}}
