@@ -215,13 +215,13 @@ function vHome(){
 let penOpen='',kidF='',penView=(()=>{try{return localStorage.getItem('ar.penView')||'g2'}catch(_){return 'g2'}})();
 /* بالمربعات: المحاكر تنفتح تحت الصف كامل، والعشش تبقى بمكانها */
 function placeOpen(H){if(penView==='list')return H.join('');const oi=H.findIndex(h=>h.startsWith('<div class="popen">'));if(oi<0)return H.join('');
- const card=H[oi].replace('<div class="popen">','<div class="popen pfull">').replace('class="ptile','class="ptile phd'),p=(card.match(/data-p="([^"]+)"/)||[])[1]||'';
- const out=H.slice();out[oi]='<i class="pslot" data-slot="'+p+'" aria-hidden="true"></i>';const at=Math.min(oi|1,out.length-1);out[at]+=card;return out.join('')}
+ const h=H[oi].slice('<div class="popen">'.length,-'</div>'.length),m=h.match(/^<button class="ptile[\s\S]*?<\/button>/);if(!m)return H.join('');const p=(m[0].match(/data-p="([^"]+)"/)||[])[1]||'';
+ const out=H.slice();out[oi]=m[0];const at=Math.min(oi|1,out.length-1);out[at]+='<div class="popen pfull '+(oi%2?'al':'ar')+'" data-card="'+p+'">'+h.slice(m[0].length)+'</div>';return out.join('')}
 /* العشة تكبر: المربع يتمدد لعرض الشاشة والمحاكر تطلع داخله، والباقي ينزاح بنعومة */
-function tileKey(c){if(c.dataset.slot!=null)return 'slot:'+c.dataset.slot;const d=c.dataset.p?c:c.querySelector('[data-p]');return d&&d.dataset.p}
+function tileKey(c){if(c.dataset.card!=null)return 'card:'+c.dataset.card;const d=c.dataset.p?c:c.querySelector('[data-p]');return d&&d.dataset.p}
 function penFlip(fn){const g=()=>document.querySelector('#v-pens .pgrid'),old=new Map();const g0=g();if(g0)for(const c of g0.children){const k=tileKey(c);if(k)old.set(k,c.getBoundingClientRect())}
  fn();const g1=g();if(!g1||RM()||!old.size)return;
- for(const c of g1.children){const k=tileKey(c),o=old.get(k);if(!o)continue;const n=c.getBoundingClientRect();
+ for(const c of g1.children){const k=tileKey(c),o=old.get(k);if(!o){if(c.dataset.card!=null)c.animate([{opacity:0,transform:'translateY(-10px) scaleY(.85)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'});continue}const n=c.getBoundingClientRect();
   if(c.classList.contains('pfull')&&!(o.width>n.width-4)){const dy=o.top-n.top,l=o.left-n.left,r=n.right-o.right,b=Math.max(0,n.height-o.height);
    c.animate([{transform:`translateY(${dy}px)`,clipPath:`inset(0px ${r}px ${b}px ${l}px round 20px)`},{transform:'none',clipPath:'inset(0px 0px 0px 0px round 22px)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
    const k2=c.querySelector('.pkids');if(k2)k2.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:320,delay:120,easing:'ease-out',fill:'backwards'})}
