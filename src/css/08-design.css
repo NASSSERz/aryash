@@ -805,3 +805,10 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
  .nav a.on svg{stroke-width:2.2}
  .nav a span{transition:color .25s}
 }
+/* 3.26.1 شريط التنقل كله بلون الزيتوني، والمختار ذهبي */
+@media (max-width:899px){
+ .nav{background:light-dark(#3d4a2a,#2c371d)!important;border:1px solid light-dark(#3d4a2a,#3d4a2a)!important;box-shadow:0 14px 32px -12px #1d2512aa,0 2px 6px #1d251233!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+ .nav a,.nav a span{color:color-mix(in srgb,#f6f1e5 62%,transparent)!important}
+ .nav a.on,.nav a.on span{color:#e3c88a!important}
+ .nav-ind{background:color-mix(in srgb,#e3c88a 20%,transparent)!important}
+}
