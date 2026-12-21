@@ -1076,6 +1076,7 @@ function setSkin(){}
 
 document.addEventListener('click',e=>{
  const t=e.target;if(!t.closest('[data-more]'))closeMenu();
+ {const xb=t.closest('.x[data-close]');if(xb&&bg.classList.contains('half')&&!RM()&&!xb.dataset.go){xb.dataset.go=1;xb.classList.add('pop');haptic(6);setTimeout(()=>xb.click(),170);return}}
  if(t.closest('[data-close]')||t===bg){if(formParent&&$('#form')){const p=formParent;formParent=null;penSheet(p);return}closeSheet();return}
  const pg=t.closest('.pen-go');if(pg){penSheet(pg.dataset.p);return}
  const pv=t.closest('[data-pv]');if(pv){penView=pv.dataset.pv;try{localStorage.setItem('ar.penView',penView)}catch(_){}vPens();return}

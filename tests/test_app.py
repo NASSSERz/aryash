@@ -394,3 +394,13 @@ def test_sheet_opens_mid_and_expands_on_scroll(app):
     assert app.evaluate("()=>{const b=document.querySelector('#sheetBg');return b.classList.contains('half')&&!b.classList.contains('big')}")
     app.evaluate("()=>{document.querySelector('#sheet').scrollTop=60}"); app.wait_for_timeout(300)
     assert app.evaluate("()=>document.querySelector('#sheetBg').classList.contains('big')")
+
+
+def test_sheet_close_button_pops_then_closes(app):
+    """زر الإغلاق يكبر لحظة وبعدين يسكّر الورقة"""
+    go(app, 'home'); app.wait_for_timeout(600)
+    app.click('#fab'); app.wait_for_timeout(600)
+    app.click('#sheet .shd .x'); app.wait_for_timeout(60)
+    assert app.evaluate("()=>document.querySelector('#sheet .shd .x').classList.contains('pop')")
+    app.wait_for_timeout(500)
+    assert not app.evaluate("()=>document.querySelector('#sheetBg').classList.contains('on')")
