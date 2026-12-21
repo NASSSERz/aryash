@@ -31,7 +31,7 @@ def test_pairs_total_on_home(app):
 def test_fab_opens_sheet(app):
     seed(app, RECS)
     go(app, 'home')
-    app.click('#navAdd')
+    app.click('#fab')
     app.wait_for_timeout(400)
     assert app.evaluate("()=>document.querySelector('#sheetBg').classList.contains('on')")
 

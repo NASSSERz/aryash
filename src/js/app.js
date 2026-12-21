@@ -883,7 +883,6 @@ document.addEventListener('change',async e=>{const id=e.target.id;if(id==='bDest
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bg.classList.contains("on"))closeSheet()});
 document.addEventListener('submit',e=>{if(e.target&&e.target.id==='form'){const v=$('#fPen')&&$('#fPen').value;if(v&&v!=='عام'&&v[0]!=='*')try{localStorage.setItem('ar.lastPen',v)}catch(_){}}},true);
 {let ly=0;addEventListener('scroll',()=>{const y=scrollY;if(y>ly+6&&y>80)document.body.classList.add('fabhide');else if(y<ly-6||y<80)document.body.classList.remove('fabhide');ly=y},{passive:true})}
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#navAdd')){e.preventDefault();$('#fab').click()}});
 $('#fab').onclick=()=>formSheet(sheetPen||null,cfg.pullDays.includes(new Date().getDay())?'pull':null);
 
 {const d=new Date();$('#today').textContent=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][d.getDay()]+' '+d.getDate()+' '+MN[d.getMonth()]}
