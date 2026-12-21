@@ -374,3 +374,14 @@ def test_tapping_pen_does_not_replay_page_motion(app):
     assert not app.evaluate("()=>document.querySelector('#v-pens').classList.contains('vin')")
     app.locator('#v-pens .pen-x').first.click(); app.wait_for_timeout(50)
     assert app.evaluate("()=>document.getAnimations().filter(a=>a.animationName==='rise').length") == 0
+
+
+def test_open_pen_grows_full_width_without_copy(app):
+    """فتح عشة بالمربعات: نفس المربع يكبر لعرض الشاشة والمحاكر داخله، بدون نسخة ثانية"""
+    pens = ['A1', 'A2']
+    seed(app, {'settings/pens': {'list': pens + ['A1-1', 'A1-2', 'A2-1'], 'kinds': {p: 'pen' for p in pens}, 'info': {}}})
+    go(app, 'pens'); app.wait_for_timeout(1600)
+    app.locator('#v-pens .pen-x[data-p=A2]').click(); app.wait_for_timeout(600)
+    assert app.locator('#v-pens .ptile[data-p=A2]').count() == 1
+    full = app.evaluate("()=>{const c=document.querySelector('#v-pens .pfull'),g=c.parentElement;return [c.getBoundingClientRect().width,g.getBoundingClientRect().width,!!c.querySelector('.pkids')]}")
+    assert abs(full[0] - full[1]) < 2 and full[2]

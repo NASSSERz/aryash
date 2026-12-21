@@ -881,11 +881,7 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 #v-settings .seg.mode{height:40px;padding:3px;border-radius:13px;background:light-dark(#e9e3d7,#ffffff12)}
 #v-settings .seg.mode button{border-radius:10px;line-height:1;color:var(--mute)}
 #v-settings .seg.mode button.on{background:light-dark(#fffdf8,#ffffff2b);color:light-dark(#3d4a2a,#e3c88a);box-shadow:0 1px 3px light-dark(#2c371d26,#0006)}
-/* 3.32 العشة المفتوحة متصلة بمحاكرها: المربع ينزل ويلتحم مع اللوحة تحته مثل لسان الملف، بإطار واحد، وبدون تكرار العشة */
-.pgrid.g2{--jb:color-mix(in srgb,var(--olive-2) 70%,transparent);--jbg:light-dark(#fffdf8,#252b1e)}
-.pgrid.g2 .ptile.open:not(.phd){outline:0;z-index:2;background:var(--jbg);border:1.5px solid var(--jb)!important;border-bottom:0!important;border-end-start-radius:0;border-end-end-radius:0;margin-bottom:-12px;padding-bottom:23px;box-shadow:none}
-.pgrid.g2 .ptile.open:not(.phd)::before{display:none}
-.pgrid.g2>.popen.pfull{position:relative;z-index:1;background:var(--jbg);border:1.5px solid var(--jb);box-shadow:var(--sh2);animation:popin .22s ease}
-.pgrid.g2>.popen.pfull.ts{border-start-start-radius:0}
-.pgrid.g2>.popen.pfull.te{border-start-end-radius:0}
-.pgrid.g2>.popen.pfull .pkids{border-top:0;background:transparent;padding-top:14px}
+/* 3.33 العشة تكبر لعرض الشاشة والمحاكر داخلها (بدل نسخة ثانية تحت) */
+.pgrid.g2{grid-auto-flow:row dense}
+.pgrid.g2>.popen.pfull{grid-column:1/-1;animation:none;border:1.5px solid color-mix(in srgb,var(--olive-2) 55%,transparent);box-shadow:var(--sh2)}
+.pgrid.g2>.popen.pfull .pkids{border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
