@@ -526,3 +526,44 @@ def test_log_initial_records_toggle_inside_filter(app):
     assert app.locator('[data-lclr=i]').count() == 1
     app.click('[data-lclr=i]'); app.wait_for_timeout(300)
     assert app.locator('[data-lclr=i]').count() == 0
+
+
+def _nrec(pg):
+    return pg.evaluate("()=>(document.querySelector('.vfoot')||{}).textContent||''").replace('\u2066', '').replace('\u2069', '')
+
+
+def test_migrate_to_farm_then_reads_from_farm(app):
+    """زر النقل ينسخ السجلات والإعدادات لحظيرة مستقلة ويكتب الأعضاء، وبعدها التطبيق يقرأ من الحظيرة"""
+    r = dict(RECS)
+    r['settings/team'] = {'workers': ['w@x.y']}
+    r['settings/main'] = {'hatchDays': 19}
+    seed(app, r)
+    go(app, 'settings'); app.wait_for_timeout(500)
+    assert app.locator('[data-migrate]').count() == 1
+    app.on('dialog', lambda d: d.accept())
+    app.evaluate("()=>document.querySelector('[data-migrate]').click()"); app.wait_for_timeout(1500)
+    st = app.evaluate("()=>window.__store")
+    me = st['members/a@b.c']
+    assert me['role'] == 'owner' and me['farm']
+    f = me['farm']
+    assert st['members/w@x.y'] == {'farm': f, 'role': 'worker'}
+    assert len([k for k in st if k.startswith(f'farms/{f}/records/')]) == len(RECS)
+    assert st[f'farms/{f}/settings/main']['hatchDays'] == 19
+    assert st['settings/team']['workers'] == []
+    # يقرأ من الحظيرة: حذف القديم ما يأثر، والجديد في الحظيرة يبان
+    app.evaluate("(f)=>{for(const k of Object.keys(window.__store))if(k.startsWith('records/'))delete window.__store[k];window.__store['farms/'+f+'/records/z1']={pen:'A1',type:'egg',count:2,date:'2026-12-12',ts:50};window.__notify()}", f)
+    app.wait_for_timeout(500)
+    go(app, 'settings'); app.wait_for_timeout(400)
+    assert f'{len(RECS) + 1} سجل' in _nrec(app)
+    assert app.locator('[data-migrate]').count() == 0
+
+
+def test_worker_member_reads_farm_and_role(app):
+    """عضو في حظيرة كعامل: يقرأ بيانات حظيرته ويصير دوره عامل"""
+    seed(app, {'members/a@b.c': {'farm': 'fabc123', 'role': 'worker'},
+               'farms/fabc123/records/x1': {'pen': 'A1', 'type': 'pair', 'count': 7, 'date': '2026-12-01', 'ts': 1},
+               'records/old': {'pen': 'A2', 'type': 'pair', 'count': 9, 'date': '2026-12-01', 'ts': 2}})
+    app.wait_for_timeout(400)
+    assert app.evaluate("()=>document.body.dataset.role") == 'worker'
+    go(app, 'settings'); app.wait_for_timeout(400)
+    assert '1 سجل' in _nrec(app)

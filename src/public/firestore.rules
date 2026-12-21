@@ -1,5 +1,5 @@
 rules_version = '2';
-// قواعد حماية بيانات أرياش (نسخة 1.3.0)
+// قواعد حماية بيانات أرياش (نسخة 2.0.0: الحظاير المستقلة)
 // انسخ هذا الملف كامل والصقه في Firebase > Firestore Database > Rules ثم اضغط Publish.
 // العمال تضيفهم من التطبيق: الإعدادات > العمال. ما تحتاج تعدّل هنا شي.
 // إذا عندك حساب مالك ثاني أضف إيميله في القائمة تحت (بحروف صغيرة).
@@ -15,14 +15,14 @@ service cloud.firestore {
       return false;
     }
 
-    // أصحاب المشروع: صلاحية كاملة
+    // صاحب المشروع الأصلي: له المكان القديم ونقل البيانات (مؤقت لين يكتمل التسجيل العام)
     function isOwner() {
       return openMode() || (request.auth != null && email() in [
         'awa.aziz.awa@gmail.com'
       ]);
     }
 
-    // العمال: قائمتهم في settings/team ويضيفهم المالك من التطبيق
+    // ===== المكان القديم (يبقى نسخة احتياطية بعد النقل) =====
     function isWorker() {
       return request.auth != null
         && exists(/databases/$(database)/documents/settings/team)
@@ -45,6 +45,51 @@ service cloud.firestore {
     match /settings/{id} {
       allow read: if isOwner() || isWorker();
       allow write: if isOwner();
+    }
+
+    // ===== الحظاير المستقلة =====
+    // members/{email} = { farm: رقم الحظيرة, role: 'owner' أو 'worker' }
+    function isMember() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/members/$(email()));
+    }
+    function me() {
+      return get(/databases/$(database)/documents/members/$(email())).data;
+    }
+    function inFarm(f) {
+      return isMember() && me().farm == f;
+    }
+    function farmOwner(f) {
+      return inFarm(f) && me().role == 'owner';
+    }
+
+    match /members/{e} {
+      allow read: if request.auth != null
+        && (email() == e || isOwner() || farmOwner(resource.data.farm));
+      // مالك الحظيرة يضيف عمال لحظيرته بس
+      allow create: if isOwner()
+        || (farmOwner(request.resource.data.farm) && request.resource.data.role == 'worker');
+      allow update: if isOwner()
+        || (farmOwner(resource.data.farm) && farmOwner(request.resource.data.farm)
+            && request.resource.data.role == 'worker');
+      allow delete: if isOwner() || farmOwner(resource.data.farm);
+    }
+
+    match /farms/{f} {
+      allow read: if isOwner() || inFarm(f);
+      allow write: if isOwner() || farmOwner(f);
+
+      match /records/{id} {
+        allow read: if isOwner() || inFarm(f);
+        allow create: if isOwner() || farmOwner(f)
+          || (inFarm(f) && workerRecord(request.resource.data));
+        allow update, delete: if isOwner() || farmOwner(f);
+      }
+
+      match /settings/{id} {
+        allow read: if isOwner() || inFarm(f);
+        allow write: if isOwner() || farmOwner(f);
+      }
     }
   }
 }

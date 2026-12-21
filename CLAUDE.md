@@ -62,6 +62,13 @@ git add -A && git commit -m "X.Y.Z: …" && git push origin HEAD:main
 - `settings/main`: `hatchDays`, `pullAge`, `pullDays`, `sheetCols`, `recurring`.
 - `settings/pens`: `list` (الرموز)، `kinds`، `info` (`{A2:{breed,desc}}`).
 - `settings/team`: `workers` (إيميلات العمال).
+- **الحظاير المستقلة (3.42.0، المرحلة 1 من فتح التسجيل):**
+  - `members/{email}` = `{farm, role:'owner'|'worker'}` يحدد حظيرة الحساب ودوره.
+  - بيانات الحظيرة في `farms/{id}/records` و`farms/{id}/settings/*` (نفس الشكل القديم).
+  - `FP()` يرجّع البادئة (`farms/{id}/` أو فاضي)، وكل `db.doc`/`fs.collection` يمر عليه.
+  - إذا الحساب ما له `members` يكمل على المكان القديم (`records/`, `settings/`).
+  - زر «نقل البيانات للنظام الجديد» في الإعدادات (`migrateFarm`) ينسخ القديم للحظيرة، والقديم يبقى نسخة احتياطية.
+  - الخطة الباقية: تسجيل بقوقل والإيميل و«أنشئ حظيرتك»، ثم دعوة العمال برمز، ثم حذف الحساب وسياسة الخصوصية والنشر على قوقل بلاي (TWA)، وبعدها أبل.
 
 ## المفاهيم
 
