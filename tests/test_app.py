@@ -78,13 +78,14 @@ def test_delete_all_kids_keeps_pen_and_pairs(app):
         docs[f'records/k{k}'] = {'pen': f'A1-{k}', 'type': 'pair', 'count': 1, 'date': '2026-12-01', 'note': 'العدد الأولي', 'ts': k}
     docs['records/a2'] = {'pen': 'A2', 'type': 'pair', 'count': 10, 'date': '2026-12-01', 'note': '', 'ts': 9}
     seed(app, docs)
-    app.on('dialog', lambda d: d.accept())
     go(app, 'pens')
     app.click('.ptile[data-p=A1]'); app.wait_for_timeout(300)
     app.click('.pkids .pen-go[data-p=A1]'); app.wait_for_timeout(400)
     app.click('[data-editpen=A1]'); app.wait_for_timeout(400)
     app.fill('#eKids', '0')
-    app.click('#eBtn'); app.wait_for_timeout(800)
+    app.click('#eBtn'); app.wait_for_timeout(400)
+    assert 'حذف كل محاكر' in app.text_content('.askbg h3')
+    app.click('.askbg [data-ok]'); app.wait_for_timeout(800)
     lst = app.evaluate("()=>window.__store['settings/pens'].list")
     assert sorted(lst) == ['A1', 'A2']
     pairs = app.evaluate("()=>Object.values(window.__store).filter(r=>r.pen==='A1'&&r.type==='pair').reduce((s,r)=>s+(+r.count||0),0)")
@@ -98,13 +99,13 @@ def test_delete_last_n_kids(app):
     for k in range(1, 11):
         docs[f'records/k{k}'] = {'pen': f'A1-{k}', 'type': 'pair', 'count': 1, 'date': '2026-12-01', 'note': 'العدد الأولي', 'ts': k}
     seed(app, docs)
-    app.on('dialog', lambda d: d.accept())
     go(app, 'pens')
     app.click('.ptile[data-p=A1]'); app.wait_for_timeout(300)
     app.click('.pkids .pen-go[data-p=A1]'); app.wait_for_timeout(400)
     app.click('[data-editpen=A1]'); app.wait_for_timeout(400)
     app.fill('#eKids', '3')
-    app.click('#eBtn'); app.wait_for_timeout(800)
+    app.click('#eBtn'); app.wait_for_timeout(400)
+    app.click('.askbg [data-ok]'); app.wait_for_timeout(800)
     lst = app.evaluate("()=>window.__store['settings/pens'].list")
     assert sorted(lst) == sorted(['A1', 'A2', 'A1-1', 'A1-2', 'A1-3'])
 

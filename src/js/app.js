@@ -372,7 +372,7 @@ async function makeReport(mo){const m=moneyX(mo),pv=mo?moneyX(prevMon(mo)):{sale
   const canShare=navigator.canShare&&navigator.canShare({files:[pdfFile]}),b=$('#pdfBox');if(!b)return;b.className='';b.style.padding='0';
   b.innerHTML=`<div class="card" style="padding:10px;margin-bottom:12px;background:#fff"><img src="${cv.toDataURL('image/jpeg',.6)}" alt="" style="width:100%;display:block;border-radius:8px"></div><div style="display:grid;gap:8px">${canShare?'<button class="btn" id="pdfShare">مشاركة</button>':''}<a class="btn ${canShare?'ghost':''}" href="${pdfUrl}" download="${fname}" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">فتح PDF</a></div><p style="color:var(--mute);font-size:13px;margin:10px 4px 0">من «مشاركة» ترسله بالواتساب لشريكك أو تحفظه.</p>`}
  catch(e){const b=$('#pdfBox');if(b)b.textContent='تعذّر تجهيز الملف، تأكد من الاتصال وحاول مرة ثانية'}finally{host.remove()}}
-async function rmWorker(m){if(ISW()||!confirm('إزالة '+m+' من العمال؟ ما يقدر يدخل بعدها'))return;
+async function rmWorker(m){if(ISW()||!await ask('إزالة '+m+' من العمال؟\nما يقدر يدخل بعدها'))return;
  if(db){try{if(FARM)await db.doc('members/'+m).delete();await db.doc(FP()+'settings/team').set({workers:firebase.firestore.FieldValue.arrayRemove(m)},{merge:true});toast('تمت الإزالة')}catch(er){toast(why(er))}}else{TEAM=TEAM.filter(x=>x!==m);vSettings()}}
 async function addWorker(e){e.preventDefault();if(ISW())return;const em=($('#wEmail').value||'').trim().toLowerCase(),pw=$('#wPass').value||'',err=m=>{$('#wErr').textContent=m};
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return err('الإيميل غير صحيح');if(em===(userEmail||'').toLowerCase())return err('هذا إيميلك أنت');
@@ -389,6 +389,12 @@ async function addWorker(e){e.preventDefault();if(ISW())return;const em=($('#wEm
  $('#wBtn').disabled=false}
 /* ===== 3.40: ترتيب الإنتاج، ملصقات QR، المخزون، جدول التطعيم ===== */
 async function saveCfg(o){Object.assign(cfg,o);if(db){try{await db.doc(FP()+'settings/main').set(o,{merge:true})}catch(err){toast(why(err));return false}}render();return true}
+// نافذة تأكيد بستايل التطبيق بدل await ask(): أول سطر عنوان والباقي شرح، وترجع Promise<boolean>
+function ask(msg,o={}){return new Promise(res=>{const m=String(msg),i=m.indexOf('\n'),t=i<0?m:m.slice(0,i),b=i<0?'':m.slice(i).trim(),dv=(t.match(/^(حذف|إزالة)/)||[])[1],q=/تبي أسجّل/.test(m)?'إيه سجّل':/؟$/.test(t)?'إيه':'كمّل',ok=o.ok||dv||q,no=o.no||(dv||q==='كمّل'?'إلغاء':'لا');
+ const el=document.createElement('div');el.className='askbg';el.innerHTML=`<div class="ask" role="alertdialog" aria-modal="true"><h3>${esc(t)}</h3>${b?`<p>${esc(b)}</p>`:''}<div class="ask-b"><button type="button" class="btn${dv?' bad':''}" data-ok>${esc(ok)}</button><button type="button" class="btn ghost" data-no>${esc(no)}</button></div></div>`;
+ const kd=e=>{if(e.key==='Escape'){e.stopPropagation();done(false)}},done=v=>{document.removeEventListener('keydown',kd,true);el.classList.remove('on');setTimeout(()=>el.remove(),250);res(v)};
+ el.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('[data-ok]'))done(true);else if(e.target===el||e.target.closest('[data-no]'))done(false)});
+ document.addEventListener('keydown',kd,true);document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));if(navigator.vibrate)navigator.vibrate(8)})}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 /* المخزون: الموجود ناقص الصرف اليومي من آخر تحديث */
 function stockLeft(s){const d=Math.max(0,-daysTo(s.at||today())),left=Math.max(0,Math.round(((+s.qty||0)-(+s.daily||0)*d)*10)/10);return {left,days:+s.daily>0?Math.floor(left/+s.daily):null}}
@@ -721,7 +727,7 @@ async function save(e){e.preventDefault();
  const ed=editRec;
  if(!ed&&kidMulti.length>1&&MULTI_T.includes(formType)&&kidMulti.includes(r.pen)){const tg=kidMulti.slice(),now=Date.now(),docs=[];
   if(formType==='pull'){const short=tg.map(c=>({c,m:r.count-penInfo(c).chicks})).filter(x=>x.m>0);
-   if(short.length&&confirm('فيه '+fmt(short.length)+' محكر فروخها المسجّلة أقل من '+r.count+'.\n\nتبي أسجّل لها فقس تلقائي قبل '+cfg.pullAge+' يوم عشان تنضبط الأرقام؟'))short.forEach((x,k)=>docs.push({id:'h'+now.toString(36)+'m'+k,o:{pen:x.c,type:'hatch',count:x.m,date:addDays(r.date,-cfg.pullAge),note:'فقس تلقائي مع السحب',ts:now-1}}))}
+   if(short.length&&await ask('فيه '+fmt(short.length)+' محكر فروخها المسجّلة أقل من '+r.count+'.\n\nتبي أسجّل لها فقس تلقائي قبل '+cfg.pullAge+' يوم عشان تنضبط الأرقام؟'))short.forEach((x,k)=>docs.push({id:'h'+now.toString(36)+'m'+k,o:{pen:x.c,type:'hatch',count:x.m,date:addDays(r.date,-cfg.pullAge),note:'فقس تلقائي مع السحب',ts:now-1}}))}
   tg.forEach((c,k)=>docs.push({id:'m'+now.toString(36)+k.toString(36)+Math.random().toString(36).slice(2,5),o:{...r,pen:c,ts:now}}));
   if(db){for(let j=0;j<docs.length;j+=400){const b=db.batch();docs.slice(j,j+400).forEach(d=>b.set(db.doc(FP()+'records/'+d.id),d.o));b.commit().catch(err=>toast(why(err)))}}
   else{docs.forEach(d=>recs.push({id:d.id,...d.o}));render()}
@@ -738,7 +744,7 @@ async function save(e){e.preventDefault();
   else{docs.forEach(d=>recs.push({id:d.id,...d.o}));render()}
   markSaved(docs.map(d=>d.id));closeSheet();toast('تم التسجيل لـ '+fmt(tg.length)+' '+(hasCages()?'وحدة':'عشة'));return}
  if(!ed&&formType==='pull'&&r.pen!=='عام'){const av=penInfo(r.pen).chicks,miss=r.count-av;
-  if(miss>0&&confirm('مسجّل في '+r.pen+' '+av+' فرخ، وأنت ساحب '+r.count+'.\n\nتبي أسجّل فقس '+miss+' فرخ قبل '+cfg.pullAge+' يوم تلقائياً عشان تنضبط الأرقام؟')){
+  if(miss>0&&await ask('مسجّل في '+r.pen+' '+av+' فرخ، وأنت ساحب '+r.count+'.\n\nتبي أسجّل فقس '+miss+' فرخ قبل '+cfg.pullAge+' يوم تلقائياً عشان تنضبط الأرقام؟')){
    const h={pen:r.pen,type:'hatch',count:miss,date:addDays(r.date,-cfg.pullAge),note:'فقس تلقائي مع السحب',ts:Date.now()-1},hid='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
    if(db)db.doc(FP()+'records/'+hid).set(h).catch(err=>toast(why(err)));else recs.push({id:hid,...h})}}
  const id=ed?ed.id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -847,14 +853,14 @@ async function editPen(e){e.preventDefault();const old=editingPen;if(!old)return
  if(renamed&&usedPre(npre)&&(KINDS[npre]||'pen')!==okind)return err('المجموعة '+npre+' '+((KINDS[npre]||'pen')==='cage'?'محاكر':'عشش')+'، وهذا '+(okind==='cage'?'محكر':'عشة'));
  if(db&&!recsLoaded)return err('انتظر لين تتحمّل البيانات كاملة');
  if(addK){const st0=kidsOf(old).reduce((m,c)=>Math.max(m,penKey(c)[2]),0);if(st0+addK>999)return err('أقصى رقم محكر 999، تقدر تضيف '+fmt(Math.max(0,999-st0))+' بس');
-  const own=rawInfo(old);if(!kidsOf(old).length&&own.pairs>0&&!confirm('العشة '+old+' فيها '+fmt(own.pairs)+' زوج.\n\nبعد إضافة المحاكر، الأزواج تنحسب من المحاكر بس، وأزواج العشة القديمة تنشال.'+(own.eggs.length||own.chicks?'\nوالبيض والفروخ اللي فيها الحين تقدر تسجّل لها فقس وسحب على العشة نفسها عادي.':'')+'\n\nأكمل؟'))return}
+  const own=rawInfo(old);if(!kidsOf(old).length&&own.pairs>0&&!await ask('العشة '+old+' فيها '+fmt(own.pairs)+' زوج.\n\nبعد إضافة المحاكر، الأزواج تنحسب من المحاكر بس، وأزواج العشة القديمة تنشال.'+(own.eggs.length||own.chicks?'\nوالبيض والفروخ اللي فيها الحين تقدر تسجّل لها فقس وسحب على العشة نفسها عادي.':'')+'\n\nأكمل؟'))return}
  const nInfo={breed:($('#eBreed').value||'').trim().slice(0,40),desc:($('#eDesc').value||'').trim().slice(0,200)},oInfo=INFO[old]||{breed:'',desc:''},infoCh=renamed||nInfo.breed!==(oInfo.breed||'')||nInfo.desc!==(oInfo.desc||'');
  const delK=kIn?Math.max(0,kC-kT):0;
  if(delK){const ks=kidsOf(old).sort(penCmp);
   if(renamed)return err('غيّر الرمز لحاله، وبعدها عدّل عدد المحاكر');
   if(delK===ks.length){closeSheet();if(infoCh)await setInfo(old,nInfo);return delKids(old)}
   const gone=ks.slice(-delK),set=new Set(gone),mine=recs.filter(x=>set.has(x.pen)),other=mine.filter(x=>!isInit(x)).length;
-  if(!confirm('حذف آخر '+fmt(delK)+' محكر من '+old+' ('+gone[0]+' إلى '+gone[gone.length-1]+')؟'+(other?'\n\nتنبيه: بينحذف معها '+fmt(other)+' سجل (بيض، فقس، سحب…) وما ينرجع.':'')))return;
+  if(!await ask('حذف آخر '+fmt(delK)+' محكر من '+old+' ('+gone[0]+' إلى '+gone[gone.length-1]+')؟'+(other?'\n\nتنبيه: بينحذف معها '+fmt(other)+' سجل (بيض، فقس، سحب…) وما ينرجع.':'')))return;
   closeSheet();if(infoCh)await setInfo(old,nInfo);
   if(mine.length){if(db){try{for(let j=0;j<mine.length;j+=400){const b=db.batch();mine.slice(j,j+400).forEach(x=>b.delete(db.doc(FP()+'records/'+x.id)));await b.commit()}}catch(er){toast(why(er));return}}else recs=recs.filter(x=>!set.has(x.pen))}
   await savePens(null,gone,'تم حذف '+fmt(delK)+' محكر من '+old);penSheet(old);return}
@@ -884,7 +890,7 @@ async function delPen(){const p=editingPen;if(!p)return;
  if(db&&!recsLoaded){toast('انتظر لين تتحمّل البيانات كاملة');return}
  const kids=isKid(p)?[]:kidsOf(p),set=new Set([p,...kids]),mine=recs.filter(x=>set.has(x.pen)),n=mine.length;
  if(set.size>=PENS.length){toast('لازم تبقى عشة وحدة على الأقل');return}
- const U0=isCage(p)?'المحكر':'العشة',U=U0+' '+p+(kids.length?' ومحاكرها ('+kids.length+')':'');if(!confirm(n?'حذف '+U+' نهائياً؟ بينحذف معها '+fmt(n)+' سجل وما ينرجع.':'حذف '+U+'؟'))return;
+ const U0=isCage(p)?'المحكر':'العشة',U=U0+' '+p+(kids.length?' ومحاكرها ('+kids.length+')':'');if(!await ask(n?'حذف '+U+' نهائياً؟\nبينحذف معها '+fmt(n)+' سجل وما ينرجع':'حذف '+U+'؟'))return;
  closeSheet();
  if(n){if(db){try{for(let k=0;k<mine.length;k+=400){const b=db.batch();mine.slice(k,k+400).forEach(x=>b.delete(db.doc(FP()+'records/'+x.id)));await b.commit()}}catch(er){toast(why(er));return}}
   else{recs=recs.filter(x=>!set.has(x.pen))}}
@@ -893,7 +899,7 @@ async function delPen(){const p=editingPen;if(!p)return;
 async function delKids(p){if(ISW())return;const kids=kidsOf(p);if(!kids.length)return;
  if(db&&!recsLoaded){toast('انتظر لين تتحمّل البيانات كاملة');return}
  const set=new Set(kids),mine=recs.filter(x=>set.has(x.pen)),other=mine.filter(x=>!isInit(x)).length,pairs=penInfo(p).pairs;
- if(!confirm('حذف كل محاكر '+p+' ('+fmt(kids.length)+' محكر)؟\n\nالعشة '+p+' تبقى، وترجع عشة عادية فيها '+fmt(pairs)+' زوج (تقدر تعدّل العدد بعدين).'+(other?'\n\nتنبيه: بينحذف معها '+fmt(other)+' سجل للمحاكر (بيض، فقس، سحب…) وما ينرجع.':'')))return;
+ if(!await ask('حذف كل محاكر '+p+' ('+fmt(kids.length)+' محكر)؟\n\nالعشة '+p+' تبقى، وترجع عشة عادية فيها '+fmt(pairs)+' زوج (تقدر تعدّل العدد بعدين).'+(other?'\n\nتنبيه: بينحذف معها '+fmt(other)+' سجل للمحاكر (بيض، فقس، سحب…) وما ينرجع.':'')))return;
  closeSheet();
  if(mine.length){if(db){try{for(let j=0;j<mine.length;j+=400){const b=db.batch();mine.slice(j,j+400).forEach(x=>b.delete(db.doc(FP()+'records/'+x.id)));await b.commit()}}catch(er){toast(why(er));return}}
   else recs=recs.filter(x=>!set.has(x.pen))}
@@ -905,7 +911,7 @@ async function delGroup(k){const pens=PENS.filter(p=>penGroup(p)===k),set=new Se
  if(pens.length===PENS.length){toast('لازم تبقى عشة وحدة على الأقل');return}
  if(db&&!recsLoaded){toast('انتظر لين تتحمّل البيانات كاملة');return}
  const mine=recs.filter(x=>set.has(x.pen)),init=mine.filter(isInit).length,other=mine.length-init,U=KINDS[k]==='cage'?'محكر':'عشة';
- if(!confirm('حذف المجموعة '+k+' ('+fmt(pens.length)+' '+U+')؟'+(other?'\n\nتنبيه: بينحذف معها '+fmt(other)+' سجل (بيض، فقس، سحب…) وما ينرجع.':'')))return;
+ if(!await ask('حذف المجموعة '+k+' ('+fmt(pens.length)+' '+U+')؟'+(other?'\n\nتنبيه: بينحذف معها '+fmt(other)+' سجل (بيض، فقس، سحب…) وما ينرجع.':'')))return;
  if(mine.length){if(db){try{for(let j=0;j<mine.length;j+=400){const b=db.batch();mine.slice(j,j+400).forEach(x=>b.delete(db.doc(FP()+'records/'+x.id)));await b.commit()}}catch(er){toast(why(er));return}}
   else recs=recs.filter(x=>!set.has(x.pen))}
  await savePens(null,pens,'تم حذف المجموعة '+k)}
@@ -965,7 +971,7 @@ async function saveBulk(e){e.preventDefault();const date=$('#bDate').value||toda
  const btn=e.target.querySelector('[type=submit]');if(btn.disabled)return;btn.disabled=true;
  const now=Date.now();const docs=items.map((x,k)=>({id:'p'+now.toString(36)+k,data:Object.assign({pen:x.pen,type:'pull',count:x.c,dest,date,ts:now},price>0?{price,amount:Math.round(x.c*price*100)/100}:{})}));
  const short=items.map(x=>({pen:x.pen,m:x.c-penInfo(x.pen).chicks})).filter(x=>x.m>0);
- if(short.length&&confirm(fmt(short.length)+' '+(hasCages()?'وحدة':'عشة')+' سحبها أكثر من الفروخ المسجّلة فيها (الفرق '+short.reduce((a,x)=>a+x.m,0)+' فرخ).\n\nتبي أسجّل فقس تلقائي قبل '+cfg.pullAge+' يوم بالفرق عشان تنضبط الأرقام؟'))
+ if(short.length&&await ask(fmt(short.length)+' '+(hasCages()?'وحدة':'عشة')+' سحبها أكثر من الفروخ المسجّلة فيها (الفرق '+short.reduce((a,x)=>a+x.m,0)+' فرخ).\n\nتبي أسجّل فقس تلقائي قبل '+cfg.pullAge+' يوم بالفرق عشان تنضبط الأرقام؟'))
   short.forEach((x,k)=>docs.unshift({id:'h'+now.toString(36)+k,data:{pen:x.pen,type:'hatch',count:x.m,date:addDays(date,-cfg.pullAge),note:'فقس تلقائي مع السحب',ts:now-1}}));
  if(db){for(let j=0;j<docs.length;j+=400){const b=db.batch();docs.slice(j,j+400).forEach(d=>b.set(db.doc(FP()+'records/'+d.id),d.data));b.commit().catch(err=>toast(why(err)))}}
  else{docs.forEach(d=>recs.push({id:d.id,...d.data}));render()}
@@ -1059,7 +1065,7 @@ function colsSheet(kind){colKind=kind;colDraft=JSON.parse(JSON.stringify(sheetCo
   else if(b.dataset.a==='on'){const [c]=colDraft.splice(i,1);c.on=true;const last=colDraft.map(x=>x.on).lastIndexOf(true);colDraft.splice(last+1,0,c);colsRender()}
   else if(b.dataset.a==='rm'){colDraft.splice(i,1);colsRender()}
   else if(b.dataset.a==='add'){if(colDraft.length>=10)return toast('أقصى شي ١٠ أعمدة');colDraft.push({id:'u'+Date.now().toString(36),ar:'',ur:'',am:'',w:12,on:true});colsRender();const ins=box.querySelectorAll('input[data-k=ar]');ins[ins.length-1].focus()}
-  else if(b.dataset.a==='reset'){if(!confirm('ترجع أعمدة '+(colKind==='daily'?'ورقة المتابعة':'ورقة السحب')+' مثل الأصل؟'))return;await colsSave(null)}
+  else if(b.dataset.a==='reset'){if(!await ask('ترجع أعمدة '+(colKind==='daily'?'ورقة المتابعة':'ورقة السحب')+' مثل الأصل؟'))return;await colsSave(null)}
   else if(b.dataset.a==='save'){const v=colDraft.filter(c=>c.on&&c.ar.trim());if(!v.length)return toast('لازم عمود واحد ظاهر على الأقل');
    await colsSave(colDraft.map(c=>({id:c.id,ar:c.ar.trim(),ur:(c.ur||'').trim(),am:(c.am||'').trim(),w:+c.w||12,on:!!c.on})))}})}
 function colsRender(){const box=sh.querySelector('#colsBox');if(!box)return;
@@ -1133,7 +1139,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 setTimeout(checkUpdate,3000);setInterval(checkUpdate,30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 function closeMenu(){const m=document.querySelector('.rmenu');if(m)m.remove()}
 async function delBulk(id){const rec=recs.find(x=>x.id===id);if(!rec)return;const all=recs.filter(x=>x.bulk&&x.ts===rec.ts&&x.type===rec.type);
- if(!confirm('حذف الدفعة كاملة؟\n'+(T[rec.type]?.n||rec.type)+' مسجّل لـ '+all.length+' وحدة بتاريخ '+fd(rec.date)+'. ما ينرجع.'))return;
+ if(!await ask('حذف الدفعة كاملة؟\n'+(T[rec.type]?.n||rec.type)+' مسجّل لـ '+all.length+' وحدة بتاريخ '+fd(rec.date)+'. ما ينرجع.'))return;
  if(db){try{for(let j=0;j<all.length;j+=400){const b=db.batch();all.slice(j,j+400).forEach(x=>b.delete(db.doc(FP()+'records/'+x.id)));await b.commit()}}catch(err){toast(why(err));return}}
  else{const ids=new Set(all.map(x=>x.id));recs=recs.filter(x=>!ids.has(x.id));render()}
  toast('تم حذف الدفعة ('+fmt(all.length)+')')}
@@ -1149,7 +1155,7 @@ let undo=null,tt=0;
 function toast(t,u){$('#toastT').textContent=t;undo=u||null;$('#toastB').style.display=u?'':'none';$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),u?5000:1800)}
 $('#toastB').onclick=async()=>{if(undo){const u=undo;undo=null;await u()}$('#toast').classList.remove('on')};
 async function del(id){const x=recs.find(r=>r.id===id);if(!x)return;
- if(!confirm('حذف سجل «'+(T[x.type]?.n||x.type)+'» للعشة '+x.pen+' بتاريخ '+fd(x.date)+'؟'))return;const {id:_,...data}=x;
+ if(!await ask('حذف سجل «'+(T[x.type]?.n||x.type)+'» للعشة '+x.pen+' بتاريخ '+fd(x.date)+'؟'))return;const {id:_,...data}=x;
  if(db){try{await db.doc(FP()+'records/'+id).delete()}catch(_){toast('تعذّر الحذف');return}}else{recs=recs.filter(r=>r.id!==id);render()}
  toast('تم حذف السجل',async()=>{if(db)await db.doc(FP()+'records/'+id).set(data);else{recs.push(x);render()}})}
 function csv(btn){const rows=[['التاريخ','العشة','النوع','العدد','المبلغ','التفاصيل']].concat(sorted(recs).map(x=>[x.date,x.pen,T[x.type]?.n||x.type,x.count||'',x.amount||'',desc(x)]));
@@ -1199,7 +1205,7 @@ document.addEventListener('click',e=>{
  const lt=t.closest('[data-logt]');if(lt){logType=lt.dataset.logt;vLog();return}
  if(t.closest('[data-addexp]')){formSheet('عام','expense');return}
  if(t.closest('[data-report]')){makeReport(moneyMonth);return}
- const rcd=t.closest('[data-rcdel]');if(rcd){if(!confirm('حذف هذا المصروف الثابت؟ (اللي انضاف قبل يبقى بالسجل)'))return;saveRecurring((cfg.recurring||[]).filter(r=>r.id!==rcd.dataset.rcdel));return}
+ const rcd=t.closest('[data-rcdel]');if(rcd){ask('حذف هذا المصروف الثابت؟\nاللي انضاف قبل يبقى بالسجل').then(ok=>{if(ok)saveRecurring((cfg.recurring||[]).filter(r=>r.id!==rcd.dataset.rcdel))});return}
  if(t.closest('[data-rcadd]')){const a=toNum($('#rcAmt').value),d=Math.round(toNum($('#rcDay').value));if(!(a>0)){$('#rcErr').textContent='اكتب المبلغ';return}if(!(d>=1&&d<=28)){$('#rcErr').textContent='اليوم من 1 إلى 28';return}saveRecurring([...(cfg.recurring||[]),{id:Date.now().toString(36),cat:$('#rcCat').value,amount:a,day:d}]).then(ok=>{if(ok)toast('انضاف، وبيتسجّل كل شهر يوم '+d)});return}
  if(t.closest('[data-logexp]')){openSheet(`<div class="shd"><h2>تصدير السجل</h2>${X}</div><div class="card rows"><button class="row srow" data-logrep>${sico('doc')}<div class="grow"><div class="t">تقرير PDF</div><div class="s">السجل بالفلتر الحالي، جاهز للطباعة أو الواتساب</div></div></button><button class="row srow" id="csv">${sico('out')}<div class="grow"><div class="t">نسخ لإكسل (CSV)</div><div class="s">كل السجلات</div></div></button></div>`,true);return}
  if(t.closest('[data-logrep]')){makeLogReport();return}
@@ -1217,8 +1223,8 @@ document.addEventListener('click',e=>{
  {const vx=t.closest('[data-vax]');if(vx){vaxSheet(vx.dataset.vax);return}}
  {const vg=t.closest('[data-vaxgo]');if(vg){vaxForm(vg.dataset.vaxgo);return}}
  if(t.closest('[data-stadd]')){const id=$('#stForm').dataset.id,s0=(cfg.stock||[]).find(x=>x.id===id),a=toNum(digits($('#stAdd').value));if(!s0)return;if(!(a>0)){$('#stErr').textContent='اكتب الكمية';return}const L=stockLeft(s0);saveCfg({stock:cfg.stock.map(x=>x.id===id?{...x,qty:Math.round((L.left+a)*10)/10,at:today()}:x)}).then(ok=>{if(ok){stockSheet(id);toast('زاد المخزون')}});return}
- if(t.closest('[data-stdel]')){const id=$('#stForm').dataset.id;if(!confirm('حذف الصنف؟'))return;saveCfg({stock:cfg.stock.filter(x=>x.id!==id)}).then(ok=>ok&&closeSheet());return}
- if(t.closest('[data-vxdel]')){const id=$('#vxForm').dataset.id;if(!confirm('حذف التطعيم الدوري؟ (السجلات تبقى)'))return;saveCfg({vax:cfg.vax.filter(x=>x.id!==id)}).then(ok=>ok&&closeSheet());return}
+ if(t.closest('[data-stdel]')){const id=$('#stForm').dataset.id;ask('حذف الصنف؟').then(y=>{if(y)saveCfg({stock:cfg.stock.filter(x=>x.id!==id)}).then(ok=>ok&&closeSheet())});return}
+ if(t.closest('[data-vxdel]')){const id=$('#vxForm').dataset.id;ask('حذف التطعيم الدوري؟\nالسجلات اللي قبل تبقى').then(y=>{if(y)saveCfg({vax:cfg.vax.filter(x=>x.id!==id)}).then(ok=>ok&&closeSheet())});return}
  if(t.closest('[data-rank]')){rankSheet();return}
  {const rd=t.closest('[data-rankd]');if(rd){rankDays=+rd.dataset.rankd;rankSheet();return}}
  if(t.closest('[data-qr]')){qrSheet();return}

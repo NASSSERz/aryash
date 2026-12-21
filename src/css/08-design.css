@@ -1124,3 +1124,14 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 .lgo p{margin:2px 0 0;color:var(--mute);font-size:13px;line-height:1.7;max-width:280px}
 .lgo-b{display:grid;gap:8px}
 .btn.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad);box-shadow:none}
+
+/* 3.44.0 نافذة التأكيد (ask) فوق كل شي */
+.askbg{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;padding:0 10px calc(env(safe-area-inset-bottom) + 10px);background:#0000;transition:background .25s}
+.askbg.on{background:#0008}
+.ask{width:min(440px,100%);background:var(--card);border-radius:28px;padding:22px 18px 16px;box-shadow:var(--sh2);transform:translateY(110%);transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+.askbg.on .ask{transform:none}
+.ask h3{margin:0 4px 6px;font-size:16px;font-weight:700;line-height:1.6;text-align:center}
+.ask p{margin:0 4px 4px;color:var(--mute);font-size:13.5px;line-height:1.75;text-align:center;white-space:pre-line}
+.ask-b{display:grid;gap:8px;margin-top:16px}
+.ask-b .btn{height:50px;border-radius:16px;margin:0}
+@media(min-width:700px){.askbg{align-items:center}}
