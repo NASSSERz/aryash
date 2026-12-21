@@ -404,3 +404,25 @@ def test_sheet_close_button_pops_then_closes(app):
     assert app.evaluate("()=>document.querySelector('#sheet .shd .x').classList.contains('pop')")
     app.wait_for_timeout(500)
     assert not app.evaluate("()=>document.querySelector('#sheetBg').classList.contains('on')")
+
+
+def test_sheet_type_change_keeps_height_and_title(app):
+    """تغيير النوع يغيّر العنوان، والورقة الكاملة ما تنكمش"""
+    go(app, 'home'); app.wait_for_timeout(600)
+    app.click('#fab'); app.wait_for_timeout(600)
+    app.evaluate("()=>{document.querySelector('#sheet').scrollTop=60}"); app.wait_for_timeout(600)
+    h1 = app.evaluate("()=>document.querySelector('#sheet').offsetHeight")
+    app.click('#sheet [data-type=expense]'); app.wait_for_timeout(600)
+    h2 = app.evaluate("()=>document.querySelector('#sheet').offsetHeight")
+    assert abs(h1 - h2) < 4
+    assert 'مصروف' in app.inner_text('#sheet .shd h2')
+
+
+def test_fab_only_on_home_and_nav_fixed(app):
+    """زر الإضافة بالرئيسية بس، والبار نفس العرض بكل الصفحات"""
+    go(app, 'home'); app.wait_for_timeout(700)
+    w1 = app.evaluate("()=>document.querySelector('#nav').offsetWidth")
+    assert app.evaluate("()=>getComputedStyle(document.querySelector('#fab')).opacity") == '1'
+    go(app, 'log'); app.wait_for_timeout(700)
+    assert app.evaluate("()=>getComputedStyle(document.querySelector('#fab')).opacity") == '0'
+    assert app.evaluate("()=>document.querySelector('#nav').offsetWidth") == w1

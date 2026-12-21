@@ -488,7 +488,7 @@ function openSheet(html,half){const was=bg.classList.contains('on'),wasHalf=bg.c
  sh.style.transform=sh.style.transition='';
  if(half&&PAGED()){
   if(was&&!wasHalf&&paged()&&under){under.innerHTML=sh.innerHTML;under.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));under.classList.toggle('titled',bg.classList.contains('titled'));under.hidden=false}
-  sh.classList.remove('noanim');sh.style.maxHeight='';bg.classList.remove('big');sh.innerHTML=SBAR+html;sh.scrollTop=0;bg.classList.add('on','half');if(!was)lockScroll(true);return}
+  sh.classList.remove('noanim');sh.style.maxHeight=sh.style.minHeight='';bg.classList.remove('big');sh.innerHTML=SBAR+html;sh.scrollTop=0;bg.classList.add('on','half');if(!was)lockScroll(true);return}
  const wy=scrollY,back=wasHalf&&clearUnder();bg.classList.remove('half');
  if(wasHalf&&was&&!paged()&&PAGED()){unlockScroll();lockScroll()}
  sh.classList.toggle('noanim',back);sh.innerHTML=SBAR+html;sh.scrollTop=0;sh.scrollLeft=0;bg.classList.add('on');lockScroll();sbarTitle();if(paged())scrollTo(0,back?wy:0)}
@@ -520,7 +520,7 @@ function titles(){if(bg.classList.contains('on')){if(bg.classList.contains('half
 addEventListener('scroll',titles,{passive:true});sh.addEventListener('scroll',titles,{passive:true});
 sh.addEventListener('scroll',()=>{if(bg.classList.contains('half')&&!bg.classList.contains('big')&&sh.scrollTop>6&&!drag)bg.classList.add('big')},{passive:true});
 const topH=()=>document.documentElement.style.setProperty('--toph',topBar.offsetHeight+'px');topH();addEventListener('resize',topH);
-function hideSheet(){formParent=null;clearUnder();bg.classList.remove('half','titled','big');sh.style.maxHeight='';sh.classList.remove('noanim');sh.style.transform=sh.style.transition='';if(bg.classList.contains('on')&&document.body.classList.contains('paged')){const a=$('main');if(a){a.classList.remove('pop');void a.offsetWidth;a.classList.add('pop')}}bg.classList.remove('on');sheetPen=null;unlockScroll();lastFocus&&lastFocus.focus&&lastFocus.focus()}
+function hideSheet(){formParent=null;clearUnder();bg.classList.remove('half','titled','big');sh.style.maxHeight=sh.style.minHeight='';sh.classList.remove('noanim');sh.style.transform=sh.style.transition='';if(bg.classList.contains('on')&&document.body.classList.contains('paged')){const a=$('main');if(a){a.classList.remove('pop');void a.offsetWidth;a.classList.add('pop')}}bg.classList.remove('on');sheetPen=null;unlockScroll();lastFocus&&lastFocus.focus&&lastFocus.focus()}
 function closeSheet(){hideSheet();if(hasSheetState()&&!pendBack)pendBack=setTimeout(()=>{pendBack=null;if(!bg.classList.contains('on')&&hasSheetState()){ignorePop=true;history.back()}},0)}
 addEventListener('popstate',()=>{closeMenu();if(ignorePop){ignorePop=false;return}if(bg.classList.contains('on')&&formParent&&$('#form')){const p=formParent;formParent=null;try{history.pushState({sheet:1},'')}catch(_){}penSheet(p);return}if(bg.classList.contains('on')){if(pendBack){clearTimeout(pendBack);pendBack=null}closeMenu&&closeMenu();hideSheet()}})
 function penSheet(p,keep){sheetPen=p;const i=penInfo(p);
@@ -1102,7 +1102,7 @@ document.addEventListener('click',e=>{
  const cq=t.closest('[data-cq]');if(cq){setCount(+cq.dataset.cq);return}
  const dq=t.closest('[data-dq]');if(dq){const d=$('#fDate');d.value=addDays(today(),-dq.dataset.dq);d.dispatchEvent(new Event('change',{bubbles:true}));dqSync();return}
  if(t.closest('[data-unfocus]')){const f=$('#form');if(f)f.classList.remove('focus');const h=sh.querySelector('.fhd');if(h)h.remove();return}
- const ty=t.closest('[data-type]');if(ty){formType=ty.dataset.type;sh.querySelectorAll('[data-type]').forEach(b=>b.classList.toggle('on',b===ty));if(formType==='expense'&&!editRec&&!$('#fPen').value.startsWith('*'))$('#fPen').value='عام';penOpts();drawFields();if(editRec)fillRec(editRec);return}
+ const ty=t.closest('[data-type]');if(ty){formType=ty.dataset.type;if(bg.classList.contains('half')&&!bg.classList.contains('big'))sh.style.minHeight=sh.offsetHeight+'px';{const h2=sh.querySelector('.shd h2');if(h2&&!editRec)h2.textContent='تسجيل '+T[formType].n}sh.querySelectorAll('[data-type]').forEach(b=>b.classList.toggle('on',b===ty));if(formType==='expense'&&!editRec&&!$('#fPen').value.startsWith('*'))$('#fPen').value='عام';penOpts();drawFields();if(editRec)fillRec(editRec);return}
  const mo=t.closest('[data-more]');if(mo){openMenu(mo);return}
  const ed=t.closest('[data-edit]');if(ed){const x=recs.find(r=>r.id===ed.dataset.edit);if(x)formSheet(x.pen,x.type,x);return}
  const db_=t.closest('[data-delbulk]');if(db_){delBulk(db_.dataset.delbulk);return}

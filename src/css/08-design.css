@@ -943,3 +943,19 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
  html,body,*{scrollbar-width:none}
  html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0}
 }
+
+/* 3.36.4 — الورقة الكاملة ثابتة الطول ما تنكمش لما يتغيّر النوع، والمحاكر دايم ٥ أعمدة */
+@media(max-width:699px){
+ body .sheet-bg.half .sheet{min-height:0;transition:max-height .38s cubic-bezier(.2,.8,.2,1),min-height .38s cubic-bezier(.2,.8,.2,1),width .38s cubic-bezier(.2,.8,.2,1),margin .38s cubic-bezier(.2,.8,.2,1),border-radius .38s}
+ body .sheet-bg.half.big .sheet{min-height:calc(100vh - env(safe-area-inset-top) - 10px)!important;min-height:calc(100dvh - env(safe-area-inset-top) - 10px)!important}
+ .kgrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+
+/* 3.37 — زر الإضافة بالرئيسية بس: البار ثابت بنفس العرض بكل الصفحات، والزر يطلع وينطفي بنفس حركة الفقاعة */
+@media (max-width:899px){
+ body .nav{inset-inline-end:91px}
+ body[data-view] .fab{display:flex;transition:transform .42s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+ body:not([data-view=home]) .fab,body.fabhide:not([data-view=home]) .fab{transform:scale(.4);opacity:0;pointer-events:none;transition:transform .22s cubic-bezier(.4,0,1,1),opacity .18s}
+ body[data-view=home] .fab{transform:none;opacity:1;pointer-events:auto}
+ body[data-view=home] .fab:active{transform:scale(1.12)}
+}
