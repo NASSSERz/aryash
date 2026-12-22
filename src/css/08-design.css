@@ -1135,3 +1135,28 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 .ask-b{display:grid;gap:8px;margin-top:16px}
 .ask-b .btn{height:50px;border-radius:16px;margin:0}
 @media(min-width:700px){.askbg{align-items:center}}
+
+/* 3.46.0 صفحة اختيار العشش للأوراق: مرتبة بنفس عناصر التطبيق */
+.pkhd{gap:8px}
+.pkhd h2{flex:1;font-size:22px!important}
+.pksub{margin:-6px 2px 14px;color:var(--mute);font-size:13px}
+.pkrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center}
+.pkrow button,.pkgrid button{height:34px;padding:0 14px;border-radius:99px;border:0;background:light-dark(#2c371d0f,#ffffff12);box-shadow:inset 0 0 0 .5px light-dark(#2c371d26,#ffffff2e);color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+.pkrow button small{font-size:11.5px;opacity:.7;font-weight:500}
+.pkrow button.on,.pkgrid button.on{background:var(--pri);color:var(--pri-ink);box-shadow:none}
+.pkrow button.part{box-shadow:inset 0 0 0 1.5px var(--pri)}
+.pkrow .fsep{width:1px;height:18px;background:var(--line);margin:0 2px}
+.pkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;margin-bottom:10px}
+.pkgrid button{padding:0 4px;font-weight:700}
+.pkgrid button:not(.on){color:var(--mute)}
+.pkn{margin:0 2px 14px;color:var(--mute);font-size:12.5px;text-align:center}
+.pkopt{margin-bottom:10px}
+.pkopt .lini{margin:0!important;border-radius:0;background:none}
+.pkc{gap:12px}
+.pkc>span{font-weight:600;font-size:14px}
+.pkc .seg{display:grid;grid-template-columns:repeat(3,1fr);flex:none;width:min(240px,62%);margin:0}
+.pkc .seg button{padding:6px 2px;font-size:12.5px;line-height:1.3}
+.pkc .seg small{display:block;font-size:10.5px;opacity:.7;font-weight:500}
+.pkfoot{margin-top:6px}
+.pkgrid button.on{background:color-mix(in srgb,var(--pri) 18%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pri) 45%,transparent)}
+.pkgrid button:not(.on){background:none;color:var(--mute);opacity:.6;box-shadow:inset 0 0 0 1px var(--line)}

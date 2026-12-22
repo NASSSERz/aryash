@@ -485,8 +485,6 @@ function vSettings(){
  <div class="row acc"><span class="avatar">${esc((userEmail||'?')[0].toUpperCase())}</span><div class="grow"><div class="t" dir="ltr">${esc(userEmail)}</div><div class="s">${ISW()?'عامل':'المالك'}${FNAME?' · '+esc(FNAME):''}</div></div><button class="link" id="logout">خروج</button></div></div></div>
  <p class="vfoot">أرياش · نسخة <span dir="ltr">${APP_VER}</span> · ${fmt(recs.length)} سجل</p>`;
 }
-function docSheet(f){const t=f==='daily'?'ورقة المتابعة الأسبوعية':'ورقة السحب';
- openSheet(`${SBAR}<div class="sh"><h3>${t}</h3></div><div class="docs"><button class="btn" data-print="${f}">طباعة / PDF</button>${ISW()?'':`<button class="btn ghost" data-cols="${f}">ترتيب الأعمدة</button>`}<p class="foot">تطلع لك شاشة الطباعة: اطبعها، أو من زر المشاركة احفظها PDF أو أرسلها للعامل بالواتساب.</p></div>`,true)}
 function workerSheet(){
  openSheet(`${SBAR}<div class="sh"><h3>إضافة عامل</h3></div><form id="wForm" class="wform" novalidate><p class="foot">اكتب إيميله وكلمة مرور يدخل فيها (٦ خانات أو أكثر)، وعطه رابط التطبيق</p>
  <input id="wEmail" type="email" dir="ltr" placeholder="worker@gmail.com" autocomplete="off">
@@ -1042,20 +1040,20 @@ let pickKind='daily',excl=new Set((()=>{try{return JSON.parse(store.get('ar.exc'
 const selPens=()=>TOP().filter(p=>!excl.has(p));
 const topOnly=()=>store.get('ar.top.'+pickKind)==='1';
 const selLeaves=()=>selPens().flatMap(p=>{const k=topOnly()?[]:kidsOf(p);return k.length?k:[p]});
-function pickHTML(){const sel=new Set(selPens()),n=sel.size,on='background:var(--pri);color:var(--pri-ink);border-color:var(--pri)';
- const gs=groupsOf(TOP());
- return `<div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn ghost" style="height:42px;font-size:14px" data-selall>الكل</button><button class="btn ghost" style="height:42px;font-size:14px" data-selnone>بدون</button></div>
- ${gs.length>1?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${gs.map(g=>{const c=g.pens.filter(p=>sel.has(p)).length;return `<button class="chip" data-selgrp="${g.k}" dir="ltr" style="min-height:38px;padding:0 14px;font-size:14px;cursor:pointer;${c===g.pens.length?on:''}">${g.k} · ${c}/${g.pens.length}</button>`}).join('')}</div>`:''}
- <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">${TOP().map(p=>`<button class="chip" data-selpen="${p}" dir="ltr" aria-pressed="${sel.has(p)}" style="min-height:40px;min-width:52px;justify-content:center;padding:0 10px;font-size:14px;font-weight:700;cursor:pointer;${sel.has(p)?on:''}">${p}</button>`).join('')}</div>
- <div class="sum" style="justify-content:center;margin-bottom:10px">المحدد: <b class="num">${fmt(n)}</b> من ${fmt(TOP().length)} وحدة</div>
- ${TOP().some(p=>kidsOf(p).length)?`<label class="lini" style="margin:0 0 14px"><span>العشش بس<small>سطر لكل عشة، بدون المحاكر اللي داخلها</small></span><input type="checkbox" switch data-toponly${topOnly()?' checked':''}></label>`:''}
- ${(()=>{const L=selLeaves().length,k=sheetK(pickKind);return `<div class="f" style="margin-bottom:12px"><label>كم عمود بالصفحة</label><div class="seg" id="pkCols" style="display:grid;grid-template-columns:repeat(3,1fr)">${[1,2,3].map(c=>`<button type="button" data-pkc="${c}" class="${c===k?'on':''}">${fmt(c)}${c>1?' أعمدة':' عمود'}<small style="display:block;font-size:11px;opacity:.75">${fmt(sheetPages(L,c))} صفحة</small></button>`).join('')}</div>${k>1?'<p style="color:var(--mute);font-size:12px;margin:6px 4px 0">عمود الملاحظات ينشال، والمحاكر تنقسم على الأعمدة جنب بعض. تقدر تشيل أعمدة من «أعمدة الأوراق» عشان تكبر الخانات.</p>':''}</div>`})()}
- <button class="btn" id="pickGo" ${n?'':'disabled'}>تجهيز الورقة</button>`}
+function pickHTML(){const sel=new Set(selPens()),n=sel.size,T0=TOP(),all=n===T0.length;
+ const gs=groupsOf(T0),L=selLeaves().length,k=sheetK(pickKind);
+ return `<div class="pkrow"><button type="button" data-selall class="${all?'on':''}">الكل</button><button type="button" data-selnone class="${n?'':'on'}">بدون</button>${gs.length>1?'<span class="fsep"></span>'+gs.map(g=>{const c=g.pens.filter(p=>sel.has(p)).length;return `<button type="button" data-selgrp="${g.k}" dir="ltr" class="${c===g.pens.length?'on':c?'part':''}">${g.k} <small>${c}/${g.pens.length}</small></button>`}).join(''):''}</div>
+ <div class="pkgrid">${T0.map(p=>`<button type="button" data-selpen="${p}" dir="ltr" aria-pressed="${sel.has(p)}" class="${sel.has(p)?'on':''}">${p}</button>`).join('')}</div>
+ <p class="pkn">المحدد ${fmt(n)} من ${fmt(T0.length)}${L!==n?` · ${fmt(L)} سطر بالورقة`:''}</p>
+ <div class="card rows pkopt">
+ ${T0.some(p=>kidsOf(p).length)?`<label class="row lini"><span>العشش بس<small>سطر لكل عشة، بدون المحاكر اللي داخلها</small></span><input type="checkbox" switch data-toponly${topOnly()?' checked':''}></label>`:''}
+ <div class="row pkc"><span class="grow">بالصفحة</span><div class="seg" id="pkCols">${[1,2,3].map(c=>`<button type="button" data-pkc="${c}" class="${c===k?'on':''}">${fmt(c)} ${c>1?'أعمدة':'عمود'}<small>${(q=>q===1?'صفحة وحدة':arN(q,'صفحة','صفحتين','صفحات','صفحة'))(sheetPages(L,c))}</small></button>`).join('')}</div></div></div>
+ ${k>1?'<p class="pkn">عمود الملاحظات ينشال، والمحاكر تنقسم على الأعمدة جنب بعض</p>':''}
+ <div class="ffoot pkfoot"><button class="btn" id="pickGo" ${n?'':'disabled'}>تجهيز الورقة</button></div>`}
 let colDraft=null,colKind='daily';
 function colsSheet(kind){colKind=kind;colDraft=JSON.parse(JSON.stringify(sheetCols(kind)));sheetPen=null;
- openSheet(`<div class="shd"><h2>أعمدة الأوراق</h2>${X}</div><div class="seg" id="colSeg" style="display:grid;grid-template-columns:1fr 1fr;margin-bottom:12px"><button data-ck="daily" class="${kind==='daily'?'on':''}">ورقة المتابعة</button><button data-ck="pull" class="${kind==='pull'?'on':''}">ورقة السحب</button></div><div id="colsBox"></div>`);
+ openSheet(`<div class="shd"><h2>أعمدة ${kind==='daily'?'ورقة المتابعة':'ورقة السحب'}</h2>${X}</div><div id="colsBox"></div>`);
  colsRender();
- sh.querySelector('#colSeg').addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(b&&b.dataset.ck!==colKind)colsSheet(b.dataset.ck)});
  const box=sh.querySelector('#colsBox');
  box.addEventListener('input',e=>{const r=e.target.closest('[data-ci]');if(!r)return;const c=colDraft[+r.dataset.ci],k=e.target.dataset.k;if(k)c[k]=e.target.type==='checkbox'?e.target.checked:e.target.value.slice(0,40)});
  box.addEventListener('change',e=>{if(e.target.type==='checkbox')colsRender()});
@@ -1084,7 +1082,7 @@ async function colsSave(list){const sc={...(cfg.sheetCols||{})};if(list)sc[colKi
  toast(list?'تم حفظ الأعمدة':'رجعت الأعمدة للأصل');closeSheet()}
 function printSheet(kind){pickKind=kind;sheetPen=null;
  const name=kind==='daily'?'ورقة المتابعة الأسبوعية':'ورقة السحب';
- openSheet(`<div class="shd"><h2>${name}</h2>${X}</div><h3 style="margin:0 4px 10px;font-size:15px">اختر العشش اللي تبيها في الورقة</h3><div id="pickBox">${pickHTML()}</div>`)}
+ openSheet(`<div class="shd pkhd"><h2>${name}</h2>${ISW()?'':`<button class="gpill" data-cols="${kind}"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16M9 4v16M15 4v16"/></svg>الأعمدة</button>`}${X}</div><p class="pksub">اختر العشش اللي تطلع في الورقة</p><div id="pickBox">${pickHTML()}</div>`)}
 function pickSave(){store.set('ar.exc',JSON.stringify([...excl].filter(p=>TOP().includes(p))));const b=$('#pickBox');if(b)b.innerHTML=pickHTML()}
 function pickClick(t){
  const sp=t.closest('[data-selpen]');if(sp){const p=sp.dataset.selpen;excl.has(p)?excl.delete(p):excl.add(p);pickSave();return true}
@@ -1244,7 +1242,7 @@ document.addEventListener('click',e=>{
  const pd=t.closest('[data-pday]');if(pd){const d=+pd.dataset.pday;const set=new Set(cfg.pullDays);set.has(d)?set.delete(d):set.add(d);cfg.pullDays=[...set].sort();vSettings();if(db){db.doc(FP()+'settings/main').set({pullDays:cfg.pullDays},{merge:true}).catch(err=>toast(why(err)))}return}
  const pr=t.closest('[data-print]');if(pr){printSheet(pr.dataset.print);return}
  const cl=t.closest('[data-cols]');if(cl&&!ISW()){colsSheet(cl.dataset.cols);return}
- const dc=t.closest('[data-docs]');if(dc){docSheet(dc.dataset.docs);return}
+ const dc=t.closest('[data-docs]');if(dc){printSheet(dc.dataset.docs);return}
  if(t.closest('[data-addw]')&&!ISW()){workerSheet();return}
  const sp=t.closest('[data-stp]');if(sp){const i=$('#'+sp.dataset.stp);if(i){const v=Math.max(+i.min,Math.min(+i.max,(+i.value||0)+ +sp.dataset.d));if(v!==+i.value){i.value=v;i.dispatchEvent(new Event('change',{bubbles:true}))}}return}
  if(pickClick(t))return;

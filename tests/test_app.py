@@ -309,9 +309,8 @@ def test_sheet_columns_per_page_cut_pages(app):
     seed(app, {'settings/pens': {'list': lst, 'kinds': {p: 'pen' for p in pens}, 'info': {}}})
     go(app, 'settings')
     app.evaluate("()=>document.querySelector('[data-docs=\"pull\"]').click()"); app.wait_for_timeout(400)
-    app.evaluate("()=>document.querySelector('[data-print=\"pull\"]').click()"); app.wait_for_timeout(300)
     txt = lambda c: app.inner_text(f'#pkCols [data-pkc="{c}"]')
-    assert '4' in txt(1) and '2' in txt(2) and '1' in txt(3)
+    assert '4' in txt(1) and 'صفحتين' in txt(2) and 'وحدة' in txt(3)
     app.click('#pkCols [data-pkc="3"]'); app.wait_for_timeout(200)
     assert app.evaluate("()=>document.querySelector('#pkCols [data-pkc=\"3\"]').classList.contains('on')")
     assert app.evaluate("()=>localStorage.getItem('ar.sk.pull')") == '3'
@@ -619,7 +618,6 @@ def test_print_pick_top_pens_only(app):
                'records/k1': {'pen': 'A1-1', 'type': 'pair', 'count': 1, 'date': '2026-12-01', 'ts': 1}})
     go(app, 'settings')
     app.evaluate("()=>document.querySelector('[data-docs=\"pull\"]').click()"); app.wait_for_timeout(400)
-    app.evaluate("()=>document.querySelector('[data-print]').click()"); app.wait_for_timeout(400)
     assert app.locator('[data-toponly]').count() == 1
     assert not app.is_checked('[data-toponly]')
     app.click('#pickBox .lini'); app.wait_for_timeout(300)
