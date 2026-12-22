@@ -1040,13 +1040,15 @@ const sheetK=kind=>{const v=+store.get('ar.sk.'+kind);return v>=1&&v<=3?v:1};
 const sheetPages=(n,k)=>k>1?Math.ceil(n/(20*k)):(()=>{const g={};selLeaves().forEach(p=>{const q=isKid(p)?parentOf(p):penGroup(p);g[q]=(g[q]||0)+1});return Object.values(g).reduce((a,c)=>a+Math.ceil(c/20),0)})();
 let pickKind='daily',excl=new Set((()=>{try{return JSON.parse(store.get('ar.exc')||'[]')}catch(_){return []}})());
 const selPens=()=>TOP().filter(p=>!excl.has(p));
-const selLeaves=()=>selPens().flatMap(p=>{const k=kidsOf(p);return k.length?k:[p]});
+const topOnly=()=>store.get('ar.top.'+pickKind)==='1';
+const selLeaves=()=>selPens().flatMap(p=>{const k=topOnly()?[]:kidsOf(p);return k.length?k:[p]});
 function pickHTML(){const sel=new Set(selPens()),n=sel.size,on='background:var(--pri);color:var(--pri-ink);border-color:var(--pri)';
  const gs=groupsOf(TOP());
  return `<div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn ghost" style="height:42px;font-size:14px" data-selall>الكل</button><button class="btn ghost" style="height:42px;font-size:14px" data-selnone>بدون</button></div>
  ${gs.length>1?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${gs.map(g=>{const c=g.pens.filter(p=>sel.has(p)).length;return `<button class="chip" data-selgrp="${g.k}" dir="ltr" style="min-height:38px;padding:0 14px;font-size:14px;cursor:pointer;${c===g.pens.length?on:''}">${g.k} · ${c}/${g.pens.length}</button>`}).join('')}</div>`:''}
  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">${TOP().map(p=>`<button class="chip" data-selpen="${p}" dir="ltr" aria-pressed="${sel.has(p)}" style="min-height:40px;min-width:52px;justify-content:center;padding:0 10px;font-size:14px;font-weight:700;cursor:pointer;${sel.has(p)?on:''}">${p}</button>`).join('')}</div>
  <div class="sum" style="justify-content:center;margin-bottom:10px">المحدد: <b class="num">${fmt(n)}</b> من ${fmt(TOP().length)} وحدة</div>
+ ${TOP().some(p=>kidsOf(p).length)?`<label class="lini" style="margin:0 0 14px"><span>العشش بس<small>سطر لكل عشة، بدون المحاكر اللي داخلها</small></span><input type="checkbox" switch data-toponly${topOnly()?' checked':''}></label>`:''}
  ${(()=>{const L=selLeaves().length,k=sheetK(pickKind);return `<div class="f" style="margin-bottom:12px"><label>كم عمود بالصفحة</label><div class="seg" id="pkCols" style="display:grid;grid-template-columns:repeat(3,1fr)">${[1,2,3].map(c=>`<button type="button" data-pkc="${c}" class="${c===k?'on':''}">${fmt(c)}${c>1?' أعمدة':' عمود'}<small style="display:block;font-size:11px;opacity:.75">${fmt(sheetPages(L,c))} صفحة</small></button>`).join('')}</div>${k>1?'<p style="color:var(--mute);font-size:12px;margin:6px 4px 0">عمود الملاحظات ينشال، والمحاكر تنقسم على الأعمدة جنب بعض. تقدر تشيل أعمدة من «أعمدة الأوراق» عشان تكبر الخانات.</p>':''}</div>`})()}
  <button class="btn" id="pickGo" ${n?'':'disabled'}>تجهيز الورقة</button>`}
 let colDraft=null,colKind='daily';
@@ -1089,6 +1091,7 @@ function pickClick(t){
  const sg=t.closest('[data-selgrp]');if(sg){const ps=TOP().filter(p=>penGroup(p)===sg.dataset.selgrp),all=ps.every(p=>!excl.has(p));ps.forEach(p=>all?excl.add(p):excl.delete(p));pickSave();return true}
  if(t.closest('[data-selall]')){excl.clear();pickSave();return true}
  if(t.closest('[data-selnone]')){TOP().forEach(p=>excl.add(p));pickSave();return true}
+ if(t.matches&&t.matches('[data-toponly]')){store.set('ar.top.'+pickKind,t.checked?'1':'0');pickSave();return true}
  const pc=t.closest('[data-pkc]');if(pc){store.set('ar.sk.'+pickKind,pc.dataset.pkc);pickSave();return true}
  if(t.closest('#pickGo')){const l=selLeaves();if(l.length)makeSheet(pickKind,l);return true}
  return false}

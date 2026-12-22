@@ -611,3 +611,19 @@ def test_logged_out_flag_shows_login_at_boot():
         assert pg.evaluate("()=>localStorage.getItem('ar.authed')") == '0'
         b.close()
     assert errs == [], errs
+
+
+def test_print_pick_top_pens_only(app):
+    """ورقة السحب: خيار «العشش بس» يطلع سطر لكل عشة بدون محاكرها"""
+    seed(app, {'settings/pens': {'list': ['A1', 'A2', 'A1-1', 'A1-2', 'A1-3']},
+               'records/k1': {'pen': 'A1-1', 'type': 'pair', 'count': 1, 'date': '2026-12-01', 'ts': 1}})
+    go(app, 'settings')
+    app.evaluate("()=>document.querySelector('[data-docs=\"pull\"]').click()"); app.wait_for_timeout(400)
+    app.evaluate("()=>document.querySelector('[data-print]').click()"); app.wait_for_timeout(400)
+    assert app.locator('[data-toponly]').count() == 1
+    assert not app.is_checked('[data-toponly]')
+    app.click('#pickBox .lini'); app.wait_for_timeout(300)
+    assert app.is_checked('[data-toponly]')
+    assert app.evaluate("()=>localStorage.getItem('ar.top.pull')") == '1'
+    app.click('#pickBox .lini'); app.wait_for_timeout(300)
+    assert not app.is_checked('[data-toponly]')
