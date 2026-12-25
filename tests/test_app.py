@@ -664,3 +664,41 @@ def test_inventory_no_double_count(app):
     assert app.input_value('[data-iv=A1][data-k=e]') == '17'
     assert app.input_value('[data-iv=A1][data-k=c]') == '12'
     assert app.input_value('[data-iv=A2][data-k=e]') == '4'
+
+
+def test_inventory_whole_pen(app):
+    """جرد العشة كاملة: سطر واحد للعشة، والفرق ينقسم على المحاكر بدون تكرار"""
+    import datetime
+    d = lambda n: (datetime.date.today() - datetime.timedelta(days=n)).isoformat()
+    docs = {'settings/pens': {'list': ['A1', 'A1-1', 'A1-2', 'A1-3', 'A2']}}
+    for k in (1, 2, 3):
+        docs[f'records/k{k}'] = {'pen': f'A1-{k}', 'type': 'pair', 'count': 1, 'date': d(60), 'note': 'العدد الأولي', 'ts': k}
+    docs['records/e1'] = {'pen': 'A1-1', 'type': 'egg', 'count': 2, 'date': d(17), 'ts': 10}
+    docs['records/e2'] = {'pen': 'A1-2', 'type': 'egg', 'count': 2, 'date': d(5), 'ts': 11}
+    seed(app, docs)
+    go(app, 'home')
+    app.evaluate("document.querySelector('#invGo').click()"); app.wait_for_timeout(400)
+    app.click('[data-ivmode=pen]'); app.wait_for_timeout(400)
+    assert app.locator('[data-ivr]').count() == 2            # A1 و A2 بس
+    assert app.input_value('[data-iv=A1][data-k=e]') == '4'
+    # بيضتين فقست (من الأقدم A1-1) + بيضة جديدة
+    app.fill('[data-iv=A1][data-k=e]', '3'); app.fill('[data-iv=A1][data-k=c]', '2'); app.wait_for_timeout(200)
+    app.click('#ivSave'); app.wait_for_timeout(800)
+    new = app.evaluate("()=>Object.values(window.__store).filter(r=>r.inv)")
+    h = [r for r in new if r['type'] == 'hatch']
+    assert len(h) == 1 and h[0]['pen'] == 'A1-1' and h[0]['count'] == 2
+    eg = [r for r in new if r['type'] == 'egg']
+    assert len(eg) == 1 and eg[0]['pen'] == 'A1' and eg[0]['count'] == 1
+    app.evaluate("document.querySelector('#invGo').click()"); app.wait_for_timeout(400)
+    assert app.input_value('[data-iv=A1][data-k=e]') == '3'
+    assert app.input_value('[data-iv=A1][data-k=c]') == '2'
+
+
+def test_inventory_from_new_record(app):
+    """«جرد» موجود في التسجيل الجديد ويفتح شاشة الجرد"""
+    seed(app, {'settings/pens': {'list': ['A1', 'A2']}})
+    go(app, 'home')
+    app.evaluate("document.querySelector('#fab').click()"); app.wait_for_timeout(500)
+    app.click('[data-invform]'); app.wait_for_timeout(500)
+    assert app.locator('#invF').count() == 1
+    assert app.locator('[data-ivr]').count() == 2
