@@ -14,6 +14,8 @@ const penGroup=p=>penKey(p)[0];
 let KINDS={},INFO={}; /* INFO: وصف كل عشة/محكر {A2:{breed:'هوملي',desc:'...'}} محفوظ في settings/pens.info */
 const isCage=p=>isKid(p)||KINDS[penGroup(p)]==='cage';
 const hasCages=()=>PENS.some(isCage);
+/* نظام الحظيرة: عشش بس، محاكر بس، أو الاثنين — يخفي الخيارات اللي ما تخصك */
+const SYS=()=>['pen','cage','both'].includes(cfg.sys)?cfg.sys:'both';
 const unitN=p=>isCage(p)?'محكر':'عشة';
 const arN=(n,one,two,few,many)=>n===1?one:n===2?two:fmt(n)+' '+(n>2&&n<11?few:many);
 function groupsOf(list){const g={};for(const p of list){const k=penGroup(p);(g[k]=g[k]||[]).push(p)}return Object.keys(g).sort().map(k=>({k,pens:g[k].sort(penCmp)}))}
@@ -467,6 +469,7 @@ function vSettings(){
  const doc=(f,t,d)=>{const n=sheetCols(f).filter(c=>c.on).length;return `<button class="row srow" data-docs="${f}">${sico('doc')}<div class="grow"><div class="t">${t}</div><div class="s">${d} · ${fmt(n)} ${n>10?'عمود':'أعمدة'}</div></div>${chev}</button>`};
  const pd=cfg.pullDays.length?[...cfg.pullDays].sort((a,b)=>a-b).map(d=>DAYS3[d][0]).join('، '):'';
  $('#v-settings').innerHTML=`<div class="sec"><h2>المزرعة</h2><div class="card rows">
+ <div class="row own" style="flex-wrap:wrap">${sico('box')}<div class="grow"><div class="t">نظام الحظيرة</div><div class="s">يخفي الخيارات اللي ما تخصك</div></div><div class="seg sysg" role="group" aria-label="نظام الحظيرة">${[['pen','عشش'],['cage','محاكر'],['both','الاثنين']].map(([k,l])=>`<button type="button" data-sys="${k}" class="${SYS()===k?'on':''}" aria-pressed="${SYS()===k}">${l}</button>`).join('')}</div></div>
  <div class="row">${sico('egg')}<div class="grow"><div class="t">مدة الحضانة</div><div class="s">يوم من البيض للفقس</div></div>${step('hd',cfg.hatchDays,10,30)}</div>
  <div class="row">${sico('clock')}<div class="grow"><div class="t">عمر السحب</div><div class="s">يوم من الفقس لين يجهز</div></div>${step('pa',cfg.pullAge,14,45)}</div>
  <div class="row pdrow">${sico('cal')}<div class="grow"><div class="t">أيام السحب</div><div class="s">${pd||'ما فيه أيام'}</div></div></div>
@@ -757,7 +760,7 @@ function nextLetter(){const used=new Set(groupsOf(PENS).map(g=>g.k));for(let c=6
 let pKind='pen';
 function addPensSheet(){sheetPen=null;const L=nextLetter();pKind='pen';
  openSheet(`<div class="shd"><h2>إضافة</h2>${X}</div><form id="penForm" novalidate>
- <div class="f"><label>النوع</label><div class="pk"><button type="button" data-pkind="pen" class="on">عشش<br><span style="font-size:11px;font-weight:500">أزواج كثيرة مع بعض</span></button><button type="button" data-pkind="nest">عشش فيها محاكر<br><span style="font-size:11px;font-weight:500">كل عشة مقسومة محاكر</span></button><button type="button" data-pkind="cage">محاكر لحالها<br><span style="font-size:11px;font-weight:500">زوج واحد في كل محكر</span></button></div></div>
+ ${(()=>{const K={pen:'<button type="button" data-pkind="pen">عشش<br><span style="font-size:11px;font-weight:500">أزواج كثيرة مع بعض</span></button>',nest:'<button type="button" data-pkind="nest">عشش فيها محاكر<br><span style="font-size:11px;font-weight:500">كل عشة مقسومة محاكر</span></button>',cage:'<button type="button" data-pkind="cage">محاكر لحالها<br><span style="font-size:11px;font-weight:500">زوج واحد في كل محكر</span></button>'},ks=SYS()==='pen'?['pen']:SYS()==='cage'?['cage']:['pen','nest','cage'];return `<div class="f"${ks.length<2?' style="display:none"':''}><label>النوع</label><div class="pk">${ks.map((k,j)=>j?K[k]:K[k].replace('data-pkind','class="on" data-pkind')).join('')}</div></div>`})()}
  <div class="f"><label for="pPre">حرف المجموعة</label><input id="pPre" maxlength="3" dir="ltr" autocapitalize="characters" autocomplete="off" value="${L}" placeholder="B" style="text-transform:uppercase;font-weight:700;text-align:center"></div>
  <div class="g2"><div class="f"><label for="pFrom">من رقم</label><input id="pFrom" inputmode="numeric" value="1" style="text-align:center"></div>
  <div class="f"><label for="pTo">إلى رقم</label><input id="pTo" inputmode="numeric" value="20" placeholder="اتركه فاضي لعشة وحدة" style="text-align:center"></div></div>
@@ -768,7 +771,7 @@ function addPensSheet(){sheetPen=null;const L=nextLetter();pKind='pen';
  <label id="pFullF" style="display:none;align-items:center;gap:10px;margin:0 4px 12px;font-weight:600"><input type="checkbox" id="pFull" checked style="width:22px;height:22px;accent-color:var(--pri)">فيها أزواج الحين (زوج في كل محكر)</label>
  <p class="s" id="pTip" style="color:var(--mute);font-size:13px;margin:0 4px 12px">لعشة وحدة (مثل B7): اكتب 7 في «من» وامسح «إلى».</p>
  <div class="card" id="pPrev" style="padding:14px;margin-bottom:12px;text-align:center;font-weight:600"></div>
- <div class="err" id="pErr"></div><button class="btn" type="submit" id="pBtn">إضافة</button></form>`);penPreview()}
+ <div class="err" id="pErr"></div><button class="btn" type="submit" id="pBtn">إضافة</button></form>`);penPreview();if(SYS()==='cage'){const b=sh.querySelector('[data-pkind=cage]');if(b)b.click()}}
 function penRange(){const pre=($('#pPre').value||'').trim().toUpperCase(),a=toNum($('#pFrom').value),b=($('#pTo').value||'').trim()===''?a:toNum($('#pTo').value),cage=pKind==='cage',pp=cage?($('#pFull').checked?1:0):toNum($('#pPairs')?$('#pPairs').value:''),N=cage?'محكر':'عشة';
  const gk=usedPre(pre)?(KINDS[pre]||'pen'):null;if(gk&&gk!==pKind)return {err:'المجموعة '+pre+' موجودة وهي '+(gk==='cage'?'محاكر':'عشش')+'، اختر حرف ثاني'};
  if(!/^[A-Z]{1,3}$/.test(pre))return {err:'الحرف لازم يكون إنجليزي (مثل B)'};
@@ -979,7 +982,7 @@ async function saveBulk(e){e.preventDefault();const date=$('#bDate').value||toda
 /* الجرد: العامل يكتب الموجود (بيض، فروخ) والتالف، والتطبيق يقارن بآخر حالة ويحسب الجديد بدون تكرار */
 function invCalc(E,C,e,c,t){const h=Math.max(0,c-C),l=Math.max(0,C-c),x=e-E+h+t;return {h,l,n:Math.max(0,x),bad:t+Math.max(0,-x)}}
 let invMode=store.get('ar.invMode')||'cage';
-function invUnits(only){if(invMode==='pen'||!hasCages()){const tp=only?(isKid(only)?parentOf(only):only):null;return [{k:'__all',l:'العشش',u:(tp?[tp]:TOP()).map(p=>[p,p])}]}const G=[];const solo=TOP().filter(p=>!kidsOf(p).length),nest=TOP().filter(p=>kidsOf(p).length);
+function invUnits(only){const md=SYS()==='pen'?'pen':SYS()==='cage'?'cage':invMode;if(md==='pen'||!hasCages()){const tp=only?(isKid(only)?parentOf(only):only):null;return [{k:'__all',l:'العشش',u:(tp?[tp]:TOP()).map(p=>[p,p])}]}const G=[];const solo=TOP().filter(p=>!kidsOf(p).length),nest=TOP().filter(p=>kidsOf(p).length);
  if(solo.length)G.push({k:'__solo',l:nest.length?'العشش':'الكل',u:solo.map(p=>[p,p])});nest.forEach(p=>G.push({k:p,l:p,u:kidsOf(p).map(c=>[c,c.slice(p.length+1)])}));
  if(!only)return G;if(isKid(only))return [{k:only,l:only,u:[[only,only]]}];const g=G.find(g=>g.k===only);return g?[g]:[{k:only,l:only,u:[[only,only]]}]}
 function invRow(c,lbl,g){const i=penInfo(c),E=i.eggN,C=i.chicks,st=(k,v,cls)=>`<div class="ivn ${cls}"><button type="button" data-ivs="${c}|${k}|1" aria-label="زيادة">+</button><input inputmode="numeric" data-iv="${c}" data-k="${k}" value="${v}" aria-label="${({e:'بيض موجود',c:'فروخ موجودة',t:'بيض تالف',d:'نفوق'})[k]} ${c}"><button type="button" data-ivs="${c}|${k}|-1" aria-label="نقص">−</button></div>`;
@@ -1001,7 +1004,7 @@ let invOnly=null;
 function invSheet(only){sheetPen=null;invOnly=only||null;const G=invUnits(invOnly),act=G[0]&&G[0].k;
  openSheet(`<div class="shd"><h2>جرد${invOnly?' <span dir="ltr">'+esc(invOnly)+'</span>':''}</h2>${X}</div><form id="invF" novalidate>
  <p class="ivtip">اكتب الموجود قدامك الحين، والتطبيق يحسب الجديد لحاله. البيض المكسور أو الخربان أو اللي انشال اكتبه بـ«تالف»، والطيور الميتة بـ«نفوق». الفروخ الميتة لا تكتبها: تنقص من «فروخ موجودة» والتطبيق يحسبها.</p>
- ${hasCages()&&!(invOnly&&isKid(invOnly))?`<div class="seg ivm" role="group" aria-label="الجرد حسب"><button type="button" data-ivmode="pen" class="${invMode==='pen'?'on':''}">العشة كاملة</button><button type="button" data-ivmode="cage" class="${invMode!=='pen'?'on':''}">كل محكر</button></div>`:''}
+ ${SYS()==='both'&&hasCages()&&!(invOnly&&isKid(invOnly))?`<div class="seg ivm" role="group" aria-label="الجرد حسب"><button type="button" data-ivmode="pen" class="${invMode==='pen'?'on':''}">العشة كاملة</button><button type="button" data-ivmode="cage" class="${invMode!=='pen'?'on':''}">كل محكر</button></div>`:''}
  <div class="f"><label for="ivDate">التاريخ</label><input id="ivDate" type="date" value="${today()}" max="${today()}"></div>
  ${G.length>1?`<div class="bpk">${G.map(g=>`<button type="button" class="${g.k===act?'on':''}" data-ivpick="${esc(g.k)}"><b dir="ltr">${esc(g.l)}</b><small>${fmt(g.u.length)} ${g.k==='__solo'?'عشة':'محكر'}</small></button>`).join('')}</div>`:''}
  <div class="ivh"><span></span><span style="color:var(--vio)">بيض موجود</span><span style="color:var(--chk)">فروخ موجودة</span><span style="color:var(--bad)">بيض تالف</span><span style="color:var(--mute)">نفوق</span></div>
@@ -1098,7 +1101,7 @@ function pickHTML(){const sel=new Set(selPens()),n=sel.size,T0=TOP(),all=n===T0.
  <div class="pkgrid">${T0.map(p=>`<button type="button" data-selpen="${p}" dir="ltr" aria-pressed="${sel.has(p)}" class="${sel.has(p)?'on':''}">${p}</button>`).join('')}</div>
  <p class="pkn">المحدد ${fmt(n)} من ${fmt(T0.length)}${L!==n?` · ${fmt(L)} سطر بالورقة`:''}</p>
  <div class="card rows pkopt">
- ${T0.some(p=>kidsOf(p).length)?`<label class="row lini"><span>العشش بس<small>سطر لكل عشة، بدون المحاكر اللي داخلها</small></span><input type="checkbox" switch data-toponly${topOnly()?' checked':''}></label>`:''}
+ ${SYS()==='both'&&T0.some(p=>kidsOf(p).length)?`<label class="row lini"><span>العشش بس<small>سطر لكل عشة، بدون المحاكر اللي داخلها</small></span><input type="checkbox" switch data-toponly${topOnly()?' checked':''}></label>`:''}
  <div class="row pkc"><span class="grow">بالصفحة</span><div class="seg" id="pkCols">${[1,2,3].map(c=>`<button type="button" data-pkc="${c}" class="${c===k?'on':''}">${fmt(c)} ${c>1?'أعمدة':'عمود'}<small>${(q=>q===1?'صفحة وحدة':arN(q,'صفحة','صفحتين','صفحات','صفحة'))(sheetPages(L,c))}</small></button>`).join('')}</div></div></div>
  ${k>1?'<p class="pkn">عمود الملاحظات ينشال، والمحاكر تنقسم على الأعمدة جنب بعض</p>':''}
  <div class="ffoot pkfoot"><button class="btn" id="pickGo" ${n?'':'disabled'}>تجهيز الورقة</button></div>`}
@@ -1270,7 +1273,7 @@ document.addEventListener('click',e=>{
  const hl=t.closest('a[href^="#"]');if(hl&&V[hl.getAttribute('href').slice(1)]){e.preventDefault();tab(hl.getAttribute('href').slice(1));return}
  const md=t.closest('[data-mode]');if(md&&md.closest('.mode')){setMode(md.dataset.mode);return}
  if(t.closest('#csv')||t.closest('#csv2')){csv();return}
- if(t.closest('#bulkPull')||t.closest('#bulkPull2')){bulkSheet();return}if(t.closest('#invGo')||t.closest('#invGo2')){invSheet();return}if(t.closest('[data-invform]')){const p=formPen;invSheet(p&&p!=='عام'&&p[0]!=='*'?p:null);return}{const iv=t.closest('[data-inv]');if(iv){invSheet(iv.dataset.inv);return}}{const st=t.closest('[data-ivs]');if(st){e.preventDefault();invStep(st);return}}{const im=t.closest('[data-ivmode]');if(im){invMode=im.dataset.ivmode;store.set('ar.invMode',invMode);invSheet(invOnly);return}}{const ik=t.closest('[data-ivpick]');if(ik){invPick(ik.dataset.ivpick);return}}
+ if(t.closest('#bulkPull')||t.closest('#bulkPull2')){bulkSheet();return}if(t.closest('#invGo')||t.closest('#invGo2')){invSheet();return}{const fy=t.closest('[data-fsys]');if(fy){fy.parentNode.querySelectorAll('[data-fsys]').forEach(b=>b.classList.toggle('on',b===fy));return}}{const sy=t.closest('[data-sys]');if(sy){if(ISW())return;cfg.sys=sy.dataset.sys;vSettings();if(db)db.doc(FP()+'settings/main').set({sys:cfg.sys},{merge:true}).catch(err=>toast(why(err)));toast(cfg.sys==='pen'?'صار نظامك عشش':cfg.sys==='cage'?'صار نظامك محاكر':'صار نظامك عشش ومحاكر');return}}if(t.closest('[data-invform]')){const p=formPen;invSheet(p&&p!=='عام'&&p[0]!=='*'?p:null);return}{const iv=t.closest('[data-inv]');if(iv){invSheet(iv.dataset.inv);return}}{const st=t.closest('[data-ivs]');if(st){e.preventDefault();invStep(st);return}}{const im=t.closest('[data-ivmode]');if(im){invMode=im.dataset.ivmode;store.set('ar.invMode',invMode);invSheet(invOnly);return}}{const ik=t.closest('[data-ivpick]');if(ik){invPick(ik.dataset.ivpick);return}}
  if(t.closest('#addPens')){addPensSheet();return}
  {const st=t.closest('[data-stock]');if(st){stockSheet(st.dataset.stock);return}}
  {const vx=t.closest('[data-vax]');if(vx){vaxSheet(vx.dataset.vax);return}}
@@ -1359,7 +1362,7 @@ else{
  $('#farmForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('#fName').value.trim().slice(0,40),er=$('#fErr');er.textContent='';if(!n){er.textContent='اكتب اسم الحظيرة';return}
   const em=userEmail.toLowerCase(),f='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);$('#fBtn').disabled=true;
   try{const b=fs.batch();b.set(fs.doc('farms/'+f),{name:n,owner:em,created:Date.now()});b.set(fs.doc('members/'+em),{farm:f,role:'owner'});await b.commit();
-   await fs.doc('farms/'+f+'/settings/pens').set({list:[],empty:true},{merge:true});$('#fName').value=''}
+   await fs.doc('farms/'+f+'/settings/pens').set({list:[],empty:true},{merge:true});const sy=($('#farmForm [data-fsys].on')||{dataset:{}}).dataset.fsys||'both';cfg.sys=sy;await fs.doc('farms/'+f+'/settings/main').set({sys:sy},{merge:true});$('#fName').value=''}
   catch(x){er.textContent=why(x)}$('#fBtn').disabled=false});
  $('#fOut').addEventListener('click',()=>firebase.auth().signOut());
  const farmNew=on=>{const L=$('#login');L.classList.toggle('farm',on);L.classList.toggle('on',on);if(on){$('#fMail').textContent=userEmail;clearTimeout(timer);stMsg('')}};
@@ -1386,7 +1389,7 @@ else{
   unsub.push(fs.doc(FP()+'settings/team').onSnapshot(s=>{const w=s.exists&&Array.isArray(s.data().workers)?s.data().workers.filter(x=>typeof x==='string').map(x=>x.toLowerCase()):[];
    const r=FARM?ROLE:w.includes((userEmail||'').toLowerCase())?'worker':'owner';store.set('ar.role.'+userEmail,r);const ch=r!==ROLE||w.join()!==TEAM.join();TEAM=w;ROLE=r;document.body.dataset.role=r;
    if(ch){if(r==='worker'&&view==='money'){tab('home');return}liveRender()}},()=>{if(FARM)return;ROLE='owner';document.body.dataset.role='owner';liveRender()}));
-  unsub.push(fs.doc(FP()+'settings/main').onSnapshot(s=>{if(s.exists){const d=s.data(),h=+d.hatchDays,a=+d.pullAge;let ch=false;if(h>=10&&h<=30&&h!==cfg.hatchDays){cfg.hatchDays=h;ch=true}if(a>=14&&a<=45&&a!==cfg.pullAge){cfg.pullAge=a;ch=true}if(d.sheetCols&&typeof d.sheetCols==='object'&&JSON.stringify(d.sheetCols)!==JSON.stringify(cfg.sheetCols)){cfg.sheetCols=d.sheetCols;ch=true}if(Array.isArray(d.pullDays)){const pd=d.pullDays.filter(x=>x>=0&&x<=6).sort();if(pd.join()!==cfg.pullDays.join()){cfg.pullDays=pd;ch=true}}if(Array.isArray(d.recurring)&&JSON.stringify(d.recurring)!==JSON.stringify(cfg.recurring)){cfg.recurring=d.recurring.filter(r=>r&&r.id&&+r.amount>0&&r.day>=1&&r.day<=28);ch=true}for(const k of ['stock','vax'])if(Array.isArray(d[k])&&JSON.stringify(d[k])!==JSON.stringify(cfg[k])){cfg[k]=d[k].filter(x=>x&&x.id&&x.name);ch=true}if(ch)liveRender();applyRecurring()}},()=>{}));
+  unsub.push(fs.doc(FP()+'settings/main').onSnapshot(s=>{if(s.exists){const d=s.data(),h=+d.hatchDays,a=+d.pullAge;let ch=false;if(d.sys&&d.sys!==cfg.sys){cfg.sys=d.sys;ch=true}if(h>=10&&h<=30&&h!==cfg.hatchDays){cfg.hatchDays=h;ch=true}if(a>=14&&a<=45&&a!==cfg.pullAge){cfg.pullAge=a;ch=true}if(d.sheetCols&&typeof d.sheetCols==='object'&&JSON.stringify(d.sheetCols)!==JSON.stringify(cfg.sheetCols)){cfg.sheetCols=d.sheetCols;ch=true}if(Array.isArray(d.pullDays)){const pd=d.pullDays.filter(x=>x>=0&&x<=6).sort();if(pd.join()!==cfg.pullDays.join()){cfg.pullDays=pd;ch=true}}if(Array.isArray(d.recurring)&&JSON.stringify(d.recurring)!==JSON.stringify(cfg.recurring)){cfg.recurring=d.recurring.filter(r=>r&&r.id&&+r.amount>0&&r.day>=1&&r.day<=28);ch=true}for(const k of ['stock','vax'])if(Array.isArray(d[k])&&JSON.stringify(d[k])!==JSON.stringify(cfg[k])){cfg[k]=d[k].filter(x=>x&&x.id&&x.name);ch=true}if(ch)liveRender();applyRecurring()}},()=>{}));
   unsub.push(fs.collection(FP()+'records').onSnapshot({includeMetadataChanges:true},snap=>{clearTimeout(timer);if(!snap.metadata.fromCache)recsLoaded=true;if(recs.length&&!snap.docChanges().length)return;recs=snap.docs.map(d=>({id:d.id,...d.data()}));
    stMsg(recs.length||snap.metadata.fromCache?'':(PENS.length?'ما فيه بيانات بعد — من الإعدادات اضغط «الأعداد الأولية» لإضافة أزواج العشش':''));liveRender()},
    err=>{if(err.code==='permission-denied'&&FARM&&subTry<2){subTry++;const f0=FARM;setTimeout(()=>{if(FARM===f0){unsub.forEach(x=>x());unsub=[];subData()}},1500*subTry);return}

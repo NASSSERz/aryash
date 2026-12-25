@@ -556,13 +556,14 @@ def test_new_account_creates_farm():
         assert 'a@b.c' in pg.text_content('#fMail')
         pg.click('#fBtn'); pg.wait_for_timeout(200)
         assert 'اكتب اسم' in pg.text_content('#fErr')
-        pg.fill('#fName', 'حظيرة سعد'); pg.click('#fBtn'); pg.wait_for_timeout(800)
+        pg.fill('#fName', 'حظيرة سعد'); pg.click('[data-fsys=cage]'); pg.click('#fBtn'); pg.wait_for_timeout(800)
         st = pg.evaluate("()=>window.__store")
         m = st['members/a@b.c']
         assert m['role'] == 'owner'
         f = m['farm']
         assert st[f'farms/{f}'] == {'name': 'حظيرة سعد', 'owner': 'a@b.c', 'created': st[f'farms/{f}']['created']}
         assert st[f'farms/{f}/settings/pens']['list'] == [] and st[f'farms/{f}/settings/pens']['empty']
+        assert st[f'farms/{f}/settings/main']['sys'] == 'cage'
         assert not pg.evaluate("()=>document.querySelector('#login').classList.contains('on')")
         pg.evaluate("()=>{location.hash='#settings'}"); pg.wait_for_timeout(500)
         assert 'حظيرة سعد' in pg.text_content('.acc')
@@ -702,3 +703,19 @@ def test_inventory_from_new_record(app):
     app.click('[data-invform]'); app.wait_for_timeout(500)
     assert app.locator('#invF').count() == 1
     assert app.locator('[data-ivr]').count() == 2
+
+
+def test_farm_system_hides_options(app):
+    """نظام الحظيرة: عشش بس = ما يطلع خيار المحاكر، والجرد بالعشة بدون اختيار"""
+    seed(app, {'settings/pens': {'list': ['A1', 'A1-1', 'A1-2', 'A2']}})
+    go(app, 'settings')
+    app.click('[data-sys=pen]'); app.wait_for_timeout(400)
+    assert app.evaluate("()=>window.__store['settings/main'].sys") == 'pen'
+    go(app, 'home')
+    app.evaluate("document.querySelector('#invGo').click()"); app.wait_for_timeout(400)
+    assert app.locator('[data-ivmode]').count() == 0
+    assert app.locator('[data-ivr]').count() == 2          # A1 كاملة و A2
+    app.keyboard.press('Escape'); app.wait_for_timeout(400); go(app, 'pens')
+    app.evaluate("document.querySelector('#addPens').click()"); app.wait_for_timeout(500)
+    assert app.locator('[data-pkind]').count() == 1
+    assert not app.is_visible('[data-pkind]')

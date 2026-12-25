@@ -1186,3 +1186,5 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 #invGo .ico{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
 #invF .bfoot .err:empty{display:none}
 .ivm{margin:0 0 12px}.ivm button{flex:1}
+.sysg{width:100%;margin-top:8px}.sysg button{flex:1}
+.row .sysg{flex-basis:100%}

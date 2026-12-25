@@ -60,7 +60,7 @@ git add -A && git commit -m "X.Y.Z: …" && git push origin HEAD:main
   - `pen:'عام'` للمصاريف العامة. التسجيلات الأولية: `type:'pair', note:'العدد الأولي'` (`isInit`).
   - **الجرد** (`invSheet`/`saveInv`): العامل يكتب الموجود (بيض، فروخ) + بيض تالف + نفوق، والتطبيق يقارن بالحالة الحالية (`invCalc`) ويولّد سجلات egg/hatch(+bad)/death عادية عليها `inv:1`. أول جرد لوحدة ما لها بيض قبل = رصيد أول `open:1` وما ينحسب إنتاج.
   - المصاريف الثابتة تنسجل تلقائياً بمعرّف `rc_<id>_<YYYYMM>` (ما تتكرر).
-- `settings/main`: `hatchDays`, `pullAge`, `pullDays`, `sheetCols`, `recurring`.
+- `settings/main`: `hatchDays`, `pullAge`, `pullDays`, `sheetCols`, `recurring`, `sys` (نظام الحظيرة: `pen` عشش / `cage` محاكر / `both`؛ `SYS()` يخفي خيارات النظام الثاني).
 - `settings/pens`: `list` (الرموز)، `kinds`، `info` (`{A2:{breed,desc}}`).
 - `settings/team`: `workers` (إيميلات العمال).
 - **الحظاير المستقلة (من 3.42.0) والتسجيل العام (3.43.0):**
