@@ -625,3 +625,42 @@ def test_print_pick_top_pens_only(app):
     assert app.evaluate("()=>localStorage.getItem('ar.top.pull')") == '1'
     app.click('#pickBox .lini'); app.wait_for_timeout(300)
     assert not app.is_checked('[data-toponly]')
+
+
+def test_inventory_no_double_count(app):
+    """الجرد: العامل يكتب الموجود، والتطبيق يحسب الجديد بس بدون تكرار، والتالف ينشال"""
+    import datetime
+    d = lambda n: (datetime.date.today() - datetime.timedelta(days=n)).isoformat()
+    docs = {'settings/pens': {'list': ['A1', 'A2']},
+            'records/i1': {'pen': 'A1', 'type': 'pair', 'count': 10, 'date': d(60), 'note': 'العدد الأولي', 'ts': 1},
+            'records/i2': {'pen': 'A2', 'type': 'pair', 'count': 10, 'date': d(60), 'note': 'العدد الأولي', 'ts': 2},
+            'records/e1': {'pen': 'A1', 'type': 'egg', 'count': 20, 'date': d(4), 'ts': 3},
+            'records/e0': {'pen': 'A1', 'type': 'egg', 'count': 10, 'date': d(20), 'ts': 4},
+            'records/h0': {'pen': 'A1', 'type': 'hatch', 'count': 10, 'date': d(2), 'ts': 5}}
+    seed(app, docs)
+    info = lambda p: app.evaluate(f"()=>{{const s=Object.values(window.__store).filter(r=>r.pen==='{p}');return s.length}}")
+    go(app, 'home')
+    app.click('#invGo'); app.wait_for_timeout(500)
+    assert app.input_value('[data-iv=A1][data-k=e]') == '20'
+    assert app.input_value('[data-iv=A1][data-k=c]') == '10'
+    assert app.is_disabled('#ivSave')
+    # نفس البيض (ما يتكرر) + فرخين جدد + بيضة تالفة
+    app.fill('[data-iv=A1][data-k=e]', '17'); app.fill('[data-iv=A1][data-k=c]', '12'); app.fill('[data-iv=A1][data-k=t]', '1')
+    app.fill('[data-iv=A2][data-k=e]', '4'); app.fill('[data-iv=A2][data-k=d]', '1')
+    app.wait_for_timeout(200)
+    assert 'فقس' in app.text_content('[data-ivr=A1] .ivd')
+    app.click('#ivSave'); app.wait_for_timeout(800)
+    new = app.evaluate("()=>Object.values(window.__store).filter(r=>r.inv)")
+    a1 = [r for r in new if r['pen'] == 'A1']; a2 = [r for r in new if r['pen'] == 'A2']
+    assert not any(r['type'] == 'egg' for r in a1)          # ما فيه بيض جديد في A1
+    h = [r for r in a1 if r['type'] == 'hatch'][0]
+    assert h['count'] == 2 and h['bad'] == 1
+    eg = [r for r in a2 if r['type'] == 'egg'][0]
+    assert eg['count'] == 4 and eg.get('open') == 1      # أول جرد لعشة ما لها بيض = رصيد أول، ما ينحسب إنتاج
+    dd = [r for r in a2 if r['type'] == 'death'][0]
+    assert dd['count'] == 1 and dd['who'] == 'كبار'
+    # بعد الحفظ: الأرقام في الجرد الجاي تطلع مثل ما كتبها العامل
+    app.click('#invGo'); app.wait_for_timeout(500)
+    assert app.input_value('[data-iv=A1][data-k=e]') == '17'
+    assert app.input_value('[data-iv=A1][data-k=c]') == '12'
+    assert app.input_value('[data-iv=A2][data-k=e]') == '4'

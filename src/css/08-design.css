@@ -1160,3 +1160,28 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 .pkfoot{margin-top:6px}
 .pkgrid button.on{background:color-mix(in srgb,var(--pri) 18%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pri) 45%,transparent)}
 .pkgrid button:not(.on){background:none;color:var(--mute);opacity:.6;box-shadow:inset 0 0 0 1px var(--line)}
+
+/* الجرد */
+.ivtip{margin:0 2px 12px;color:var(--mute);font-size:13.5px;line-height:1.6}
+.ivh,.ivr{display:grid;grid-template-columns:36px repeat(4,minmax(0,1fr));gap:4px;align-items:center}
+.ivh{position:sticky;top:0;z-index:2;padding:8px 0 6px;background:var(--bg);font-size:11px;line-height:1.2;font-weight:800;text-align:center}
+.ivr{padding:8px 4px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:6px;transition:border-color .15s,background .15s}
+.ivr.ch{border-color:color-mix(in srgb,var(--olive) 55%,transparent);background:color-mix(in srgb,var(--olive) 6%,var(--card))}
+.ivr.bad{border-color:var(--bad)}
+.ivl{font-size:14px;text-align:center}
+.ivn{display:flex;align-items:center;border-radius:11px;background:var(--card2);overflow:hidden;min-width:0}
+.ivn button{flex:none;width:22px;height:38px;border:0;background:none;color:var(--mute);font:inherit;font-size:19px;font-weight:700;cursor:pointer;padding:0}
+.ivn button:active{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.ivn input{flex:1;min-width:0;width:100%;height:36px;border:0;background:none;text-align:center;font:inherit;font-size:16px;font-weight:800;color:var(--ink);padding:0;font-variant-numeric:tabular-nums}
+.ivn.ve input.ch{color:var(--vio)}.ivn.vc input.ch{color:var(--chk)}.ivn.vt input.ch{color:var(--bad)}
+.ivn:has(input.ch){box-shadow:inset 0 0 0 1.5px currentColor}
+.ivn.ve{color:var(--vio)}.ivn.vc{color:var(--chk)}.ivn.vt{color:var(--bad)}.ivn.vd{color:var(--mute)}.ivn.vd input.ch{color:var(--ink)}
+.ivn input:focus{outline:none}
+.ivd{grid-column:1/-1;font-size:12.5px;font-weight:700;color:var(--olive);text-align:center;min-height:0}
+.ivd:empty{display:none}
+.ivsum{display:block;text-align:center;font-weight:700;font-size:13.5px;color:var(--olive);margin-bottom:6px}
+.ivsum:empty{display:none}
+.ivs.bhide{display:none}
+#invGo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+#invGo .ico{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+#invF .bfoot .err:empty{display:none}

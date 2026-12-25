@@ -58,6 +58,7 @@ git add -A && git commit -m "X.Y.Z: …" && git push origin HEAD:main
 - `records/{id}`: كل عملية. الحقول: `pen`, `type`, `date` (YYYY-MM-DD), `count`, `amount`, `note`, `ts`، وحسب النوع: `cat`, `price`, `dest`, `who`, `next`, `bad`, `src`, `male`, `female`.
   - الأنواع (`T`): `egg` بيض، `hatch` فقس، `pull` سحب، `death` نفوق، `sale` بيع، `vaccine` تطعيم، `expense` مصروف، `pair` إضافة أزواج، `add` شراء طيور (قديم، مخفي من الاختيار).
   - `pen:'عام'` للمصاريف العامة. التسجيلات الأولية: `type:'pair', note:'العدد الأولي'` (`isInit`).
+  - **الجرد** (`invSheet`/`saveInv`): العامل يكتب الموجود (بيض، فروخ) + بيض تالف + نفوق، والتطبيق يقارن بالحالة الحالية (`invCalc`) ويولّد سجلات egg/hatch(+bad)/death عادية عليها `inv:1`. أول جرد لوحدة ما لها بيض قبل = رصيد أول `open:1` وما ينحسب إنتاج.
   - المصاريف الثابتة تنسجل تلقائياً بمعرّف `rc_<id>_<YYYYMM>` (ما تتكرر).
 - `settings/main`: `hatchDays`, `pullAge`, `pullDays`, `sheetCols`, `recurring`.
 - `settings/pens`: `list` (الرموز)، `kinds`، `info` (`{A2:{breed,desc}}`).
