@@ -656,8 +656,8 @@ def test_inventory_no_double_count(app):
     assert not any(r['type'] == 'egg' for r in a1)          # ما فيه بيض جديد في A1
     h = [r for r in a1 if r['type'] == 'hatch'][0]
     assert h['count'] == 2 and h['bad'] == 1
-    eg = [r for r in a2 if r['type'] == 'egg'][0]
-    assert eg['count'] == 4 and eg.get('open') == 1      # أول جرد لعشة ما لها بيض = رصيد أول، ما ينحسب إنتاج
+    op = [r for r in a2 if r['type'] == 'adj'][0]
+    assert op['eggs'] == 4 and not any(r['type'] in ('egg', 'hatch') for r in a2)   # أول جرد = رصيد أول، ما ينحسب إنتاج
     dd = [r for r in a2 if r['type'] == 'death'][0]
     assert dd['count'] == 1 and dd['who'] == 'كبار'
     # بعد الحفظ: الأرقام في الجرد الجاي تطلع مثل ما كتبها العامل
@@ -679,8 +679,10 @@ def test_inventory_whole_pen(app):
     seed(app, docs)
     go(app, 'home')
     app.evaluate("document.querySelector('#invGo').click()"); app.wait_for_timeout(400)
-    app.click('[data-ivmode=pen]'); app.wait_for_timeout(400)
+    app.click('[data-ivpick=A1]'); app.wait_for_timeout(200)
+    app.click('[data-ivmode=pen][data-ivp=A1]'); app.wait_for_timeout(400)
     assert app.locator('[data-ivr]').count() == 2            # A1 و A2 بس
+    assert app.evaluate("()=>window.__store['settings/main'].invModes.A1") == 'pen'   # يتذكرها للعشة
     assert app.input_value('[data-iv=A1][data-k=e]') == '4'
     # بيضتين فقست (من الأقدم A1-1) + بيضة جديدة
     app.fill('[data-iv=A1][data-k=e]', '3'); app.fill('[data-iv=A1][data-k=c]', '2'); app.wait_for_timeout(200)
@@ -758,8 +760,6 @@ def test_split_then_cage_inventory_no_double(app):
     seed(app, docs)
     go(app, 'home')
     app.evaluate("document.querySelector('#invGo').click()"); app.wait_for_timeout(400)
-    if app.locator('[data-ivmode=cage]').count():
-        app.click('[data-ivmode=cage]'); app.wait_for_timeout(300)
     app.click('[data-ivpick=A1]'); app.wait_for_timeout(200)
     app.fill('[data-iv=A1-1][data-k=e]', '2'); app.fill('[data-iv=A1-2][data-k=e]', '3'); app.wait_for_timeout(200)
     app.click('#ivSave'); app.wait_for_timeout(800)
@@ -769,8 +769,8 @@ def test_split_then_cage_inventory_no_double(app):
     adj = {r['pen']: r for r in new if r['type'] == 'adj'}
     assert adj['A1']['eggs'] == -4
     app.evaluate("document.querySelector('#invGo').click()"); app.wait_for_timeout(400)
-    if app.locator('[data-ivmode=pen]').count():
-        app.click('[data-ivmode=pen]'); app.wait_for_timeout(300)
+    app.click('[data-ivpick=A1]'); app.wait_for_timeout(200)
+    app.click('[data-ivmode=pen][data-ivp=A1]'); app.wait_for_timeout(300)
     assert app.input_value('[data-iv=A1][data-k=e]') == '5'
 
 
@@ -803,7 +803,7 @@ def test_inventory_enter_moves_next(app):
     assert app.locator('[data-ivs]').count() == 0
     app.focus('[data-iv=A1][data-k=e]'); app.keyboard.type('3'); app.keyboard.press('Enter')
     assert app.evaluate("()=>document.activeElement.dataset.k") == 'c'
-    for _ in range(4): app.keyboard.press('Enter')
+    for _ in range(4): app.keyboard.press('Enter'); app.wait_for_timeout(80)
     assert app.evaluate("()=>document.activeElement.dataset.iv+document.activeElement.dataset.k") == 'A2e'
     assert app.locator('#invF').count() == 1
     w = app.evaluate("()=>[document.querySelector('#sheet').scrollWidth,document.querySelector('#sheet').clientWidth]")
@@ -824,3 +824,56 @@ def test_inventory_scrolls_to_bottom(app):
     assert box and 0 <= box['y'] < vh
     sb = app.locator('#ivSave').bounding_box()
     assert sb and sb['y'] + sb['height'] <= vh + 1
+
+
+def test_inventory_missing_chicks_asks_pull_or_dead(app):
+    """الفروخ نقصت وما فيه سحب مسجّل: يسأل انسحبت ولا ماتت، وما يحفظ لين تختار"""
+    import datetime
+    d = lambda n: (datetime.date.today() - datetime.timedelta(days=n)).isoformat()
+    seed(app, {'settings/pens': {'list': ['A1', 'A2']},
+               'records/i1': {'pen': 'A1', 'type': 'pair', 'count': 10, 'date': d(60), 'note': 'العدد الأولي', 'ts': 1},
+               'records/e0': {'pen': 'A1', 'type': 'egg', 'count': 10, 'date': d(40), 'ts': 4},
+               'records/h0': {'pen': 'A1', 'type': 'hatch', 'count': 10, 'date': d(22), 'ts': 5}})
+    go(app, 'home')
+    app.evaluate("document.querySelector('#invGo').click()"); app.wait_for_timeout(400)
+    app.fill('[data-iv=A1][data-k=c]', '4'); app.wait_for_timeout(200)
+    assert app.is_visible('[data-ivr=A1] .ivq')
+    assert app.is_disabled('#ivSave')
+    app.evaluate('window.scrollTo(0,document.body.scrollHeight)'); app.wait_for_timeout(200)
+    app.click('[data-ivr=A1] [data-ivq=pull]'); app.wait_for_timeout(200)
+    assert not app.is_disabled('#ivSave')
+    app.click('#ivSave'); app.wait_for_timeout(800)
+    new = app.evaluate("()=>Object.values(window.__store).filter(r=>r.inv)")
+    assert [r['type'] for r in new] == ['pull'] and new[0]['count'] == 6
+
+
+def test_form_warns_when_pen_is_inventoried(app):
+    """تسجيل بيض بيدك لعشة تنجرد: يطلع تنبيه إن الجرد يحسبه"""
+    import datetime
+    d = lambda n: (datetime.date.today() - datetime.timedelta(days=n)).isoformat()
+    seed(app, {'settings/pens': {'list': ['A1', 'A2']},
+               'records/v1': {'pen': 'A1', 'type': 'egg', 'count': 2, 'date': d(3), 'ts': 4, 'inv': 1}})
+    go(app, 'home')
+    app.evaluate("document.querySelector('#fab').click()"); app.wait_for_timeout(500)
+    app.click('[data-type=egg]'); app.wait_for_timeout(300)
+    app.select_option('#fTop', 'A2'); app.wait_for_timeout(200)
+    assert not app.is_visible('#fWarn')
+    app.select_option('#fTop', 'A1')
+    app.wait_for_timeout(300)
+    assert app.is_visible('#fWarn') and 'تنجرد' in app.text_content('#fWarn')
+
+
+def test_first_inventory_is_opening_balance(app):
+    """أول جرد لعشة ما لها سجلات: البيض والفروخ رصيد أول، ما ينحسب فقس ولا بيض جديد"""
+    seed(app, {'settings/pens': {'list': ['A1']}})
+    go(app, 'home')
+    app.evaluate("document.querySelector('#invGo').click()"); app.wait_for_timeout(400)
+    app.fill('[data-iv=A1][data-k=e]', '17'); app.fill('[data-iv=A1][data-k=c]', '18'); app.fill('[data-iv=A1][data-k=x]', '1'); app.wait_for_timeout(200)
+    t = app.text_content('[data-ivr=A1] .ivd')
+    assert 'رصيد أول' in t and 'فقس' not in t
+    app.click('#ivSave'); app.wait_for_timeout(800)
+    new = app.evaluate("()=>Object.values(window.__store).filter(r=>r.inv)")
+    assert not any(r['type'] in ('egg', 'hatch') for r in new)
+    app.evaluate("document.querySelector('#invGo').click()"); app.wait_for_timeout(400)
+    assert app.input_value('[data-iv=A1][data-k=e]') == '17'
+    assert app.input_value('[data-iv=A1][data-k=c]') == '18'
