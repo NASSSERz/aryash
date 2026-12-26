@@ -1163,7 +1163,7 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 
 /* الجرد */
 .ivtip{margin:0 2px 12px;color:var(--mute);font-size:13.5px;line-height:1.6}
-.ivh,.ivr{display:grid;grid-template-columns:36px repeat(4,minmax(0,1fr));gap:4px;align-items:center}
+.ivh,.ivr{display:grid;grid-template-columns:32px minmax(0,1.55fr) minmax(0,1.55fr) repeat(3,minmax(0,1fr));gap:4px;align-items:center}
 .ivh{position:sticky;top:0;z-index:2;padding:8px 0 6px;background:var(--bg);font-size:11px;line-height:1.2;font-weight:800;text-align:center}
 .ivr{padding:8px 4px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:6px;transition:border-color .15s,background .15s}
 .ivr.ch{border-color:color-mix(in srgb,var(--olive) 55%,transparent);background:color-mix(in srgb,var(--olive) 6%,var(--card))}
@@ -1188,3 +1188,6 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 .ivm{margin:0 0 12px}.ivm button{flex:1}
 .sysg{width:100%;margin-top:8px}.sysg button{flex:1}
 .row .sysg{flex-basis:100%}
+
+.ivn.sm input{font-size:15px}.ivn.sm input::placeholder{color:color-mix(in srgb,currentColor 35%,transparent);font-weight:600}
+.ivn.vx{color:var(--bad)}.ivn.vx input.ch{color:var(--bad)}

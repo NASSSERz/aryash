@@ -772,3 +772,24 @@ def test_split_then_cage_inventory_no_double(app):
     if app.locator('[data-ivmode=pen]').count():
         app.click('[data-ivmode=pen]'); app.wait_for_timeout(300)
     assert app.input_value('[data-iv=A1][data-k=e]') == '5'
+
+
+def test_inventory_dead_chicks(app):
+    """فروخ ميتة: فقست ثنتين وماتت ثنتين بنفس الفترة، الفقس والنفوق ينحسبون صح"""
+    import datetime
+    d = lambda n: (datetime.date.today() - datetime.timedelta(days=n)).isoformat()
+    seed(app, {'settings/pens': {'list': ['A1']},
+               'records/i1': {'pen': 'A1', 'type': 'pair', 'count': 10, 'date': d(60), 'note': 'العدد الأولي', 'ts': 1},
+               'records/e1': {'pen': 'A1', 'type': 'egg', 'count': 20, 'date': d(4), 'ts': 3},
+               'records/e0': {'pen': 'A1', 'type': 'egg', 'count': 10, 'date': d(20), 'ts': 4},
+               'records/h0': {'pen': 'A1', 'type': 'hatch', 'count': 10, 'date': d(2), 'ts': 5}})
+    go(app, 'home')
+    app.evaluate("document.querySelector('#invGo').click()"); app.wait_for_timeout(400)
+    app.fill('[data-iv=A1][data-k=e]', '18'); app.fill('[data-iv=A1][data-k=x]', '2'); app.wait_for_timeout(200)
+    app.click('#ivSave'); app.wait_for_timeout(800)
+    new = app.evaluate("()=>Object.values(window.__store).filter(r=>r.inv)")
+    h = [r for r in new if r['type'] == 'hatch'][0]
+    assert h['count'] == 2 and not h.get('bad')
+    dd = [r for r in new if r['type'] == 'death']
+    assert len(dd) == 1 and dd[0]['count'] == 2 and dd[0]['who'] == 'فروخ'
+    assert not any(r['type'] == 'egg' for r in new)
