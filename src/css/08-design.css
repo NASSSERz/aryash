@@ -1209,3 +1209,22 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 .fwarn{font-size:13px;line-height:1.6;color:var(--ink);background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:12px;padding:8px 12px;margin-bottom:8px}
 .fwarn[hidden]{display:none}.fwarn b{color:var(--warn);margin-left:4px}
 .ivr,.ivi,.ivq button{scroll-margin-bottom:150px;scroll-margin-top:90px}
+/* جرد المحاكر: مربعات */
+.ivgt{color:var(--mute);font-size:12.5px;line-height:1.6;margin:10px 2px 8px}
+.ivg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-bottom:10px}
+.ivr.ivt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;aspect-ratio:1;padding:4px 2px;margin:0;position:relative;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;transition:transform .08s,border-color .15s,background .15s}
+.ivr.ivt:active{transform:scale(.94)}
+.ivt .ivl{position:absolute;top:3px;right:6px;font-size:10.5px;color:var(--mute);font-weight:600}
+.ivt .ivs2{font-size:17px;line-height:1.1;letter-spacing:.5px;margin-top:6px}
+.ivt .ivlb{font-size:9.5px;font-weight:700;color:var(--mute);text-align:center;line-height:1.25;max-width:100%;padding:0 2px}
+.ivt.ch .ivlb{color:var(--olive)}
+.ivt .ivk{font-size:9px;font-weight:700;color:var(--bad);line-height:1.2;text-align:center}
+.ivt .ivk:empty{display:none}
+.ivt.ivx{border-color:var(--bad)}
+.ivt .ivd,.ivt .ivq{display:none!important}
+.ivpop .ivpr{display:flex;align-items:center;justify-content:space-between;padding:7px 4px;border-bottom:1px solid var(--line)}
+.ivpop .ivpr span{font-weight:700;font-size:14px}
+.ivst{display:flex;align-items:center;gap:10px}.ivst button{width:40px;height:40px;border-radius:12px;border:0;background:var(--card2);color:var(--ink);font:inherit;font-size:20px;font-weight:700}.ivst i{font-style:normal;font-weight:800;min-width:22px;text-align:center;font-size:17px}
+.ivpq{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:12px;font-size:13px;font-weight:700;color:var(--warn)}
+.ivpq[hidden]{display:none}.ivpq button{border:1.5px solid color-mix(in srgb,var(--warn) 50%,transparent);background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:5px 14px}.ivpq button.on{background:var(--olive);border-color:var(--olive);color:#fff}
+.ivh[hidden]{display:none}

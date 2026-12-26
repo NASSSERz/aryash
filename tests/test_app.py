@@ -761,7 +761,10 @@ def test_split_then_cage_inventory_no_double(app):
     go(app, 'home')
     app.evaluate("document.querySelector('#invGo').click()"); app.wait_for_timeout(400)
     app.click('[data-ivpick=A1]'); app.wait_for_timeout(200)
-    app.fill('[data-iv=A1-1][data-k=e]', '2'); app.fill('[data-iv=A1-2][data-k=e]', '3'); app.wait_for_timeout(200)
+    # المحكر الأول: ضغطتين = بيضتين؛ الثاني: نكتب 3 من الضغطة الطويلة
+    app.click('.ivt[data-ivr=A1-1]'); app.click('.ivt[data-ivr=A1-1]'); app.wait_for_timeout(100)
+    app.evaluate("()=>{const i=document.querySelector('[data-iv=\"A1-2\"][data-k=e]');i.value='3';i.dispatchEvent(new Event('input',{bubbles:true}))}")
+    app.wait_for_timeout(200)
     app.click('#ivSave'); app.wait_for_timeout(800)
     new = app.evaluate("()=>Object.values(window.__store).filter(r=>r.inv)")
     eggs = [r for r in new if r['type'] == 'egg']
@@ -916,3 +919,35 @@ def test_delete_expense_reverts_stock(app):
     app.click(f'[data-del="{rid}"]'); app.wait_for_timeout(300)
     app.click('.askbg [data-ok]'); app.wait_for_timeout(800)
     assert app.evaluate("()=>window.__store['settings/main'].stock[0].qty") == 5
+
+
+def test_cage_tiles_tap_and_long_press(app):
+    """جرد المحاكر بالمربعات: الضغطة تغيّر الحالة، والضغطة الطويلة تفتح الأرقام"""
+    import datetime
+    d = lambda n: (datetime.date.today() - datetime.timedelta(days=n)).isoformat()
+    docs = {'settings/pens': {'list': ['A1', 'A1-1', 'A1-2', 'A1-3']}}
+    for k in (1, 2, 3):
+        docs[f'records/k{k}'] = {'pen': f'A1-{k}', 'type': 'pair', 'count': 1, 'date': d(60), 'note': 'العدد الأولي', 'ts': k}
+    docs['records/e1'] = {'pen': 'A1-1', 'type': 'egg', 'count': 2, 'date': d(17), 'ts': 10}
+    seed(app, docs)
+    go(app, 'home')
+    app.evaluate("document.querySelector('#invGo').click()"); app.wait_for_timeout(400)
+    assert app.locator('.ivt').count() == 3
+    assert 'بيضتين' in app.text_content('.ivt[data-ivr=A1-1]')
+    # بيضتين → فرخ → فرخين (فقس 2)
+    app.click('.ivt[data-ivr=A1-1]'); app.click('.ivt[data-ivr=A1-1]'); app.wait_for_timeout(150)
+    assert 'فرخين' in app.text_content('.ivt[data-ivr=A1-1] .ivlb')
+    # ضغطة طويلة على الثاني: بيضة تالفة ما تنحسب لأنه فاضي، نزيد بيضة
+    box = app.locator('.ivt[data-ivr=A1-2]').bounding_box()
+    app.mouse.move(box['x'] + 20, box['y'] + 20); app.mouse.down(); app.wait_for_timeout(700); app.mouse.up(); app.wait_for_timeout(300)
+    assert app.is_visible('.ivpop')
+    app.click('[data-ivpk="e|1"]'); app.wait_for_timeout(100)
+    app.click('[data-ivpok]'); app.wait_for_timeout(200)
+    assert app.locator('.ivpop').count() == 0
+    app.evaluate('window.scrollTo(0,document.body.scrollHeight)')
+    app.click('#ivSave'); app.wait_for_timeout(800)
+    new = app.evaluate("()=>Object.values(window.__store).filter(r=>r.inv)")
+    h = [r for r in new if r['type'] == 'hatch']
+    assert len(h) == 1 and h[0]['pen'] == 'A1-1' and h[0]['count'] == 2
+    eg = [r for r in new if r['type'] in ('egg', 'adj') and r['pen'] == 'A1-2']
+    assert eg
