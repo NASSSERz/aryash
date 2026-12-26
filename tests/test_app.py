@@ -834,7 +834,7 @@ def test_inventory_scrolls_to_bottom(app):
 
 
 def test_inventory_missing_chicks_asks_pull_or_dead(app):
-    """الفروخ نقصت وما فيه سحب مسجّل: يسأل انسحبت ولا ماتت، وما يحفظ لين تختار"""
+    """الفروخ نقصت وما فيه سحب: يسأل ماتت ولا مفقودة؛ ولو دخلت ورقة السحب بعدين، تشيلها من المفقود"""
     import datetime
     d = lambda n: (datetime.date.today() - datetime.timedelta(days=n)).isoformat()
     seed(app, {'settings/pens': {'list': ['A1', 'A2']},
@@ -845,14 +845,22 @@ def test_inventory_missing_chicks_asks_pull_or_dead(app):
     app.evaluate("document.querySelector('#invGo').click()"); app.wait_for_timeout(400)
     app.fill('[data-iv=A1][data-k=c]', '4'); app.wait_for_timeout(200)
     assert app.is_visible('[data-ivr=A1] .ivq')
+    assert app.locator('[data-ivq=pull]').count() == 0
     assert app.is_disabled('#ivSave')
     app.evaluate('window.scrollTo(0,document.body.scrollHeight)'); app.wait_for_timeout(200)
-    app.click('[data-ivr=A1] [data-ivq=pull]'); app.wait_for_timeout(200)
-    assert not app.is_disabled('#ivSave')
+    app.click('[data-ivr=A1] [data-ivq=lost]'); app.wait_for_timeout(200)
     app.click('#ivSave'); app.wait_for_timeout(800)
     new = app.evaluate("()=>Object.values(window.__store).filter(r=>r.inv)")
-    assert [r['type'] for r in new] == ['pull'] and new[0]['count'] == 6
-
+    assert len(new) == 1 and new[0]['type'] == 'death' and new[0]['lost'] == 1 and new[0]['count'] == 6
+    # ورقة السحب دخلت بعد الجرد (السحب قبل يومين): تشيل المفقود
+    app.click('#bulkPull'); app.wait_for_timeout(500)
+    app.evaluate(f"()=>{{const i=document.querySelector('#bDate');i.value='{d(2)}';i.dispatchEvent(new Event('change',{{bubbles:true}}))}}")
+    app.evaluate("()=>{const i=document.querySelector('[data-bp=A1]');i.value='6';i.dispatchEvent(new Event('input',{bubbles:true}))}")
+    app.evaluate("document.querySelector('#bulk').requestSubmit()"); app.wait_for_timeout(900)
+    lost = app.evaluate("()=>Object.values(window.__store).filter(r=>r.lost)")
+    assert lost == []
+    app.evaluate("document.querySelector('#invGo').click()"); app.wait_for_timeout(400)
+    assert app.input_value('[data-iv=A1][data-k=c]') == '4'
 
 def test_form_warns_when_pen_is_inventoried(app):
     """تسجيل بيض بيدك لعشة تنجرد: يطلع تنبيه إن الجرد يحسبه"""
