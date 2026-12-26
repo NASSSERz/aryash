@@ -22,7 +22,7 @@ jobs:
           npm run release
           test -z "$(git status --porcelain)" || (git status --short; echo "شغّل npm run release وارفع الملفات الناتجة مع التعديل"; exit 1)
 
-  # النشر على Firebase Hosting (https://aryashapp.web.app و aryash-d0587.web.app) بعد ما تنجح الاختبارات، من main بس
+  # النشر على Firebase Hosting (https://aryash-app.web.app و aryash-d0587.web.app) بعد ما تنجح الاختبارات، من main بس
   deploy:
     needs: check
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

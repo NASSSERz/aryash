@@ -1,3 +1,3 @@
 try{const m=localStorage.getItem('ar.mode')||(['night','slate'].includes(localStorage.getItem('ar.skin'))?'dark':'auto');document.documentElement.style.colorScheme=m==='auto'?'light dark':m;document.documentElement.dataset.mode=m}catch(e){}
-/* الرابط الأساسي aryashapp.web.app: الروابط القديمة (GitHub Pages و aryash-d0587) تودّي له أول ما يشتغل */
-try{const H=location.hostname;if(H!=='aryashapp.web.app'&&/(\.github\.io|\.web\.app|\.firebaseapp\.com)$/.test(H)){const N='https://aryashapp.web.app/';fetch(N+'version.json?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.APP_V)location.replace(N+location.hash)}).catch(()=>{})}}catch(e){}
+/* الرابط الأساسي aryash-app.web.app: الروابط القديمة (GitHub Pages و aryash-d0587) تودّي له أول ما يشتغل */
+try{const H=location.hostname;if(H!=='aryash-app.web.app'&&/(\.github\.io|\.web\.app|\.firebaseapp\.com)$/.test(H)){const N='https://aryash-app.web.app/';fetch(N+'version.json?check='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.APP_V)location.replace(N+location.hash)}).catch(()=>{})}}catch(e){}

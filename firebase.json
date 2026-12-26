@@ -1,7 +1,7 @@
 {
   "hosting": [
     {
-      "site": "aryashapp",
+      "site": "aryash-app",
       "public": "dist",
       "ignore": [
         "firebase.json",
