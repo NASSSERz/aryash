@@ -2,8 +2,9 @@
 
 تطبيق ويب (PWA) لإدارة مشروع حمام. المالك يتكلم سعودي، ويبي الردود **باللهجة السعودية ومختصرة**.
 
-- الموقع: https://nassserz.github.io/aryash/ (GitHub Pages من فرع `main`، من جذر المستودع)
-- نسخة تجريبية للجوال: https://nassserz.github.io/aryash/beta/
+- الموقع: https://aryash-d0587.web.app (Firebase Hosting، من 3.57.1). ينرفع لحاله من `main` بعد ما تنجح الاختبارات (وظيفة `deploy` في `.github/workflows/ci.yml`، تحتاج سر `FIREBASE_SERVICE_ACCOUNT`، وتقدر تعيدها بـ workflow_dispatch).
+- الرابط القديم https://nassserz.github.io/aryash/ (GitHub Pages): `boot.js` يودّي منه للرابط الجديد. المستودع يتحول خاص فـ Pages يوقف.
+- من هذا الجهاز (Claude Code السحابي) ما ينفع تنزيل متصفح Playwright: شغّل الاختبارات بدفع فرع `dev/...` وشوف نتيجة CI.
 - Firebase: مشروع "Aryash" (`aryash-d0587`) — Auth + Firestore
 - المالك: `awa.aziz.awa@gmail.com`
 
