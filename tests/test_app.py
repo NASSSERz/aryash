@@ -877,3 +877,22 @@ def test_first_inventory_is_opening_balance(app):
     app.evaluate("document.querySelector('#invGo').click()"); app.wait_for_timeout(400)
     assert app.input_value('[data-iv=A1][data-k=e]') == '17'
     assert app.input_value('[data-iv=A1][data-k=c]') == '18'
+
+
+def test_stock_items_in_expense_categories(app):
+    """أصناف المخزون تطلع ببنود المصروف، واختيارها يطلع خانة الكمية ويزيد المخزون"""
+    import datetime
+    t = datetime.date.today().isoformat()
+    seed(app, {'settings/pens': {'list': ['A1']},
+               'settings/main': {'stock': [{'id': 's1', 'name': 'ذرة', 'unit': 'كيس', 'qty': 5, 'daily': 0, 'at': t}]}})
+    go(app, 'home')
+    app.evaluate("document.querySelector('#fab').click()"); app.wait_for_timeout(500)
+    app.click('[data-type=expense]'); app.wait_for_timeout(300)
+    opts = app.evaluate("()=>[...document.querySelectorAll('#x_cat option')].map(o=>o.value)")
+    assert 'ذرة' in opts and opts[-1] == 'أخرى'
+    app.select_option('#x_cat', 'ذرة'); app.wait_for_timeout(200)
+    assert app.is_visible('#stkBox')
+    app.fill('#x_amount', '300'); app.fill('#x_stq', '10')
+    app.click('#form button[type=submit]'); app.wait_for_timeout(800)
+    st = app.evaluate("()=>window.__store['settings/main'].stock")
+    assert st[0]['qty'] == 15
