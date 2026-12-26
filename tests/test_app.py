@@ -992,3 +992,118 @@ def test_home_stock_and_vaccine_pages(app):
     vx = app.evaluate("()=>window.__store['settings/main'].vax")
     assert any(v['name'] == 'جدري' and v['date'] == d(10) for v in vx)
     assert 'جدري' in app.text_content('#sheet')
+
+
+def _d(n):
+    import datetime
+    return (datetime.date.today() - datetime.timedelta(days=n)).isoformat()
+
+
+def test_inventory_asks_even_after_pull_sheet_and_delete_restores(app):
+    """3.57: الجرد يسأل ماتت ولا مفقودة حتى لو فيه ورقة سحب بعد آخر جرد؛ ورقة السحب المتأخرة تشيل المفقود بدون فقس وهمي؛ وحذفها يرجّعه"""
+    seed(app, {'settings/pens': {'list': ['A1', 'A2']},
+               'records/i1': {'pen': 'A1', 'type': 'pair', 'count': 10, 'date': _d(60), 'note': 'العدد الأولي', 'ts': 1},
+               'records/e0': {'pen': 'A1', 'type': 'egg', 'count': 10, 'date': _d(40), 'ts': 2},
+               'records/h0': {'pen': 'A1', 'type': 'hatch', 'count': 10, 'date': _d(22), 'ts': 3, 'inv': 1},
+               'records/pm': {'pen': 'A1', 'type': 'pull', 'count': 4, 'date': _d(5), 'ts': 4}})
+    go(app, 'home')
+    app.evaluate("document.querySelector('#invGo').click()"); app.wait_for_timeout(400)
+    assert app.input_value('[data-iv=A1][data-k=c]') == '6'
+    app.fill('[data-iv=A1][data-k=c]', '2'); app.wait_for_timeout(200)
+    assert app.is_visible('[data-ivr=A1] .ivq')          # قبل كان يسجلها نفوق بدون سؤال
+    assert 'ماتت ولا مفقودة' in app.text_content('#ivSave')
+    app.evaluate('window.scrollTo(0,document.body.scrollHeight)'); app.wait_for_timeout(200)
+    app.click('[data-ivr=A1] [data-ivq=lost]'); app.wait_for_timeout(200)
+    app.click('#ivSave'); app.wait_for_timeout(800)
+    lost = app.evaluate("()=>Object.values(window.__store).filter(r=>r.lost)")
+    assert len(lost) == 1 and lost[0]['count'] == 4
+    # ورقة السحب الثانية تدخل بعد الجرد
+    app.click('#bulkPull'); app.wait_for_timeout(500)
+    app.evaluate(f"()=>{{const i=document.querySelector('#bDate');i.value='{_d(1)}';i.dispatchEvent(new Event('change',{{bubbles:true}}))}}")
+    app.evaluate("()=>{const i=document.querySelector('[data-bp=A1]');i.value='4';i.dispatchEvent(new Event('input',{bubbles:true}))}")
+    app.evaluate("document.querySelector('#bulk').requestSubmit()"); app.wait_for_timeout(900)
+    assert not app.is_visible('.askbg')                  # ما يقترح فقس تلقائي
+    assert app.evaluate("()=>Object.values(window.__store).filter(r=>r.lost)") == []
+    assert app.evaluate("()=>Object.values(window.__store).filter(r=>r.type==='hatch').reduce((a,r)=>a+r.count,0)") == 10
+    pid = app.evaluate("()=>Object.entries(window.__store).find(([k,v])=>v.type==='pull'&&v.lf)[0].slice(8)")
+    # حذف السحب يرجّع المفقود، والتراجع يشيله مرة ثانية
+    go(app, 'log'); app.wait_for_timeout(400)
+    app.evaluate(f"document.querySelector('[data-more=\"{pid}\"]').click()"); app.wait_for_timeout(300)
+    app.click(f'[data-del="{pid}"]'); app.wait_for_timeout(300)
+    app.click('.askbg [data-ok]'); app.wait_for_timeout(800)
+    lost = app.evaluate("()=>Object.values(window.__store).filter(r=>r.lost)")
+    assert len(lost) == 1 and lost[0]['count'] == 4
+    app.click('#toastB'); app.wait_for_timeout(800)
+    assert app.evaluate("()=>Object.values(window.__store).filter(r=>r.lost)") == []
+
+
+def test_form_pull_counts_lost_chicks(app):
+    """سحب من النموذج العادي لفروخ محددة مفقودة: ما يقترح فقس وهمي، ويشيل المفقود"""
+    seed(app, {'settings/pens': {'list': ['A1']},
+               'records/i1': {'pen': 'A1', 'type': 'pair', 'count': 5, 'date': _d(60), 'note': 'العدد الأولي', 'ts': 1},
+               'records/h0': {'pen': 'A1', 'type': 'hatch', 'count': 2, 'date': _d(28), 'ts': 2},
+               'records/l0': {'pen': 'A1', 'type': 'death', 'count': 2, 'who': 'فروخ', 'lost': 1, 'reason': 'مفقود بالجرد', 'date': _d(0), 'ts': 3, 'inv': 1}})
+    go(app, 'home')
+    app.evaluate("document.querySelector('#fab').click()"); app.wait_for_timeout(500)
+    app.click('[data-type=pull]'); app.wait_for_timeout(300)
+    app.evaluate(f"()=>{{const i=document.querySelector('#fDate');i.value='{_d(2)}'}}")
+    app.fill('#x_count', '2')
+    app.click('#form button[type=submit]'); app.wait_for_timeout(800)
+    assert not app.is_visible('.askbg')
+    assert app.evaluate("()=>Object.values(window.__store).filter(r=>r.lost)") == []
+    assert app.evaluate("()=>Object.values(window.__store).filter(r=>r.type==='hatch').length") == 1
+
+
+def test_backdated_inventory_uses_that_days_state(app):
+    """جرد بتاريخ قديم: الموجود ينحسب على الحالة بذاك اليوم، مو اليوم"""
+    seed(app, {'settings/pens': {'list': ['A1']},
+               'records/i1': {'pen': 'A1', 'type': 'pair', 'count': 10, 'date': _d(60), 'note': 'العدد الأولي', 'ts': 1},
+               'records/e0': {'pen': 'A1', 'type': 'egg', 'count': 10, 'date': _d(40), 'ts': 2},
+               'records/h0': {'pen': 'A1', 'type': 'hatch', 'count': 10, 'date': _d(22), 'ts': 3},
+               'records/p1': {'pen': 'A1', 'type': 'pull', 'count': 4, 'date': _d(1), 'ts': 4}})
+    go(app, 'home')
+    app.evaluate("document.querySelector('#invGo').click()"); app.wait_for_timeout(400)
+    assert app.input_value('[data-iv=A1][data-k=c]') == '6'
+    app.evaluate(f"()=>{{const i=document.querySelector('#ivDate');i.value='{_d(3)}';i.dispatchEvent(new Event('change',{{bubbles:true}}))}}")
+    app.wait_for_timeout(200)
+    assert app.input_value('[data-iv=A1][data-k=c]') == '10'
+    assert app.is_disabled('#ivSave')                    # العامل لقى 10 يومها = ما فيه تغيير
+
+
+def test_pull_sheet_pen_cell_is_pen_only(app):
+    """ورقة السحب: خانة «العشة» لعشة فيها محاكر تحسب فروخ العشة نفسها بس"""
+    seed(app, {'settings/pens': {'list': ['A1', 'A1-1']},
+               'records/h0': {'pen': 'A1', 'type': 'hatch', 'count': 2, 'date': _d(30), 'ts': 1},
+               'records/h1': {'pen': 'A1-1', 'type': 'hatch', 'count': 4, 'date': _d(30), 'ts': 2}})
+    go(app, 'home')
+    app.click('#bulkPull'); app.wait_for_timeout(500)
+    assert app.get_attribute('[data-bt=A1]', 'data-mx') == '2'
+
+
+def test_pull_sheet_same_date_warns(app):
+    """ورقة سحب بنفس التاريخ لنفس العشة: ينبّه قبل ما يحفظها مرة ثانية"""
+    seed(app, {'settings/pens': {'list': ['A1']},
+               'records/h0': {'pen': 'A1', 'type': 'hatch', 'count': 6, 'date': _d(30), 'ts': 1},
+               'records/p0': {'pen': 'A1', 'type': 'pull', 'count': 2, 'date': _d(0), 'ts': 2}})
+    go(app, 'home')
+    app.click('#bulkPull'); app.wait_for_timeout(500)
+    app.evaluate("()=>{const i=document.querySelector('[data-bp=A1]');i.value='2';i.dispatchEvent(new Event('input',{bubbles:true}))}")
+    app.evaluate("document.querySelector('#bulk').requestSubmit()"); app.wait_for_timeout(500)
+    assert app.is_visible('.askbg')
+    assert 'نفس الورقة' in app.text_content('.askbg')
+
+
+def test_deleted_recurring_expense_stays_deleted(app):
+    """المصروف الثابت ينضاف لحاله، ولو انحذف ما يرجع"""
+    seed(app, {'settings/pens': {'list': ['A1']},
+               'settings/main': {'recurring': [{'id': 'r1', 'cat': 'علف', 'amount': 100, 'day': 1}]}})
+    app.wait_for_timeout(500)
+    rid = app.evaluate("()=>(Object.keys(window.__store).find(k=>k.startsWith('records/rc_r1_'))||'').slice(8)")
+    assert rid
+    go(app, 'log'); app.wait_for_timeout(400)
+    app.evaluate(f"document.querySelector('[data-more=\"{rid}\"]').click()"); app.wait_for_timeout(300)
+    app.click(f'[data-del="{rid}"]'); app.wait_for_timeout(300)
+    app.click('.askbg [data-ok]'); app.wait_for_timeout(800)
+    app.evaluate("()=>{window.__store['settings/main']={...window.__store['settings/main'],hatchDays:19};window.__notify()}"); app.wait_for_timeout(500)
+    assert app.evaluate(f"()=>'records/{rid}' in window.__store") is False
+    assert rid in app.evaluate("()=>window.__store['settings/main'].recSkip||[]")
