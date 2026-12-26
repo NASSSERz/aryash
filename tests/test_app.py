@@ -565,7 +565,7 @@ def test_new_account_creates_farm():
         m = st['members/a@b.c']
         assert m['role'] == 'owner'
         f = m['farm']
-        assert st[f'farms/{f}'] == {'name': 'حظيرة سعد', 'owner': 'a@b.c', 'created': st[f'farms/{f}']['created']}
+        assert st[f'farms/{f}'] == {'name': 'حظيرة سعد', 'owner': 'a@b.c', 'created': st[f'farms/{f}']['created'], 'fresh': 1}
         assert st[f'farms/{f}/settings/pens']['list'] == [] and st[f'farms/{f}/settings/pens']['empty']
         assert st[f'farms/{f}/settings/main']['sys'] == 'cage'
         assert not pg.evaluate("()=>document.querySelector('#login').classList.contains('on')")
