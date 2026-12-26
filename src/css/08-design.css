@@ -1228,3 +1228,22 @@ section.vin .tr i,section.vin .pb i{transform-origin:right;animation:growx .8s c
 .ivpq{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:12px;font-size:13px;font-weight:700;color:var(--warn)}
 .ivpq[hidden]{display:none}.ivpq button{border:1.5px solid color-mix(in srgb,var(--warn) 50%,transparent);background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:5px 14px}.ivpq button.on{background:var(--olive);border-color:var(--olive);color:#fff}
 .ivh[hidden]{display:none}
+/* الرئيسية: المخزون والتطعيم */
+.hlinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;margin:12px 0 4px}
+.hlinks button{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:start;font:inherit;color:var(--ink);cursor:pointer}
+.hlinks .ti{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--olive) 14%,transparent);color:var(--olive);flex:none}
+.hlinks .ti .ico,.hlinks .ti svg{width:20px;height:20px}
+.hlinks b{display:block;font-size:15px}.hlinks small{display:block;color:var(--mute);font-size:12px;margin-top:1px}
+.stbar{height:5px;border-radius:9px;background:var(--card2);margin-top:6px;overflow:hidden}.stbar i{display:block;height:100%;background:var(--olive);border-radius:9px}.stbar i.warn{background:var(--warn)}.stbar i.bad{background:var(--bad)}
+/* تقويم التطعيم */
+.vcal{padding:12px 12px 10px;margin-bottom:14px}
+.vch{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.vch b{font-size:15px}.vch .ibtn{width:34px;height:34px;font-size:20px}
+.vgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.vdn{font-size:11px;color:var(--mute);font-weight:700;padding-bottom:2px}
+.vcd{position:relative;font-size:13px;font-weight:600;padding:7px 0;border-radius:10px;font-variant-numeric:tabular-nums}
+.vcd.td{background:color-mix(in srgb,var(--olive) 16%,transparent);font-weight:800}
+.vcd.due::after,.vcd.ok::before,.vcd.late::after{content:'';position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%}
+.vcd.due::after{left:calc(50% - 2.5px);background:var(--warn)}.vcd.late::after{left:calc(50% - 2.5px);background:var(--bad)}
+.vcd.ok::before{left:calc(50% - 2.5px);background:var(--olive)}.vcd.ok.due::before,.vcd.ok.late::before{left:calc(50% - 7px)}.vcd.ok.due::after,.vcd.ok.late::after{left:calc(50% + 2px)}
+.vleg{display:flex;gap:14px;justify-content:center;margin-top:8px;font-size:11.5px;color:var(--mute)}.vleg i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:5px}.vleg i.ok{background:var(--olive)}.vleg i.due{background:var(--warn)}.vleg i.late{background:var(--bad)}
+#vxDt[hidden],#vxEv[hidden]{display:none}

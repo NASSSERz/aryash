@@ -453,23 +453,25 @@ def _d(n):
 def test_stock_item_warns_on_home(app):
     """المخزون: تضيف صنف وإذا قرب يخلص يطلع تنبيه بالرئيسية"""
     seed(app, RECS)
-    go(app, 'settings'); app.wait_for_timeout(600)
-    app.click('[data-stock=""]'); app.wait_for_timeout(500)
+    go(app, 'home'); app.wait_for_timeout(600)
+    app.click('[data-stockpage]'); app.wait_for_timeout(400)
+    app.click('#sheet [data-stock=""]'); app.wait_for_timeout(500)
     app.fill('#stName', 'علف'); app.fill('#stQty', '6'); app.fill('#stDaily', '2')
     app.click('#stForm [type=submit]'); app.wait_for_timeout(600)
-    assert 'علف' in app.inner_text('#v-settings')
-    go(app, 'home'); app.wait_for_timeout(500)
+    assert 'علف' in app.inner_text('#sheet')
+    app.keyboard.press('Escape'); go(app, 'home'); app.wait_for_timeout(500)
     assert 'علف قرب يخلص' in app.inner_text('#v-home')
 
 
 def test_vax_schedule_shows_on_home_and_sets_next(app):
     """جدول التطعيم: يطلع موعده بالرئيسية، وإذا سجّلته ينحسب الجاي"""
     seed(app, RECS)
-    go(app, 'settings'); app.wait_for_timeout(600)
-    app.click('[data-vax=""]'); app.wait_for_timeout(500)
+    go(app, 'home'); app.wait_for_timeout(600)
+    app.click('[data-vaxpage]'); app.wait_for_timeout(400)
+    app.click('#sheet [data-vax=""] >> nth=0'); app.wait_for_timeout(500)
     app.fill('#vxName', 'نيوكاسل'); app.fill('#vxEvery', '30')
     app.click('#vxForm [type=submit]'); app.wait_for_timeout(600)
-    go(app, 'home'); app.wait_for_timeout(500)
+    app.keyboard.press('Escape'); go(app, 'home'); app.wait_for_timeout(500)
     assert 'تطعيم نيوكاسل' in app.inner_text('#v-home')
     app.click('[data-vaxgo]'); app.wait_for_timeout(700)
     assert app.input_value('#x_med') == 'نيوكاسل'
@@ -498,18 +500,20 @@ def test_qr_link_opens_pen_page(app):
 def test_feed_expense_adds_to_stock(app):
     """مصروف علف يزيد مخزون العلف إذا كتبت الكمية"""
     seed(app, RECS)
-    go(app, 'settings'); app.wait_for_timeout(600)
-    app.click('[data-stock=""]'); app.wait_for_timeout(500)
+    go(app, 'home'); app.wait_for_timeout(600)
+    app.click('[data-stockpage]'); app.wait_for_timeout(400)
+    app.click('#sheet [data-stock=""]'); app.wait_for_timeout(500)
     app.fill('#stName', 'علف'); app.fill('#stQty', '3'); app.fill('#stDaily', '0')
     app.click('#stForm [type=submit]'); app.wait_for_timeout(600)
-    go(app, 'home'); app.wait_for_timeout(400)
+    app.keyboard.press('Escape'); go(app, 'home'); app.wait_for_timeout(400)
     app.click('#fab'); app.wait_for_timeout(600)
     app.click('#sheet [data-type=expense]'); app.wait_for_timeout(400)
     assert app.is_visible('#x_stq')
     app.fill('#x_amount', '500'); app.fill('#x_stq', '10')
     app.click('#form [type=submit]'); app.wait_for_timeout(800)
-    go(app, 'settings'); app.wait_for_timeout(500)
-    txt = app.inner_text('#v-settings').replace('\u2066', '').replace('\u2069', '')
+    go(app, 'home'); app.wait_for_timeout(500)
+    app.click('[data-stockpage]'); app.wait_for_timeout(400)
+    txt = app.inner_text('#sheet').replace('\u2066', '').replace('\u2069', '')
     assert 'باقي 13 كيس' in txt
 
 
@@ -810,7 +814,7 @@ def test_inventory_enter_moves_next(app):
     assert app.evaluate("()=>document.activeElement.dataset.iv+document.activeElement.dataset.k") == 'A2e'
     assert app.locator('#invF').count() == 1
     w = app.evaluate("()=>[document.querySelector('#sheet').scrollWidth,document.querySelector('#sheet').clientWidth]")
-    assert app.evaluate("()=>Math.min(...[...document.querySelectorAll('[data-iv]')].map(i=>parseFloat(getComputedStyle(i).fontSize)))") >= 16   # أقل من 16 يخلي الآيفون يقرّب الشاشة
+    assert app.evaluate("()=>Math.min(...[...document.querySelectorAll('input[data-iv]:not([type=hidden])')].map(i=>parseFloat(getComputedStyle(i).fontSize)))") >= 16   # أقل من 16 يخلي الآيفون يقرّب الشاشة
     assert w[0] <= w[1] + 1
 
 
@@ -951,3 +955,32 @@ def test_cage_tiles_tap_and_long_press(app):
     assert len(h) == 1 and h[0]['pen'] == 'A1-1' and h[0]['count'] == 2
     eg = [r for r in new if r['type'] in ('egg', 'adj') and r['pen'] == 'A1-2']
     assert eg
+
+
+def test_home_stock_and_vaccine_pages(app):
+    """المخزون والتطعيم صاروا صفحات من الرئيسية؛ والتطعيم فيه تقويم ومواعيد بتاريخ"""
+    import datetime
+    t = datetime.date.today()
+    d = lambda n: (t + datetime.timedelta(days=n)).isoformat()
+    seed(app, {'settings/pens': {'list': ['A1']},
+               'settings/main': {'stock': [{'id': 's1', 'name': 'علف', 'unit': 'كيس', 'qty': 5, 'daily': 1, 'at': d(0)}],
+                                 'vax': [{'id': 'v1', 'name': 'نيوكاسل', 'date': d(5)}]}})
+    go(app, 'settings'); app.wait_for_timeout(300)
+    assert app.locator('#v-settings [data-stock]').count() == 0
+    go(app, 'home'); app.wait_for_timeout(300)
+    app.click('[data-stockpage]'); app.wait_for_timeout(400)
+    assert 'علف' in app.text_content('#sheet')
+    app.click('#sheet [data-stock=s1]'); app.wait_for_timeout(300)
+    app.fill('#stQty', '8') if app.locator('#stQty').count() else None
+    app.click('#stForm button[type=submit]'); app.wait_for_timeout(600)
+    assert 'المخزون' in app.text_content('#sheet h2')        # يرجع لصفحة المخزون بعد الحفظ
+    app.keyboard.press('Escape'); app.wait_for_timeout(300)
+    app.click('[data-vaxpage]'); app.wait_for_timeout(400)
+    assert app.locator('.vcal').count() == 1
+    assert 'نيوكاسل' in app.text_content('#sheet')
+    app.click('#sheet [data-vax=""] >> nth=0'); app.wait_for_timeout(300)
+    app.fill('#vxName', 'جدري'); app.click('[data-vxk=date]'); app.fill('#vxDate', d(10))
+    app.click('#vxForm button[type=submit]'); app.wait_for_timeout(600)
+    vx = app.evaluate("()=>window.__store['settings/main'].vax")
+    assert any(v['name'] == 'جدري' and v['date'] == d(10) for v in vx)
+    assert 'جدري' in app.text_content('#sheet')
