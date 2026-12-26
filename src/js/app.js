@@ -43,7 +43,8 @@ const T={
  vaccine:{n:'تطعيم',f:[['med','الدواء / التطعيم','text'],['next','الموعد القادم','date']]},
  expense:{n:'مصروف',f:[['cat','البند','select',['علف','علاج','معدات','عمالة','أخرى']],['amount','المبلغ (ر.س)','number']]},
  pair:{n:'إضافة أزواج',f:[['count','العدد','number'],['unit','أزواج أو طيور','select',['أزواج','طيور']],['src','المصدر','select',['شراء','من إنتاجي']],['amount','المبلغ الإجمالي (ر.س)','number'],['male','حلقة الذكر','text'],['female','حلقة الأنثى','text']]},
- add:{n:'شراء طيور',f:[['count','عدد الطيور','number'],['amount','سعر الشراء (ر.س)','number']]}
+ add:{n:'شراء طيور',f:[['count','عدد الطيور','number'],['amount','سعر الشراء (ر.س)','number']]},
+ adj:{n:'نقل',f:[]}
 };
 let ROLE='owner',TEAM=[],FARM=null,FNAME='';const FARM_RE=/^[A-Za-z0-9_-]{4,40}$/;const FP=()=>FARM?'farms/'+FARM+'/':'';const OWN_T=['add','sale','expense'];const ISW=()=>ROLE==='worker';
 const SKINS=[['ariash','أرياش','#00924a','#f6c445','#f3f5f1'],['night','ليلي','#0f1a14','#f2b51c','#2fbf72'],['sand','رملي','#8a5a1f','#00824a','#f6f0e4'],['sky','أزرق','#173f6e','#d08a00','#eef3f8'],['slate','رمادي داكن','#181d24','#4fb3a0','#e7b54a']];
@@ -74,15 +75,17 @@ function rawInfo(p){
  for(const x of r){const c=+x.count||0;
   if(x.type==='pair'){const k=c||1;pairs+=k;birds+=2*k}
   if(x.type==='add')birds+=c;
+  if(x.type==='adj'&&+x.pairs){pairs+=+x.pairs;birds+=2*x.pairs}
   if(x.type==='death'){dead+=c;if(x.who!=='فروخ')birds-=c}
   if(x.type==='sale'&&x.who!=='فروخ')birds-=c; /* السحب ما ينقص الكبار: ينقص من الفروخ المفقسة فقط (تحت) */
   if(x.type==='vaccine'&&x.next&&(!vac||x.next>vac)&&!(cfg.vax||[]).some(v=>v.name===(x.med||'').trim()))vac=x.next}
   /* ترتيب زمني: الفقس يُخصم من أقدم بيض، والسحب يُخصم من أقدم فروخ */
- const ev=r.filter(x=>x.type==='egg'||x.type==='hatch'||x.type==='pull'||((x.type==='death'||x.type==='sale')&&x.who==='فروخ')).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:({egg:0,hatch:1,pull:2,death:2,sale:2}[a.type]-{egg:0,hatch:1,pull:2,death:2,sale:2}[b.type]));
+ const ev=r.filter(x=>(x.type==='adj'&&(+x.eggs||+x.chicks))||x.type==='egg'||x.type==='hatch'||x.type==='pull'||((x.type==='death'||x.type==='sale')&&x.who==='فروخ')).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:({adj:0,egg:0,hatch:1,pull:2,death:2,sale:2}[a.type]-{adj:0,egg:0,hatch:1,pull:2,death:2,sale:2}[b.type]));
  const eq=[],hq=[],EGG_GRACE=7,SQ_KEEP=30;
  const take=(q,n,alive)=>{for(const it of q){if(n<=0)break;if(!it.left||!alive(it))continue;const k=Math.min(it.left,n);it.left-=k;n-=k}};
  for(const x of ev){const c=+x.count||0;
-  if(x.type==='egg')eq.push({date:x.date,due:addDays(x.date,cfg.hatchDays),left:c});
+  if(x.type==='adj'){const e=+x.eggs||0,h=+x.chicks||0,ed=x.edate||x.date,cd=x.cdate||x.date;if(e>0)eq.push({date:ed,due:addDays(ed,cfg.hatchDays),left:e});else if(e<0)take(eq,-e,()=>true);if(h>0)hq.push({date:cd,left:h});else if(h<0)take(hq,-h,()=>true)}
+  else if(x.type==='egg')eq.push({date:x.date,due:addDays(x.date,cfg.hatchDays),left:c});
   else if(x.type==='hatch'){const inw=e=>e.date<=x.date&&x.date<=addDays(e.due,EGG_GRACE);take(eq,c,inw);if(+x.bad>0)take(eq,+x.bad,inw);if(c)hq.push({date:x.date,left:c})}
   else take(hq,c,x.type==='pull'?h=>h.date<=x.date&&x.date<=addDays(h.date,cfg.pullAge+SQ_KEEP):h=>h.date<=x.date)}
  const eggs=eq.filter(e=>e.left>0&&daysTo(e.due)>=-EGG_GRACE).map(e=>({pen:p,due:e.due,count:e.left,late:daysTo(e.due)<0}));
@@ -138,6 +141,7 @@ function money(month){
  return {sales,cost,cats}
 }
 function desc(x){const p=[];
+ if(x.type==='adj'){const m=(v,a)=>v?(v>0?'+':'−')+fmt(Math.abs(v))+' '+a:'';[m(+x.eggs,'بيض'),m(+x.chicks,'فروخ'),m(+x.pairs,'زوج')].filter(Boolean).forEach(t=>p.push(t));if(x.note)p.push(x.note);return p.join(' · ')}
  if(x.count)p.push(fmt(x.count)+' '+({egg:'بيضة',hatch:'فرخ',pull:'فرخ',pair:'زوج'}[x.type]||'طير'));
  if(x.male||x.female)p.push((x.male||'—')+' × '+(x.female||'—'));
  if(+x.bad>0)p.push(fmt(x.bad)+' بيضة خربانة');
@@ -668,7 +672,7 @@ let formParent=null;
 function formSheet(pen,type,rec){if(ISW()&&rec)return;const focus=!rec&&!!type&&!!pen&&bg.classList.contains('on')&&!!sheetPen;kidMulti=[];formParent=bg.classList.contains('on')&&sheetPen?sheetPen:null;sheetPen=null;formPen=pen||null;editRec=rec||null;formType=(rec&&rec.type)||type||formType;if(ISW()&&OWN_T.includes(formType))formType='egg';
  openSheet(`<div class="shd"><h2>${rec?'تعديل السجل':focus?'تسجيل '+T[formType].n:'تسجيل جديد'}</h2>${X}</div><form id="form" novalidate${focus?' class="focus"':''}>
  ${focus?`<div class="fhd" style="--tc:${TC[formType]}"><span class="fic">${ico(formType)}</span><span class="fwh"><b>${T[formType].n}</b><small>${unitN(pen)} <span dir="ltr">${esc(pen)}</span></small></span><button type="button" class="link" data-unfocus>تغيير</button></div>`:''}
- <div class="f ftypes"><label>النوع</label><div class="types t4 tpill">${Object.entries(T).filter(([k])=>(!ISW()||!OWN_T.includes(k))&&(k!=='add'||formType==='add')).map(([k,v])=>`<button type="button" data-type="${k}" class="${k===formType?'on':''}" style="--tc:${TC[k]||'var(--pri)'}">${ico(k)}<span>${v.n}</span></button>`).join('')}${editRec?'':`<button type="button" data-invform style="--tc:var(--olive)">${ico('inv')}<span>جرد</span></button>`}</div></div>
+ <div class="f ftypes"><label>النوع</label><div class="types t4 tpill">${Object.entries(T).filter(([k])=>(!ISW()||!OWN_T.includes(k))&&(k!=='add'||formType==='add')&&k!=='adj').map(([k,v])=>`<button type="button" data-type="${k}" class="${k===formType?'on':''}" style="--tc:${TC[k]||'var(--pri)'}">${ico(k)}<span>${v.n}</span></button>`).join('')}${editRec?'':`<button type="button" data-invform style="--tc:var(--olive)">${ico('inv')}<span>جرد</span></button>`}</div></div>
  <div class="g2 ftop"><div class="f fpen"><label for="fTop">العشة</label><select id="fTop"></select><select id="fPen" hidden aria-hidden="true">${PENS.map(p=>`<option>${p}</option>`).join('')}<option value="عام">عام</option>${rec&&rec.pen!=='عام'&&!PENS.includes(rec.pen)?`<option>${esc(rec.pen)}</option>`:''}</select></div>
  <div class="f"><label for="fDate">التاريخ</label><input id="fDate" type="date" value="${rec?esc(rec.date||today()):today()}"></div></div>
  <div class="dq"><button type="button" data-dq="0">اليوم</button><button type="button" data-dq="1">أمس</button></div>
@@ -838,9 +842,10 @@ function editPenSheet(p){sheetPen=null;editingPen=p;const i=penInfo(p),n=i.r.len
  <div class="f"><label for="eBreed">النوع / السلالة</label><input id="eBreed" maxlength="40" list="breedList" autocomplete="off" placeholder="مثلاً: هوملي، باكستاني، قلاب…" value="${esc((INFO[p]||{}).breed||'')}"><datalist id="breedList">${breeds().map(b=>`<option value="${esc(b)}">`).join('')}</datalist></div>
  <div class="f"><label for="eDesc">وصف · اختياري</label><input id="eDesc" maxlength="200" autocomplete="off" placeholder="أي ملاحظة عن طيور ${isCage(p)?'المحكر':'العشة'}" value="${esc((INFO[p]||{}).desc||'')}"></div>
  ${i.kids?`<input type="hidden" id="ePairs" value="${i.pairs}"><p class="s" style="font-size:13px;margin:0 4px 12px">الأزواج تنحسب من محاكرها (${fmt(i.pairs)} زوج).</p>`:`<div class="f"><label for="ePairs">عدد الأزواج</label><input id="ePairs" inputmode="numeric" value="${i.pairs}" style="text-align:center"></div>`}
- ${!isCage(p)?`<div class="card" style="padding:14px;margin-bottom:12px"><div class="g2" style="align-items:end"><div class="f" style="margin:0"><label for="eKids">عدد المحاكر داخلها</label><input id="eKids" inputmode="numeric" value="${kidsOf(p).length}" data-cur="${kidsOf(p).length}" style="text-align:center;font-weight:700"></div><label style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;height:50px"><input type="checkbox" id="eKFull" checked style="width:22px;height:22px;accent-color:var(--pri)">الجديدة فيها أزواج</label></div><p class="s" style="color:var(--mute);font-size:12.5px;margin:8px 2px 0">${kidsOf(p).length?'زِد الرقم عشان تضيف محاكر، أو نقّصه عشان تنحذف من آخرها. اكتب 0 عشان تنحذف كلها وترجع عشة عادية.':'اكتب عدد المحاكر لو تبي تقسّم العشة لمحاكر.'}</p></div>`:''}
+ ${!isCage(p)?`<div class="card" style="padding:14px;margin-bottom:12px"><div class="g2" style="align-items:end"><div class="f" style="margin:0"><label for="eKids">عدد المحاكر داخلها</label><input id="eKids" inputmode="numeric" value="${kidsOf(p).length}" data-cur="${kidsOf(p).length}" style="text-align:center;font-weight:700"></div><label style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;height:50px"><input type="checkbox" id="eKFull" checked style="width:22px;height:22px;accent-color:var(--pri)">الجديدة فيها أزواج</label></div><p class="s" style="color:var(--mute);font-size:12.5px;margin:8px 2px 0">${kidsOf(p).length?'زِد الرقم عشان تضيف محاكر، أو نقّصه عشان تنحذف من آخرها. اكتب 0 عشان تندمج كلها في العشة وتصير عشة كاملة (السجلات ما تنحذف).':'اكتب عدد المحاكر لو تبي تقسّم العشة لمحاكر.'}</p></div>`:''}
  <p class="s" style="color:var(--mute);font-size:13px;margin:0 4px 12px">تغيير الرمز يغيّر اسم ${isCage(p)?'المحكر':'العشة'} في كل سجلاتها (${fmt(n)} سجل).${i.kids?'':' والأزواج اللي تكتبها هي العدد الكامل، وتحل مكان العدد القديم.'}</p>
  <div class="err" id="eErr"></div><button class="btn" type="submit" id="eBtn">حفظ</button>
+ ${!isCage(p)&&!isKid(p)&&kidsOf(p).length?`<button class="btn ghost" type="button" data-mergek="${esc(p)}" style="margin-top:10px">دمج المحاكر في العشة</button>`:''}
  <button class="btn ghost" type="button" id="delPen" style="margin-top:10px;color:var(--bad)">حذف ${isCage(p)?'المحكر':'العشة'}</button></form>`)}
 async function editPen(e){e.preventDefault();const old=editingPen;if(!old)return;
  const code=($('#eCode').value||'').trim().toUpperCase().replace(/\s/g,''),pairs=toNum($('#ePairs').value),err=m=>{$('#eErr').textContent=m};
@@ -856,7 +861,7 @@ async function editPen(e){e.preventDefault();const old=editingPen;if(!old)return
  if(renamed&&usedPre(npre)&&(KINDS[npre]||'pen')!==okind)return err('المجموعة '+npre+' '+((KINDS[npre]||'pen')==='cage'?'محاكر':'عشش')+'، وهذا '+(okind==='cage'?'محكر':'عشة'));
  if(db&&!recsLoaded)return err('انتظر لين تتحمّل البيانات كاملة');
  if(addK){const st0=kidsOf(old).reduce((m,c)=>Math.max(m,penKey(c)[2]),0);if(st0+addK>999)return err('أقصى رقم محكر 999، تقدر تضيف '+fmt(Math.max(0,999-st0))+' بس');
-  const own=rawInfo(old);if(!kidsOf(old).length&&own.pairs>0&&!await ask('العشة '+old+' فيها '+fmt(own.pairs)+' زوج.\n\nبعد إضافة المحاكر، الأزواج تنحسب من المحاكر بس، وأزواج العشة القديمة تنشال.'+(own.eggs.length||own.chicks?'\nوالبيض والفروخ اللي فيها الحين تقدر تسجّل لها فقس وسحب على العشة نفسها عادي.':'')+'\n\nأكمل؟'))return}
+  const own=rawInfo(old);if(!kidsOf(old).length&&own.pairs>0&&!await ask('العشة '+old+' فيها '+fmt(own.pairs)+' زوج.\n\nبعد إضافة المحاكر، الأزواج تنحسب من المحاكر بس، وأزواج العشة القديمة تنشال.'+(own.eggs.length||own.chicks?'\nوالبيض والفروخ اللي فيها الحين تتوزع على المحاكر لحالها أول ما تسوي جرد بكل محكر.':'')+'\n\nأكمل؟'))return}
  const nInfo={breed:($('#eBreed').value||'').trim().slice(0,40),desc:($('#eDesc').value||'').trim().slice(0,200)},oInfo=INFO[old]||{breed:'',desc:''},infoCh=renamed||nInfo.breed!==(oInfo.breed||'')||nInfo.desc!==(oInfo.desc||'');
  const delK=kIn?Math.max(0,kC-kT):0;
  if(delK){const ks=kidsOf(old).sort(penCmp);
@@ -901,14 +906,13 @@ async function delPen(){const p=editingPen;if(!p)return;
 /* حذف كل محاكر عشة (لو انضافت بالغلط): تنحذف المحاكر وسجلاتها، والعشة ترجع عشة عادية بنفس عدد الأزواج */
 async function delKids(p){if(ISW())return;const kids=kidsOf(p);if(!kids.length)return;
  if(db&&!recsLoaded){toast('انتظر لين تتحمّل البيانات كاملة');return}
- const set=new Set(kids),mine=recs.filter(x=>set.has(x.pen)),other=mine.filter(x=>!isInit(x)).length,pairs=penInfo(p).pairs;
- if(!await ask('حذف كل محاكر '+p+' ('+fmt(kids.length)+' محكر)؟\n\nالعشة '+p+' تبقى، وترجع عشة عادية فيها '+fmt(pairs)+' زوج (تقدر تعدّل العدد بعدين).'+(other?'\n\nتنبيه: بينحذف معها '+fmt(other)+' سجل للمحاكر (بيض، فقس، سحب…) وما ينرجع.':'')))return;
+ const set=new Set(kids),mine=recs.filter(x=>set.has(x.pen)),i=penInfo(p);
+ if(!await ask('دمج محاكر '+p+' ('+fmt(kids.length)+' محكر) في العشة؟\n\nتصير '+p+' عشة كاملة فيها '+fmt(i.pairs)+' زوج و'+fmt(i.eggN)+' بيضة و'+fmt(i.chicks)+' فرخ.\nسجلات المحاكر ما تنحذف: تنتقل للعشة ('+fmt(mine.length)+' سجل).'))return;
  closeSheet();
- if(mine.length){if(db){try{for(let j=0;j<mine.length;j+=400){const b=db.batch();mine.slice(j,j+400).forEach(x=>b.delete(db.doc(FP()+'records/'+x.id)));await b.commit()}}catch(er){toast(why(er));return}}
-  else recs=recs.filter(x=>!set.has(x.pen))}
+ if(mine.length){if(db){try{for(let j=0;j<mine.length;j+=400){const b=db.batch();mine.slice(j,j+400).forEach(x=>b.update(db.doc(FP()+'records/'+x.id),{pen:p,cage:x.pen}));await b.commit()}}catch(er){toast(why(er));return}}
+  else mine.forEach(x=>{x.cage=x.pen;x.pen=p})}
  if(penOpen===p)penOpen='';
- if(!await savePens(null,kids,'تم حذف محاكر '+p))return;
- if(pairs&&!await setPairs(p,pairs))return;
+ if(!await savePens(null,kids,'تم دمج محاكر '+p+' وصارت عشة كاملة'))return;
  render()}
 async function delGroup(k){const pens=PENS.filter(p=>penGroup(p)===k),set=new Set(pens);
  if(pens.length===PENS.length){toast('لازم تبقى عشة وحدة على الأقل');return}
@@ -986,7 +990,7 @@ function invUnits(only){const md=SYS()==='pen'?'pen':SYS()==='cage'?'cage':invMo
  if(solo.length)G.push({k:'__solo',l:nest.length?'العشش':'الكل',u:solo.map(p=>[p,p])});nest.forEach(p=>G.push({k:p,l:p,u:kidsOf(p).map(c=>[c,c.slice(p.length+1)])}));
  if(!only)return G;if(isKid(only))return [{k:only,l:only,u:[[only,only]]}];const g=G.find(g=>g.k===only);return g?[g]:[{k:only,l:only,u:[[only,only]]}]}
 function invRow(c,lbl,g){const i=penInfo(c),E=i.eggN,C=i.chicks,st=(k,v,cls)=>`<div class="ivn ${cls}"><button type="button" data-ivs="${c}|${k}|1" aria-label="زيادة">+</button><input inputmode="numeric" data-iv="${c}" data-k="${k}" value="${v}" aria-label="${({e:'بيض موجود',c:'فروخ موجودة',t:'بيض تالف',d:'نفوق'})[k]} ${c}"><button type="button" data-ivs="${c}|${k}|-1" aria-label="نقص">−</button></div>`;
- const first=![c,...(isKid(c)?[]:kidsOf(c))].some(u=>recsOf(u).some(x=>x.inv||x.type==='egg'||x.type==='hatch'));return `<div class="ivr" data-g="${esc(g)}" data-first="${first?1:0}" data-ivr="${c}" data-e0="${E}" data-c0="${C}"><b class="ivl" dir="ltr">${esc(lbl)}</b>${st('e',E,'ve')}${st('c',C,'vc')}${st('t',0,'vt')}${st('d',0,'vd')}<small class="ivd"></small></div>`}
+ const first=![c,...(isKid(c)?[parentOf(c)]:kidsOf(c))].some(u=>recsOf(u).some(x=>x.inv||x.type==='egg'||x.type==='hatch'));return `<div class="ivr" data-g="${esc(g)}" data-first="${first?1:0}" data-ivr="${c}" data-e0="${E}" data-c0="${C}"><b class="ivl" dir="ltr">${esc(lbl)}</b>${st('e',E,'ve')}${st('c',C,'vc')}${st('t',0,'vt')}${st('d',0,'vd')}<small class="ivd"></small></div>`}
 /* جرد العشة كاملة: الفرق ينقسم على محاكرها (الفقس والتالف من أقدم بيض، النقص من اللي فيها فروخ، والنفوق من أكثرها طيور) */
 function invSplit(x){const P=x.pen,U=[P,...kidsOf(P)].map(u=>({u,i:rawInfo(u)})),out=[];const egg0=o=>o.i.eggs.length?o.i.eggs[0].due:'9';
  const hat={},bad={},put=(m,u,k)=>{m[u]=(m[u]||0)+k};
@@ -1000,6 +1004,13 @@ function invSplit(x){const P=x.pen,U=[P,...kidsOf(P)].map(u=>({u,i:rawInfo(u)}))
  let l=x.l;for(const o of U.slice().sort((a,c)=>c.i.chicks-a.i.chicks)){if(l<=0)break;const k=Math.min(l,o.i.chicks);if(k>0){out.push({pen:o.u,type:'death',count:k,who:'فروخ',reason:'نقص بالجرد'});l-=k}}
  let d=x.dd;for(const o of U.slice().sort((a,c)=>c.i.birds-a.i.birds)){if(d<=0)break;const k=Math.min(d,o.i.birds)||d;out.push({pen:o.u,type:'death',count:k,who:'كبار',reason:'لقاه العامل بالجرد'});d-=k}
  return out}
+/* جرد كل محكر وعلى العشة نفسها بيض أو فروخ ما توزعت (بعد تقسيمها لمحاكر): اللي يلقاه العامل بالمحاكر ينحسب منها أول، ما ينحسب جديد */
+function invMove(ch){const out=[],P={};
+ ch.filter(x=>isKid(x.pen)&&!x.first).forEach(x=>{const p=parentOf(x.pen);if(!P[p]){const o=rawInfo(p);P[p]={e:o.eggs.map(b=>({d:addDays(b.due,-cfg.hatchDays),n:b.count})),c:[...o.bat.map(b=>({d:addDays(b.rd,-cfg.pullAge),n:b.n})),...(o.ready?[{d:addDays(today(),-cfg.pullAge),n:o.ready}]:[])].sort((a,b)=>a.d<b.d?-1:1),E:0,C:0}}
+  const q=P[p],pull=(arr,n)=>{let d='',got=0;for(const b of arr){if(got>=n)break;const k=Math.min(b.n,n-got);if(k>0){if(!d)d=b.d;b.n-=k;got+=k}}return [got,d]};
+  const [k,cd]=pull(q.c,x.h);let C2=x.C+k,y=invCalc(x.E,C2,x.e,x.c,x.t);const [j,ed]=pull(q.e,y.n);const E2=x.E+j;y=invCalc(E2,C2,x.e,x.c,x.t);
+  if(j||k){Object.assign(x,y);q.E+=j;q.C+=k;out.push(Object.assign({pen:x.pen,type:'adj',note:'من العشة '+p+' بالجرد'},j?{eggs:j,edate:ed}:{},k?{chicks:k,cdate:cd}:{}))}});
+ Object.entries(P).forEach(([p,q])=>{if(q.E||q.C)out.push(Object.assign({pen:p,type:'adj',note:'توزعت على المحاكر بالجرد'},q.E?{eggs:-q.E}:{},q.C?{chicks:-q.C}:{}))});return out}
 let invOnly=null;
 function invSheet(only){sheetPen=null;invOnly=only||null;const G=invUnits(invOnly),act=G[0]&&G[0].k;
  openSheet(`<div class="shd"><h2>جرد${invOnly?' <span dir="ltr">'+esc(invOnly)+'</span>':''}</h2>${X}</div><form id="invF" novalidate>
@@ -1020,9 +1031,9 @@ function invSync(){const L=invRead();let N=0,H=0,B=0,D=0,M=0,k=0;L.forEach(x=>{c
  sh.querySelectorAll('[data-ivpick]').forEach(b=>{const n=L.filter(x=>x.ok&&invTxt(x)&&x.r.dataset.g===b.dataset.ivpick).length;b.classList.toggle('has',n>0);const sm=b.querySelector('.bt');if(n){if(sm)sm.textContent=fmt(n);else b.insertAdjacentHTML('beforeend','<i class="bt">'+fmt(n)+'</i>')}else if(sm)sm.remove()});
  const s=$('#ivSum'),b=$('#ivSave');if(!b)return;const bad=L.some(x=>!x.ok);s.textContent=invTxt({n:N,h:H,bad:B,l:D,dd:M});b.disabled=!k||bad;b.closest('.bfoot').classList.toggle('has',!!k);b.textContent=bad?'صحّح الأرقام':k?`حفظ الجرد · ${fmt(k)} ${hasCages()?'وحدة':'عشة'}`:'ما فيه تغيير'}
 async function saveInv(e){e.preventDefault();const date=$('#ivDate').value||today(),L=invRead();if(L.some(x=>!x.ok)){$('#ivErr').textContent='فيه رقم غير صحيح';return}
- const ch=L.filter(x=>invTxt(x));if(!ch.length)return;const btn=$('#ivSave');if(btn.disabled)return;btn.disabled=true;
+ const ch=L.filter(x=>invTxt(x));if(!ch.length)return;const mv=invMove(ch);const btn=$('#ivSave');if(btn.disabled)return;btn.disabled=true;
  const now=Date.now(),docs=[];let k=0;const add=o=>docs.push({id:'v'+now.toString(36)+(k++),data:{note:'جرد',...o,date,ts:now,inv:1}});
- ch.forEach(x=>{if(!isKid(x.pen)&&kidsOf(x.pen).length){invSplit(x).forEach(add);return}if(x.n)add(Object.assign({pen:x.pen,type:'egg',count:x.n},x.first?{open:1,note:'جرد · رصيد أول'}:{}));if(x.h||x.bad)add(Object.assign({pen:x.pen,type:'hatch',count:x.h},x.bad?{bad:x.bad}:{}));if(x.l)add({pen:x.pen,type:'death',count:x.l,who:'فروخ',reason:'نقص بالجرد'});if(x.dd)add({pen:x.pen,type:'death',count:x.dd,who:'كبار',reason:'لقاه العامل بالجرد'})});
+ mv.forEach(add);ch.forEach(x=>{if(!isKid(x.pen)&&kidsOf(x.pen).length){invSplit(x).forEach(add);return}if(x.n)add(Object.assign({pen:x.pen,type:'egg',count:x.n},x.first?{open:1,note:'جرد · رصيد أول'}:{}));if(x.h||x.bad)add(Object.assign({pen:x.pen,type:'hatch',count:x.h},x.bad?{bad:x.bad}:{}));if(x.l)add({pen:x.pen,type:'death',count:x.l,who:'فروخ',reason:'نقص بالجرد'});if(x.dd)add({pen:x.pen,type:'death',count:x.dd,who:'كبار',reason:'لقاه العامل بالجرد'})});
  if(db){for(let j=0;j<docs.length;j+=400){const b=db.batch();docs.slice(j,j+400).forEach(d=>b.set(db.doc(FP()+'records/'+d.id),d.data));b.commit().catch(err=>toast(why(err)))}}
  else{docs.forEach(d=>recs.push({id:d.id,...d.data}));render()}
  closeSheet();toast('تم حفظ الجرد · '+invTxt(ch.reduce((a,x)=>({n:a.n+x.n,h:a.h+x.h,bad:a.bad+x.bad,l:a.l+x.l,dd:a.dd+x.dd}),{n:0,h:0,bad:0,l:0,dd:0})))}
@@ -1273,7 +1284,7 @@ document.addEventListener('click',e=>{
  const hl=t.closest('a[href^="#"]');if(hl&&V[hl.getAttribute('href').slice(1)]){e.preventDefault();tab(hl.getAttribute('href').slice(1));return}
  const md=t.closest('[data-mode]');if(md&&md.closest('.mode')){setMode(md.dataset.mode);return}
  if(t.closest('#csv')||t.closest('#csv2')){csv();return}
- if(t.closest('#bulkPull')||t.closest('#bulkPull2')){bulkSheet();return}if(t.closest('#invGo')||t.closest('#invGo2')){invSheet();return}{const fy=t.closest('[data-fsys]');if(fy){fy.parentNode.querySelectorAll('[data-fsys]').forEach(b=>b.classList.toggle('on',b===fy));return}}{const sy=t.closest('[data-sys]');if(sy){if(ISW())return;cfg.sys=sy.dataset.sys;vSettings();if(db)db.doc(FP()+'settings/main').set({sys:cfg.sys},{merge:true}).catch(err=>toast(why(err)));toast(cfg.sys==='pen'?'صار نظامك عشش':cfg.sys==='cage'?'صار نظامك محاكر':'صار نظامك عشش ومحاكر');return}}if(t.closest('[data-invform]')){const p=formPen;invSheet(p&&p!=='عام'&&p[0]!=='*'?p:null);return}{const iv=t.closest('[data-inv]');if(iv){invSheet(iv.dataset.inv);return}}{const st=t.closest('[data-ivs]');if(st){e.preventDefault();invStep(st);return}}{const im=t.closest('[data-ivmode]');if(im){invMode=im.dataset.ivmode;store.set('ar.invMode',invMode);invSheet(invOnly);return}}{const ik=t.closest('[data-ivpick]');if(ik){invPick(ik.dataset.ivpick);return}}
+ if(t.closest('#bulkPull')||t.closest('#bulkPull2')){bulkSheet();return}if(t.closest('#invGo')||t.closest('#invGo2')){invSheet();return}{const fy=t.closest('[data-fsys]');if(fy){fy.parentNode.querySelectorAll('[data-fsys]').forEach(b=>b.classList.toggle('on',b===fy));return}}{const sy=t.closest('[data-sys]');if(sy){if(ISW())return;cfg.sys=sy.dataset.sys;vSettings();if(db)db.doc(FP()+'settings/main').set({sys:cfg.sys},{merge:true}).catch(err=>toast(why(err)));toast(cfg.sys==='pen'?'صار نظامك عشش':cfg.sys==='cage'?'صار نظامك محاكر':'صار نظامك عشش ومحاكر');return}}{const mk=t.closest('[data-mergek]');if(mk){delKids(mk.dataset.mergek);return}}if(t.closest('[data-invform]')){const p=formPen;invSheet(p&&p!=='عام'&&p[0]!=='*'?p:null);return}{const iv=t.closest('[data-inv]');if(iv){invSheet(iv.dataset.inv);return}}{const st=t.closest('[data-ivs]');if(st){e.preventDefault();invStep(st);return}}{const im=t.closest('[data-ivmode]');if(im){invMode=im.dataset.ivmode;store.set('ar.invMode',invMode);invSheet(invOnly);return}}{const ik=t.closest('[data-ivpick]');if(ik){invPick(ik.dataset.ivpick);return}}
  if(t.closest('#addPens')){addPensSheet();return}
  {const st=t.closest('[data-stock]');if(st){stockSheet(st.dataset.stock);return}}
  {const vx=t.closest('[data-vax]');if(vx){vaxSheet(vx.dataset.vax);return}}

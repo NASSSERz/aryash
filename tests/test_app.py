@@ -72,7 +72,7 @@ def test_login_required_when_closed():
 
 
 def test_delete_all_kids_keeps_pen_and_pairs(app):
-    """حذف كل محاكر عشة: المحاكر تنشال، العشة تبقى بنفس عدد الأزواج"""
+    """0 محاكر = دمجها: المحاكر تنشال، العشة تبقى بنفس عدد الأزواج"""
     docs = {'settings/pens': {'list': ['A1', 'A2', 'A1-1', 'A1-2', 'A1-3']}}
     for k in (1, 2, 3):
         docs[f'records/k{k}'] = {'pen': f'A1-{k}', 'type': 'pair', 'count': 1, 'date': '2026-12-01', 'note': 'العدد الأولي', 'ts': k}
@@ -84,7 +84,7 @@ def test_delete_all_kids_keeps_pen_and_pairs(app):
     app.click('[data-editpen=A1]'); app.wait_for_timeout(400)
     app.fill('#eKids', '0')
     app.click('#eBtn'); app.wait_for_timeout(400)
-    assert 'حذف كل محاكر' in app.text_content('.askbg h3')
+    assert 'دمج محاكر' in app.text_content('.askbg h3')
     app.click('.askbg [data-ok]'); app.wait_for_timeout(800)
     lst = app.evaluate("()=>window.__store['settings/pens'].list")
     assert sorted(lst) == ['A1', 'A2']
@@ -719,3 +719,56 @@ def test_farm_system_hides_options(app):
     app.evaluate("document.querySelector('#addPens').click()"); app.wait_for_timeout(500)
     assert app.locator('[data-pkind]').count() == 1
     assert not app.is_visible('[data-pkind]')
+
+
+def test_merge_cages_keeps_records(app):
+    """دمج المحاكر: تصير عشة كاملة، والسجلات تنتقل لها بدون ما تنحذف"""
+    import datetime
+    d = lambda n: (datetime.date.today() - datetime.timedelta(days=n)).isoformat()
+    docs = {'settings/pens': {'list': ['A1', 'A1-1', 'A1-2', 'A2']},
+            'records/k1': {'pen': 'A1-1', 'type': 'pair', 'count': 1, 'date': d(60), 'note': 'العدد الأولي', 'ts': 1},
+            'records/k2': {'pen': 'A1-2', 'type': 'pair', 'count': 1, 'date': d(60), 'note': 'العدد الأولي', 'ts': 2},
+            'records/e1': {'pen': 'A1-1', 'type': 'egg', 'count': 2, 'date': d(5), 'ts': 3},
+            'records/e2': {'pen': 'A1-2', 'type': 'egg', 'count': 1, 'date': d(3), 'ts': 4}}
+    seed(app, docs)
+    go(app, 'pens')
+    app.click('.ptile[data-p=A1]'); app.wait_for_timeout(300)
+    app.click('.pkids .pen-go[data-p=A1]'); app.wait_for_timeout(400)
+    app.click('[data-editpen=A1]'); app.wait_for_timeout(400)
+    app.click('[data-mergek=A1]'); app.wait_for_timeout(300)
+    app.click('.ask [data-ok]'); app.wait_for_timeout(900)
+    st = app.evaluate("()=>window.__store")
+    assert st['settings/pens']['list'] == ['A1', 'A2'] or sorted(st['settings/pens']['list']) == ['A1', 'A2']
+    for k in ('k1', 'k2', 'e1', 'e2'):
+        assert st['records/' + k]['pen'] == 'A1'
+    assert st['records/e1']['cage'] == 'A1-1'
+    go(app, 'home')
+    app.evaluate("document.querySelector('#invGo').click()"); app.wait_for_timeout(400)
+    assert app.input_value('[data-iv=A1][data-k=e]') == '3'
+
+
+def test_split_then_cage_inventory_no_double(app):
+    """بعد تقسيم العشة لمحاكر: البيض والفروخ اللي على العشة تنتقل للمحاكر بالجرد، ما تنحسب جديدة"""
+    import datetime
+    d = lambda n: (datetime.date.today() - datetime.timedelta(days=n)).isoformat()
+    docs = {'settings/pens': {'list': ['A1', 'A1-1', 'A1-2', 'A2']},
+            'records/k1': {'pen': 'A1-1', 'type': 'pair', 'count': 1, 'date': d(60), 'note': 'العدد الأولي', 'ts': 1},
+            'records/k2': {'pen': 'A1-2', 'type': 'pair', 'count': 1, 'date': d(60), 'note': 'العدد الأولي', 'ts': 2},
+            'records/e1': {'pen': 'A1', 'type': 'egg', 'count': 4, 'date': d(5), 'ts': 3}}
+    seed(app, docs)
+    go(app, 'home')
+    app.evaluate("document.querySelector('#invGo').click()"); app.wait_for_timeout(400)
+    if app.locator('[data-ivmode=cage]').count():
+        app.click('[data-ivmode=cage]'); app.wait_for_timeout(300)
+    app.click('[data-ivpick=A1]'); app.wait_for_timeout(200)
+    app.fill('[data-iv=A1-1][data-k=e]', '2'); app.fill('[data-iv=A1-2][data-k=e]', '3'); app.wait_for_timeout(200)
+    app.click('#ivSave'); app.wait_for_timeout(800)
+    new = app.evaluate("()=>Object.values(window.__store).filter(r=>r.inv)")
+    eggs = [r for r in new if r['type'] == 'egg']
+    assert sum(r['count'] for r in eggs) == 1            # 4 كانت على العشة + 1 جديدة بس
+    adj = {r['pen']: r for r in new if r['type'] == 'adj'}
+    assert adj['A1']['eggs'] == -4
+    app.evaluate("document.querySelector('#invGo').click()"); app.wait_for_timeout(400)
+    if app.locator('[data-ivmode=pen]').count():
+        app.click('[data-ivmode=pen]'); app.wait_for_timeout(300)
+    assert app.input_value('[data-iv=A1][data-k=e]') == '5'
