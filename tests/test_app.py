@@ -809,3 +809,18 @@ def test_inventory_enter_moves_next(app):
     w = app.evaluate("()=>[document.querySelector('#sheet').scrollWidth,document.querySelector('#sheet').clientWidth]")
     assert app.evaluate("()=>Math.min(...[...document.querySelectorAll('[data-iv]')].map(i=>parseFloat(getComputedStyle(i).fontSize)))") >= 16   # أقل من 16 يخلي الآيفون يقرّب الشاشة
     assert w[0] <= w[1] + 1
+
+
+def test_inventory_scrolls_to_bottom(app):
+    """الجرد بعشش كثيرة: الصفحة تنزل لآخرها ويبان زر الحفظ"""
+    seed(app, {'settings/pens': {'list': [f'A{k}' for k in range(1, 21)]}})
+    go(app, 'home')
+    app.evaluate("document.querySelector('#invGo').click()"); app.wait_for_timeout(500)
+    # بالجوال الصفحة كلها هي اللي تنزل: لو صارت الورقة نفسها حاوية تمرير، الآيفون ما يخليك تنزل
+    assert app.evaluate("()=>getComputedStyle(document.querySelector('#sheet')).overflowY") == 'visible'
+    last = app.locator('[data-iv=A20][data-k=e]')
+    last.scroll_into_view_if_needed(); app.wait_for_timeout(300)
+    box = last.bounding_box(); vh = app.viewport_size['height']
+    assert box and 0 <= box['y'] < vh
+    sb = app.locator('#ivSave').bounding_box()
+    assert sb and sb['y'] + sb['height'] <= vh + 1
