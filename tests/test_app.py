@@ -896,3 +896,23 @@ def test_stock_items_in_expense_categories(app):
     app.click('#form button[type=submit]'); app.wait_for_timeout(800)
     st = app.evaluate("()=>window.__store['settings/main'].stock")
     assert st[0]['qty'] == 15
+
+
+def test_delete_expense_reverts_stock(app):
+    """حذف مصروف زاد المخزون: الكمية تنقص من المخزون، والتراجع يرجّعها"""
+    import datetime
+    t = datetime.date.today().isoformat()
+    seed(app, {'settings/pens': {'list': ['A1']},
+               'settings/main': {'stock': [{'id': 's1', 'name': 'ذرة', 'unit': 'كيس', 'qty': 5, 'daily': 0, 'at': t}]}})
+    go(app, 'home')
+    app.evaluate("document.querySelector('#fab').click()"); app.wait_for_timeout(500)
+    app.click('[data-type=expense]'); app.wait_for_timeout(300)
+    app.select_option('#x_cat', 'ذرة'); app.fill('#x_amount', '300'); app.fill('#x_stq', '10')
+    app.click('#form button[type=submit]'); app.wait_for_timeout(800)
+    assert app.evaluate("()=>window.__store['settings/main'].stock[0].qty") == 15
+    rid = app.evaluate("()=>Object.entries(window.__store).find(([k,v])=>k.startsWith('records/')&&v.type==='expense')[0].slice(8)")
+    go(app, 'log'); app.wait_for_timeout(400)
+    app.evaluate(f"document.querySelector('[data-more=\"{rid}\"]').click()"); app.wait_for_timeout(300)
+    app.click(f'[data-del="{rid}"]'); app.wait_for_timeout(300)
+    app.click('.askbg [data-ok]'); app.wait_for_timeout(800)
+    assert app.evaluate("()=>window.__store['settings/main'].stock[0].qty") == 5
