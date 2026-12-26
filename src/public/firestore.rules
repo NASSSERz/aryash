@@ -1,5 +1,5 @@
 rules_version = '2';
-// قواعد حماية بيانات أرياش (نسخة 2.1.0: التسجيل العام)
+// قواعد حماية بيانات أرياش (نسخة 2.2.0: جرد العامل وشيل المفقود، وحماية الحظيرة من الحذف)
 // انسخ هذا الملف كامل والصقه في Firebase > Firestore Database > Rules ثم اضغط Publish.
 // العمال تضيفهم من التطبيق: الإعدادات > العمال. ما تحتاج تعدّل هنا شي.
 // إذا عندك حساب مالك ثاني أضف إيميله في القائمة تحت (بحروف صغيرة).
@@ -31,7 +31,7 @@ service cloud.firestore {
 
     // العامل يسجل العشش بس: بدون بيع ولا مصروف ولا شراء ولا مبالغ
     function workerRecord(d) {
-      return d.type in ['pair', 'egg', 'hatch', 'pull', 'death', 'vaccine']
+      return d.type in ['pair', 'egg', 'hatch', 'pull', 'death', 'vaccine', 'adj']
         && !('amount' in d) && !('price' in d);
     }
 
@@ -72,9 +72,10 @@ service cloud.firestore {
         (e == email() && request.resource.data.role == 'owner'
           && getAfter(/databases/$(database)/documents/farms/$(request.resource.data.farm)).data.owner == email())
         || (farmOwner(request.resource.data.farm) && request.resource.data.role == 'worker'));
-      allow update: if farmOwner(resource.data.farm) && farmOwner(request.resource.data.farm)
+      allow update: if e != email() && farmOwner(resource.data.farm) && farmOwner(request.resource.data.farm)
         && request.resource.data.role == 'worker';
-      allow delete: if farmOwner(resource.data.farm);
+      // المالك ما يشيل نفسه (عشان ما ينقفل برّا حظيرته)
+      allow delete: if e != email() && farmOwner(resource.data.farm);
     }
 
     match /farms/{f} {
@@ -83,13 +84,21 @@ service cloud.firestore {
       allow create: if request.auth != null && !isMember()
         && request.resource.data.owner == email();
       allow update: if farmOwner(f) && request.resource.data.owner == resource.data.owner;
-      allow delete: if farmOwner(f);
+      // الحظيرة ما تنحذف من التطبيق (لو انحذفت تقدر تنسرق بياناتها)
+      allow delete: if false;
 
       match /records/{id} {
         allow read: if inFarm(f);
         allow create: if farmOwner(f)
           || (inFarm(f) && workerRecord(request.resource.data));
-        allow update, delete: if farmOwner(f);
+        // العامل يقدر ينقص أو يشيل «الفروخ المفقودة» بس، لما يدخل ورقة سحب تغطيها
+        allow update: if farmOwner(f)
+          || (inFarm(f) && resource.data.type == 'death' && resource.data.get('lost', 0) == 1
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count'])
+            && request.resource.data.count is int && request.resource.data.count > 0
+            && request.resource.data.count < resource.data.count);
+        allow delete: if farmOwner(f)
+          || (inFarm(f) && resource.data.type == 'death' && resource.data.get('lost', 0) == 1);
       }
 
       match /settings/{id} {

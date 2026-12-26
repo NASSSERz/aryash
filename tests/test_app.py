@@ -1047,7 +1047,7 @@ def test_form_pull_counts_lost_chicks(app):
     app.evaluate("document.querySelector('#fab').click()"); app.wait_for_timeout(500)
     app.click('[data-type=pull]'); app.wait_for_timeout(300)
     app.evaluate(f"()=>{{const i=document.querySelector('#fDate');i.value='{_d(2)}'}}")
-    app.fill('#x_count', '2')
+    app.evaluate("()=>{document.querySelector('#x_count').value='2'}")
     app.click('#form button[type=submit]'); app.wait_for_timeout(800)
     assert not app.is_visible('.askbg')
     assert app.evaluate("()=>Object.values(window.__store).filter(r=>r.lost)") == []
@@ -1107,3 +1107,13 @@ def test_deleted_recurring_expense_stays_deleted(app):
     app.evaluate("()=>{window.__store['settings/main']={...window.__store['settings/main'],hatchDays:19};window.__notify()}"); app.wait_for_timeout(500)
     assert app.evaluate(f"()=>'records/{rid}' in window.__store") is False
     assert rid in app.evaluate("()=>window.__store['settings/main'].recSkip||[]")
+
+
+def test_worker_settings_hide_owner_rows(app):
+    """العامل ما يشوف نسخ البيانات (فيها المبالغ) ولا إعدادات الفقس والسحب"""
+    seed(app, {'members/a@b.c': {'farm': 'fabc123', 'role': 'worker'},
+               'farms/fabc123/records/x1': {'pen': 'A1', 'type': 'pair', 'count': 7, 'date': '2026-12-01', 'ts': 1}})
+    app.wait_for_timeout(400)
+    go(app, 'settings'); app.wait_for_timeout(400)
+    assert app.locator('#csv2').count() == 0
+    assert not app.is_visible('[data-pday="1"]')
