@@ -793,3 +793,19 @@ def test_inventory_dead_chicks(app):
     dd = [r for r in new if r['type'] == 'death']
     assert len(dd) == 1 and dd[0]['count'] == 2 and dd[0]['who'] == 'فروخ'
     assert not any(r['type'] == 'egg' for r in new)
+
+
+def test_inventory_enter_moves_next(app):
+    """الجرد: خانات أرقام بس، وانتر ينقل للخانة اللي بعدها"""
+    seed(app, {'settings/pens': {'list': ['A1', 'A2']}})
+    go(app, 'home')
+    app.evaluate("document.querySelector('#invGo').click()"); app.wait_for_timeout(400)
+    assert app.locator('[data-ivs]').count() == 0
+    app.focus('[data-iv=A1][data-k=e]'); app.keyboard.type('3'); app.keyboard.press('Enter')
+    assert app.evaluate("()=>document.activeElement.dataset.k") == 'c'
+    for _ in range(4): app.keyboard.press('Enter')
+    assert app.evaluate("()=>document.activeElement.dataset.iv+document.activeElement.dataset.k") == 'A2e'
+    assert app.locator('#invF').count() == 1
+    w = app.evaluate("()=>[document.querySelector('#sheet').scrollWidth,document.querySelector('#sheet').clientWidth]")
+    assert app.evaluate("()=>Math.min(...[...document.querySelectorAll('[data-iv]')].map(i=>parseFloat(getComputedStyle(i).fontSize)))") >= 16   # أقل من 16 يخلي الآيفون يقرّب الشاشة
+    assert w[0] <= w[1] + 1
