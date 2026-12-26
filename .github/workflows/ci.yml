@@ -3,6 +3,7 @@ on:
   push:
     branches: [main, 'dev/**']
   pull_request:
+  workflow_dispatch:
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -20,3 +21,28 @@ jobs:
         run: |
           npm run release
           test -z "$(git status --porcelain)" || (git status --short; echo "شغّل npm run release وارفع الملفات الناتجة مع التعديل"; exit 1)
+
+  # النشر على Firebase Hosting (https://aryash-d0587.web.app) بعد ما تنجح الاختبارات، من main بس
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      HAS_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npx vite build
+      - name: ما فيه مفتاح Firebase بعد
+        if: env.HAS_SA != 'true'
+        run: echo "أضف FIREBASE_SERVICE_ACCOUNT في Settings > Secrets and variables > Actions"
+      - name: نشر على Firebase Hosting
+        if: env.HAS_SA == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          channelId: live
+          projectId: aryash-d0587
